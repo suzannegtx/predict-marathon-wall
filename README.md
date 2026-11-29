@@ -77,6 +77,13 @@ cp config/paths.example.yaml config/paths.yaml   # then edit the data paths
 pytest
 ```
 
+`requirements.txt` lists minimum versions. To reproduce the exact environment used for the analysis
+(Python 3.13.7), install from the lock file instead:
+
+```bash
+pip install -r requirements.lock.txt && pip install -e .
+```
+
 ## Leakage policy (short version)
 
 A feature is allowed only if it was knowable at 20 km or before the start. Every feature declares `available_at_km`; `tests/test_no_leakage.py` fails if any feature exceeds 20. Preprocessing and calibration are fitted inside training folds; test editions are evaluated once.
