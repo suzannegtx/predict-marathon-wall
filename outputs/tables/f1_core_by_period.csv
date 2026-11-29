@@ -1,0 +1,4 @@
+period,editions,rows,pacing_editions,pacing_rows
+test,28,879856,26,854413
+train,89,2263644,78,1998044
+validation,14,281843,14,279278
