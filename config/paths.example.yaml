@@ -1,0 +1,16 @@
+# Copy to config/paths.yaml (gitignored) and set the paths for your machine.
+# Forward slashes work on Windows too.
+
+pace_notes:
+  # Untouched copy of release pace-notes-marathon-half-20261113-1113 (read-only, never written to)
+  release_tag: pace-notes-marathon-half-20261113-1113
+  core_dir: C:/path/to/Pace Notes dataset/core              # race_records.parquet, edition_meta, flags, race_conditions, ...
+  person_ids_dir: C:/path/to/Pace Notes dataset/person_ids  # person-ids-v5.1-*.parquet
+
+project01:
+  # Project 01 (The Performance Paradox) base layer, used only by the F1 parity test
+  results_core: C:/path/to/the-performance-paradox/data/base/results_core.parquet
+
+# Local working directory of this project (gitignored)
+work:
+  data_dir: data

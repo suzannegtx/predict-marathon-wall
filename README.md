@@ -1,0 +1,93 @@
+# Can we predict hitting the marathon wall?
+
+**Beyond the Numbers — Project 06**
+
+At the 20 km mark of a marathon, can we estimate — with calibrated probabilities — which runners will suffer a severe pace collapse after 30 km? And do those predictions hold on races and years the model has never seen?
+
+> **Status:** protocol drafted (v0.1). Feasibility study in progress. No modelling results yet.
+
+---
+
+## What this project does
+
+- **Predicts late-race collapse from race-day information at 20 km** (split paces, level, sex, age band, start temperature, how the field is drifting), with an optional history-aware model for returning runners.
+- **Defines "the wall" in several complementary ways:** the established pace-based definition (Smyth, 2021), a continuous severity score, and a field-normalised definition that compares each runner with peers who reached 20 km at the same time, on the same day and course — separating abrupt collapse from progressive fade.
+- **Treats non-finishers explicitly**, since a model trained only on finishers is conditioned on an outcome unknown at 20 km.
+- **Evaluates honestly:** splits by edition and by year, never by row; calibration by race; strict leakage controls.
+
+The full design is in [`research_protocol.md`](research_protocol.md).
+
+## Data
+
+Pace Notes public release `pace-notes-marathon-half-20261113-1113` by Andrew Kam — [Figshare DOI 10.6084/m9.figshare.34858428.v3](https://doi.org/10.6084/m9.figshare.34858428.v3) — licensed **CC BY 4.0**.
+
+The raw data is **not** included in this repository. Download the release yourself and point the code to it (see *Setup*). Cleaning rules are reused from Project 01 (*The Performance Paradox*).
+
+Ethics: outputs are aggregates only; cells with fewer than 10 runners are suppressed; no runner is named; individual predictions never leave the pipeline.
+
+## Repository layout
+
+```
+predict-marathon-wall/
+├── README.md
+├── research_protocol.md       # design, hypotheses, decision log
+├── CLAUDE.md                  # standing instructions for Claude Code
+├── config/
+│   ├── paths.example.yaml     # copy to paths.yaml (gitignored) and set data paths
+│   ├── labels.yaml            # wall-definition parameters (frozen after feasibility)
+│   ├── splits.yaml            # edition-level split design and blinding rule
+│   └── p01_rules.yaml         # Project 01 cleaning rules (vendored, unchanged)
+├── src/wall/
+│   ├── config.py              # loads config/*.yaml
+│   ├── p01/                   # vendored Project 01 cleaning code (commit 48226a2)
+│   ├── data.py                # loading + Project 01 cleaning rules
+│   ├── segments.py            # segment paces, field-normalised paces
+│   ├── labels.py              # all wall definitions
+│   ├── features.py            # feature registry with available_at_km
+│   ├── splits.py              # edition-level splits
+│   ├── models.py              # baselines, logistic regression, LightGBM
+│   ├── evaluate.py            # PR-AUC, calibration, bootstrap by edition
+│   └── interpret.py           # SHAP, coefficients
+├── tests/                     # incl. test_no_leakage.py
+├── notebooks/                 # numbered, thin; logic lives in src/
+├── research/feasibility/      # feasibility notes and report
+├── research/prompts/          # Claude Code session prompts
+├── outputs/                   # aggregated tables and figures only
+└── data/                      # gitignored
+```
+
+## Workflow
+
+| Stage | Content | Gate |
+|-------|---------|------|
+| 0 | Feasibility study (checks F1–F15) | Go / no-go; label parameters frozen |
+| 1 | OSF pre-registration | Protocol frozen |
+| 2 | Labels and features | Leakage tests pass |
+| 3 | Models (baselines → logistic regression → LightGBM) | Tuning on training years only |
+| 4 | Evaluation on held-out editions, calibration, robustness | Test set used once per frozen model |
+| 5 | Interpretation and write-up | — |
+
+## Setup
+
+```bash
+git clone <repo-url> && cd predict-marathon-wall
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt && pip install -e .
+cp config/paths.example.yaml config/paths.yaml   # then edit the data paths
+pytest
+```
+
+## Leakage policy (short version)
+
+A feature is allowed only if it was knowable at 20 km or before the start. Every feature declares `available_at_km`; `tests/test_no_leakage.py` fails if any feature exceeds 20. Preprocessing and calibration are fitted inside training folds; test editions are evaluated once.
+
+## References
+
+- Smyth, B. (2021). How recreational marathon runners hit the wall. *PLOS ONE* 16(5): e0251513. https://doi.org/10.1371/journal.pone.0251513
+- Johansson, M., Atterfors, J., & Lamm, J. (2023). Pacing patterns of half-marathon runners. *IJCSS* 22(1): 124–138. https://doi.org/10.2478/ijcss-2023-0014
+
+See the protocol for the full list.
+
+## Citation and licence
+
+Please cite the Pace Notes release when reusing results. Code licence: TBD.

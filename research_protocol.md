@@ -1,0 +1,328 @@
+# Beyond the Numbers — Project 06
+# Can we predict hitting the marathon wall? — Research Protocol v0.1 (draft)
+
+*At 20 km, can we tell who will collapse after 30 km?*
+
+Status: draft — feasibility study not started, not pre-registered
+Last update: 2026-11-29
+Language of publication: English
+
+---
+
+## 0. Decision log
+
+| # | Decision | Date |
+|---|----------|------|
+| D1 | Scope: estimate at the 20 km mark the probability that a runner experiences a late-race pace collapse after 30 km. The study is predictive, not causal. "Halfway" = 20 km, because the data has no 21.1 km split | 2026-11-29 |
+| D2 | Data: Pace Notes public release (same as Project 01), with Project 01 row-cleaning and pacing-usability rules reused unchanged (Project 01 D10–D29). Core sample = the 9 core races of Project 01; extension to every split edition of the release decided during the feasibility study | 2026-11-29 |
+| D3 | Reference wall definition: Smyth (2021) — base pace 5–20 km, slowdown ≥ 25 %, sustained ≥ 5 km. Applied to post-30 km segments for the primary target (`wall_smyth30`); applied to all post-20 km segments (`wall_smyth20`) as a consistency check with published prevalences | 2026-11-29 |
+| D4 | Complementary definitions, so conclusions do not rest on one fixed threshold: continuous severity, peer-relative wall, a field-normalised "wall v2" (sustained, without recovery, abrupt onset), a threshold derived from a mixture model, and a "felt wall" variant (§4) | 2026-11-29 |
+| D5 | Non-finishers: sub-study A (finishers, conditional on finishing), sub-study B (finishers + runners who stopped after 20 km, three outcomes), B′ (composite "wall or stop"), with lower and upper bounds (§5). Feasibility depends on non-finisher rows being present in the release | 2026-11-29 |
+| D6 | Leakage rule: a feature enters a model only if it was knowable at 20 km or before the start; all preprocessing is fitted inside training folds (§7) | 2026-11-29 |
+| D7 | Two model families: *cold start* (race-day information only) and *with history* (returning runners, high-confidence person links, strictly earlier editions only) | 2026-11-29 |
+| D8 | The unit of splitting is the edition, never the row. Main evaluation = temporal holdout; robustness = leave-one-race-out; tuning = GroupKFold by edition inside the training years (§8) | 2026-11-29 |
+| D9 | Model ladder from naive baselines to gradient boosting; no over- or under-sampling; probabilities are evaluated for calibration (§9) | 2026-11-29 |
+| D10 | A feasibility study (§10) precedes any modelling. Label parameters (δ, γ, peer groups) are fixed at its end using training years only, then the protocol is pre-registered on OSF | 2026-11-29 |
+| D11 | Repository, code, documentation and outputs in English | 2026-11-29 |
+| D12 | Ethics: same rules as Project 01 (aggregates only, cells < 10 runners suppressed, no named runners, no redistribution of raw records, individual predictions never leave the pipeline) | 2026-11-29 |
+| D13 | Project 01 blinding, until Project 01 is pre-registered (its confirmatory H4 and H5 concern pacing and bunching over time on the same races): no prevalence series and no pacing metric by year or by edition; training editions (≤ 2019) reported only as aggregates by race (all training years pooled), by sex and by t20 decile; validation and test editions reported only as numbers of editions and runners and a yes/no "positive threshold reached" status (no number of positives, no prevalence, no distribution, no validity check); per-edition quantities used internally (peer medians, peer-group sizes) reported only as distributions pooled across editions | 2026-11-29 |
+
+Pending: feasibility study; choice of sample extension; final holdout years; OSF pre-registration.
+
+---
+
+## 1. Motivation
+
+"Hitting the wall" — a sudden, severe slowdown late in a marathon — is one of the most feared events in recreational running. Large-scale descriptive work has characterised who hits the wall, when, and at what cost (Smyth, 2021: more than 4 million race records). A predictive question remains open for the full marathon distance: **with only what is observable at 20 km, how well can we anticipate a collapse after 30 km, and how reliable are those probabilities on races and years the model has never seen?**
+
+This study takes an approach complementary to the descriptive literature:
+
+- **Predictive and out-of-sample:** calibrated probabilities evaluated on held-out editions and races, not associations in the full sample.
+- **Context-aware definitions:** besides the established definition, a wall measured relative to runners in the same race, at the same level, on the same course segment — which absorbs course profile and weather.
+- **Shape of the slowdown:** separating a progressive fade from an abrupt collapse.
+- **Non-finishers:** an explicit treatment of runners who stop after 20 km.
+- **The value of history:** how much a runner's past races add to race-day splits.
+
+The closest predictive precedent is on the half marathon (Johansson, Atterfors & Lamm, 2023, Gothenburg Half Marathon, prediction at 10 km). This study extends the question to the marathon, with calibration and edition-level validation.
+
+---
+
+## 2. Research questions and hypotheses
+
+Hypotheses marked **C** are confirmatory (fixed specification, pre-registered). Those marked **E** are exploratory and reported as such.
+
+**RQ1.** At 20 km, how well can a late-race collapse be predicted, and are the predicted probabilities calibrated on unseen editions and races?
+**RQ2.** How much does a runner's history add to race-day information?
+**RQ3.** How do the answers depend on how the wall is defined (threshold, peer reference, shape of the slowdown, non-finishers)?
+
+| ID | Type | Hypothesis |
+|----|------|------------|
+| H0 | descriptive | Consistency check: in our sample, `wall_smyth20` prevalence is higher for men than for women, of the same order as published figures (28 % vs 17 %, Smyth 2021). Not a test; a discrepancy is investigated and explained before modelling |
+| H1 | C | A cold-start logistic regression (M1) achieves a higher PR-AUC than the demographic-prevalence baseline (B1) on the temporal holdout, for each primary label (`wall_smyth30`, `wall_v2`) |
+| H2 | C | Among returning runners, the model with history achieves a higher PR-AUC than the cold-start model evaluated on the same runners, for each primary label |
+| H3 | E | Gradient boosting (M2) adds little over the logistic regression (M1): ΔPR-AUC < 0.02 (threshold to be confirmed at pre-registration) |
+| H4 | E | Calibration of models trained on absolute definitions degrades on warm editions; peer-relative labels transfer more stably across races (leave-one-race-out) |
+| H5 | E | Predictability varies with the severity of the slowdown (threshold surface, §4.4); no direction specified a priori |
+| H6 | E | Including runners who stopped after 20 km changes estimated risk and model performance (sub-study B vs A, at both bounds) |
+| H7 | E | `wall_v2` shows better construct validity than `wall_smyth30` on the pre-specified checks (§4.6) |
+
+Every hypothesis is falsifiable; null results are reportable findings.
+
+---
+
+## 3. Data
+
+### 3.1 Source
+
+Pace Notes public release `pace-notes-marathon-half-20261113-1113` (A. Kam), GitHub `koolkam00/pace-notes`, Figshare DOI 10.6084/m9.figshare.34858428.v3, **licence CC BY 4.0**. Schema audit and cleaning rules: Project 01 (`research/data_audit/`, Project 01 protocol §3–§4).
+
+- Splits at 5, 10, 15, 20, 25, 30, 35, 40 km + finish; no 21.1 km split; `00:00:00` = missing split.
+- Weather: `race_conditions` (Open-Meteo, modelled), start-hour temperature.
+- Person links v5.1 (`high` / `high_elite` for main analyses, `medium` for robustness).
+
+### 3.2 Samples
+
+| Sample | Definition | Use |
+|--------|------------|-----|
+| Core finisher sample | Project 01 core: 9 races, 131 editions, after row cleaning | Reference for selection checks |
+| Pacing sample (main) | Core editions passing the all-8-splits rule (Project 01 D16 + D20): 118 editions | Labels and models, sub-study A |
+| Extended pacing sample (optional) | Every split edition of the release passing the same quality rules | Leave-one-race-out with more races; decided in feasibility (F1) |
+| Non-finisher sample | Runners with a valid 20 km split and no finish time, if present in the release | Sub-study B (feasibility F2) |
+| Returning-runner sample | Pacing-sample runners with ≥ 1 earlier linked marathon in the release (high-confidence links) | Model with history |
+
+---
+
+## 4. Definitions of the wall
+
+### 4.1 Notation
+
+For runner *i*, split time *t_k* at km *k*; segment *k* runs from *k* to the next split (length *L_k* = 5 km, 2.195 km for 40 km → finish).
+
+- Segment pace: p_{i,k} = (t_{k+L_k} − t_k) / L_k (s/km).
+- Base pace: b_i = (t_20 − t_5) / 15 — the first 5 km are excluded (start congestion).
+- Relative slowdown on segment *k*: s_{i,k} = p_{i,k} / b_i − 1.
+
+### 4.2 Reference definition (Smyth 2021)
+
+A runner hits the wall if the cumulated length of qualifying segments where s_{i,k} ≥ 0.25 is ≥ 5 km.
+
+| Label | Segments considered | Role |
+|-------|---------------------|------|
+| `wall_smyth30` | 30–35, 35–40, 40–finish | **Primary target** — matches the question (after 30 km) |
+| `wall_smyth20` | 20–25 through 40–finish | Consistency with published prevalences (H0) |
+
+### 4.3 Continuous severity
+
+S_i = pace from 30 km to finish / b_i − 1. Target of the distributional model (M3), which yields P(S > s) for any threshold *s*.
+
+### 4.4 Threshold surface
+
+The reference definition is recomputed on a grid: slowdown threshold s ∈ {0.10, 0.15, 0.20, 0.25, 0.30, 0.40} × sustained length ℓ ∈ {5, 10} km. For each cell: prevalence, PR-AUC, calibration (H5).
+
+### 4.5 Field-normalised wall ("wall v2")
+
+**Step 1 — field-normalised pace.** Peers of runner *i* = runners of the same edition *e* in the same decile *g* of 20 km time (pre-wall information). For every segment:
+
+r_{i,k} = p_{i,k} / median_{j ∈ (e, g)} p_{j,k}
+
+r = 1 means "as fast as runners who reached 20 km at the same time, on the same day, on the same stretch of course". Course profile (e.g. hills between 30 and 35 km), wind and the rise in temperature during the race affect all peers and cancel out.
+
+**Step 2 — excess slowdown.** Own baseline β_i = mean of r_{i,k} over segments 5–10, 10–15, 15–20; excess slowdown D_{i,k} = r_{i,k} / β_i − 1.
+
+**Step 3 — collapse criteria.** `wall_v2` = 1 if there is an onset segment k* ∈ {25–30, 30–35, 35–40} such that:
+
+1. **Magnitude and duration:** D_{i,k} ≥ δ for every segment from k* to 35–40 (contiguous, ≥ 5 km).
+2. **No recovery:** D on 40–finish ≥ δ/2 (lenient, final-kilometre surges are common).
+3. **Abrupt onset:** D_{i,k*} − D_{i,k*−1} ≥ γ.
+
+**Step 4 — data-driven threshold.** δ is not set by convention. A two-component mixture model is fitted to the late excess slowdown M_i (distance-weighted mean of D over 30–35 and 35–40, on a log(1 + ·) scale) using **training editions only**: one component for normal fade, one for collapse. δ = the value where the posterior probability of the collapse component equals 0.5. γ = δ/2 by default. Both are frozen at the end of the feasibility study (D10). The posterior probability π_i is kept as a *soft label* (sensitivity analysis: models trained on π_i).
+
+Sensitivity: peers additionally stratified by sex; three-component mixture; γ ∈ {δ/4, δ/2, δ}.
+
+**Pacing typology (secondary, multinomial):** *steady* (max D after 25 km < δ/2), *progressive fade* (D ≥ δ on 35–40 without an abrupt onset), *collapse* (`wall_v2` = 1), *intermediate* (other).
+
+### 4.6 Other variants
+
+| Label | Definition | Role |
+|-------|------------|------|
+| `wall_rel` | (1 + S_i) / (1 + median S of peers) − 1 ≥ 0.25, peers as in §4.5 | Simple peer-relative version of the reference definition |
+| `wall_felt` | Any 5 km segment ≥ 7.3 % slower than the mean of the other segments | Threshold associated with self-reported walls (J Athl Train, 2020); a "felt" wall rather than a collapse |
+
+### 4.7 Construct validity checks (training editions only)
+
+Every label is checked before modelling; the checks are descriptive and never use model performance:
+
+| Check | Expected for a valid wall definition |
+|-------|-------------------------------------|
+| V1 Onset location | Onsets concentrate after ~28 km rather than spreading uniformly |
+| V2 Course artefacts | Onsets are not over-represented on known hilly segments relative to flat courses |
+| V3 Heat gradient | Absolute definitions: prevalence rises with temperature. Field-normalised definitions: reported, not expected (heat is partly absorbed by peers) |
+| V4 Within-runner repeatability | A wall in one edition raises the odds of a wall in the runner's next edition |
+| V5 Time cost | Minutes lost vs the peer counterfactual (finish expected from 20 km time and peers' fade); distribution reported |
+| V6 Ability gradient | How prevalence varies with 20 km time decile under each definition (a fixed relative threshold may partly reflect normal ability-related fade) |
+
+`wall_smyth30` remains the primary label for comparability with the literature; `wall_v2` is co-primary. The labels are never chosen by predictive performance.
+
+---
+
+## 5. Non-finishers
+
+A model trained only on finishers is conditioned on a future event (finishing), which is unknown at 20 km. Stopping, however, is not always a wall (injury, heat illness, medical withdrawal, giving up).
+
+| Sub-study | Population | Outcome | Interpretation |
+|-----------|------------|---------|----------------|
+| A (main) | Finishers | Binary labels of §4 | "If they finish, will they have hit the wall?" |
+| B | Finishers + runners with a valid 20 km split who stopped later | No wall / wall / stopped | The model actually usable at 20 km |
+| B′ | As B | Wall or stopped | Most robust target if stops are poorly documented |
+
+Labelling of stops in B: stop after 30 km with the last observed segment ≥ 25 % slower than b_i (or D ≥ δ) → *probable wall*; stop after 30 km without observed slowdown → *undetermined*; stop between 20 and 30 km → *competing event*. Lower bound = undetermined counted as no wall; upper bound = counted as wall. Metrics are reported at both bounds.
+
+If the release contains no non-finishers (F2), sub-study B is replaced by edition-level bounds based on official starter and finisher counts where available, and sub-study A is reported explicitly as conditional on finishing.
+
+---
+
+## 6. Features
+
+All features carry an `available_at_km` attribute (0 = before the start). The pipeline rejects any feature with `available_at_km > 20`.
+
+| Block | Features | Cold start | With history |
+|-------|----------|:---:|:---:|
+| Pacing 0–20 km | Paces of segments 0–5, 5–10, 10–15, 15–20; drift (pace 15–20 / pace 5–10); CV of the four segments | ✓ | ✓ |
+| Level at 20 km | t20; percentile rank at 20 km within edition × sex | ✓ | ✓ |
+| Profile | Sex; age band (`age_band_race`, `age_band_common`) | ✓ | ✓ |
+| Conditions | Start-hour temperature; race; year; COVID-era flag | ✓ | ✓ |
+| Field in real time | Edition median drift between 5–10 and 15–20 km | ✓ | ✓ |
+| Implicit goal | Projected finish at 20 km vs nearest round target (3:00, 3:30, 4:00, …) | ✓ | ✓ |
+| History | Best earlier finish time, previous finish time, previous wall (each label), number of earlier marathons observed, years since the last | | ✓ |
+| Over-ambition | Pace 5–20 km / average pace of the best earlier marathon | | ✓ |
+
+Forbidden features (non-exhaustive): finish time, place, finish-time band, Project 01 interpolated half time (uses t25), r20 and any metric using post-20 km splits, age-graded finish time, race-window mean temperature (sensitivity only, labelled "forecastable"), edition aggregates of outcomes, any history from the current or a later edition.
+
+The history available is limited to marathons present in the release; over-ambition is therefore an imperfect proxy.
+
+---
+
+## 7. Leakage prevention
+
+1. Feature registry with `available_at_km`; automated test fails on any feature beyond 20 km.
+2. Scaling, encoding, imputation, feature selection and calibration fitted inside each training fold only (single scikit-learn-style pipeline).
+3. Calibration fitted on validation editions, never on test editions.
+4. Hyperparameters chosen without access to the test set; each frozen model is evaluated on the test set once.
+5. Decision thresholds (e.g. top 10 % risk) set on validation editions.
+6. Label parameters (δ, γ) estimated on training editions only, then applied to all editions. Labels of an edition use only that edition's data (peer medians), which is legitimate for an outcome but never allowed in a feature.
+7. Sanity check: an implausibly high PR-AUC triggers a leakage audit before any interpretation. A deliberate leak (finish time injected) is used once in the feasibility study to confirm the harness catches it.
+
+---
+
+## 8. Split design
+
+| Level | Split | Question | Use |
+|-------|-------|----------|-----|
+| 1 | GroupKFold by edition within training years | Which hyperparameters? | Tuning |
+| 2 (main) | Train ≤ 2019; validation 2021–2022; test 2023–2026 (to be confirmed in F8) | Do predictions hold for the next editions? | Main results |
+| 3 | Leave-one-race-out | Do predictions transfer to an unseen course? | Robustness, calibration by race |
+
+- COVID-era editions (2021–2022) are in validation, not test; sensitivity excludes them.
+- Same runner in train and test: low risk (no identifier among features); sensitivity with grouping by person.
+- Boston is included in leave-one-race-out (its course profile is informative); a without-Boston sensitivity is reported, as in Project 01.
+
+---
+
+## 9. Models and evaluation
+
+### 9.1 Model ladder
+
+| Model | Content | Role |
+|-------|---------|------|
+| B0 | Training prevalence | Floor for PR-AUC |
+| B1 | Prevalence by sex × 20 km time decile × age band (training lookup table) | Demographic baseline, built on the factors documented in the descriptive literature |
+| B2 | Single threshold on 0–20 km drift | Can a runner self-diagnose with one number? |
+| M1 | Logistic regression, splines on paces, a-priori interactions (drift × temperature, sex × pace) | Interpretable reference model |
+| M2 | LightGBM, same features; monotone constraints where justified | Gain from non-linearity and interactions |
+| M3 | Quantile / distributional gradient boosting on S | Full curve P(S > s) |
+
+No over- or under-sampling. Class weights only if needed, followed by recalibration.
+
+### 9.2 Metrics (test set, overall and by race)
+
+- PR-AUC (always shown with prevalence as floor), ROC-AUC.
+- Brier score (with calibration / refinement decomposition), log loss.
+- Calibration: reliability curve, calibration slope and intercept, by race and by edition; recalibration (Platt or isotonic) fitted on validation editions. Acceptable on the temporal test set: slope 0.8–1.2, intercept near 0 (to confirm at pre-registration).
+- Utility: share of walls captured in the top 10 % predicted risk; decision curve (net benefit); precision at fixed recall.
+- Uncertainty: cluster bootstrap by edition (2,000 resamples of whole editions) for every metric and for differences (M1 − B1, history − cold start, M2 − M1).
+
+### 9.3 Inference
+
+- Confirmatory tests: H1 and H2 × two primary labels = 4 tests, α = 0.05, Holm correction.
+- Effect sizes in interpretable units (PR-AUC points, percentage of walls captured, minutes).
+
+### 9.4 Interpretation
+
+- TreeSHAP on M2 (beeswarm, dependence plots for drift, t20, temperature; main interactions), coefficients and marginal effects on M1; consistency between the two is checked.
+- Correlated features (segment paces) summarised by feature block.
+- Attributions describe the model, not physiological causes.
+
+---
+
+## 10. Feasibility study (go / no-go before modelling)
+
+Goal: validate data, labels, splits and pipeline — **not** answer the research questions. No model is evaluated on test editions during this phase. Output: `research/feasibility/feasibility_report.md` + one note per check.
+
+| # | Check | Pass criterion | Status |
+|---|-------|----------------|--------|
+| F1 | Data and cleaning | Project 01 cleaning reproduced (row counts, 118 all-8-splits core editions); extended-sample size reported | ⏳ |
+| F2 | Non-finishers | Presence of rows with a valid 20 km split and no finish; counts per edition; decides sub-study B design | ⏳ |
+| F3 | Labels computed | Every label of §4 computed; prevalence by edition, race, sex, t20 decile; H0 consistency check | ⏳ |
+| F4 | Peer groups | Runners per edition × t20 decile ≥ 200 (else coarser groups); stability of peer medians | ⏳ |
+| F5 | Mixture threshold | Mixture fitted on training editions; δ, γ, diagnostics; values frozen in `config/labels.yaml` | ⏳ |
+| F6 | Construct validity | V1–V6 for every label, training editions only | ⏳ |
+| F7 | Onset and course | Onset distribution by race; hilly-segment artefacts before and after field normalisation | ⏳ |
+| F8 | Splits | Editions, runners and positives per split and per race; leave-one-race-out viable (≥ 100 positives per held-out race); holdout years confirmed | ⏳ |
+| F9 | History coverage | Share of runners with ≥ 1 earlier high-confidence link, by split and race | ⏳ |
+| F10 | Weather | Start-hour temperature for every pacing edition (New York 2026 known missing) | ⏳ |
+| F11 | Leakage harness | Feature registry + automated test; deliberate-leak test caught | ⏳ |
+| F12 | Selection | Pacing sample vs finisher sample per edition (Project 01 check reused); non-finishers if present | ⏳ |
+| F13 | Pipeline smoke test | End-to-end run on training years only, with a permuted label (PR-AUC ≈ prevalence expected) | ⏳ |
+| F14 | Compute | LightGBM training time on the full training set on the local machine | ⏳ |
+| F15 | Zero cost | No paid service required | ⏳ |
+
+**Go criteria:** F1, F3, F8, F11, F13 pass; F2 decides between sub-study B and the bound-based fallback; any other failure is documented with an adapted design before pre-registration.
+
+---
+
+## 11. Threats to validity
+
+| Threat | Consequence | Mitigation |
+|--------|-------------|------------|
+| Pace-based proxy | A slowdown is not necessarily a physiological wall (injury, stops, deliberate easing) | Several definitions; construct validity checks; "late-race collapse" wording |
+| 5 km resolution | Onset and abruptness measured coarsely | Contiguity rules; onset reported by segment; limitation stated |
+| Conditioning on finishing | Risk underestimated for the most aggressive starters | Sub-studies B / B′, bounds |
+| Course and weather | Slowdowns caused by the day or the course rather than the runner | Field-normalised labels; race in features; leave-one-race-out |
+| Ability vs over-ambition | Splits alone cannot separate a fit runner from an over-ambitious one | History model; over-ambition feature |
+| Incomplete history | Earlier races outside the release are invisible | Limitation; feature defined as "best observed" |
+| Linkage errors | Wrong history | High-confidence links only; `medium` as robustness |
+| Distribution shift over years | Miscalibration on recent editions | Temporal holdout; calibration by edition |
+| Label tuned on outcomes | Optimistic definitions | Label parameters fitted on training editions only; never chosen by predictive performance |
+| Pacing-usable selection | Pacing sample differs from finishers (slowest runners have more missing splits) | Project 01 selection check; reported per edition |
+| Multiple testing | False positives across labels and models | C / E labels; Holm on confirmatory tests; pre-registration |
+
+---
+
+## 12. Publication plan
+
+1. Feasibility report (internal), then OSF pre-registration (free).
+2. Public GitHub repository: code, label definitions, aggregated results, data card; no raw personal records. Cite the Pace Notes release (CC BY 4.0).
+3. LinkedIn post with the main figures (PR curve vs baselines, calibration by race, SHAP, threshold surface).
+4. Optional preprint on SportRxiv.
+
+---
+
+## 13. References and literature to review
+
+- Smyth, B. (2021). How recreational marathon runners hit the wall: A large-scale data analysis of late-race pacing collapse in the marathon. *PLOS ONE*, 16(5), e0251513. https://doi.org/10.1371/journal.pone.0251513
+- Johansson, M., Atterfors, J., & Lamm, J. (2023). Pacing patterns of half-marathon runners: An analysis of ten years of results from Gothenburg Half Marathon. *International Journal of Computer Science in Sport*, 22(1), 124–138. https://doi.org/10.2478/ijcss-2023-0014
+- Devising a pace-based definition for "The Wall": An observational analysis of marathoners' subjective experiences of fatigue (2020). *Journal of Athletic Training*, 55(5), 494–500. https://doi.org/10.4085/1062-6050-243-19 — authors to complete; to read in full
+- Exploring the wall in marathon running (2020). *Journal of Sports Analytics*. https://doi.org/10.3233/JSA-200354 — authors to complete; to read in full
+- Pace Notes release, A. Kam, CC BY 4.0. https://doi.org/10.6084/m9.figshare.34858428.v3
+- Methods (to verify): Ke et al. (2017), LightGBM; Lundberg & Lee (2017), SHAP; Saito & Rehmsmeier (2015), precision-recall plots on imbalanced data; Van Calster et al. (2019), calibration in predictive analytics; Vickers & Elkin (2006), decision curve analysis.
+- To search: other predictive work on late-race slowdown in the marathon.

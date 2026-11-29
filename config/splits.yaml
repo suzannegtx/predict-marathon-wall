@@ -1,0 +1,15 @@
+# Edition-level split design (research_protocol.md §8). Holdout years to be confirmed in F8.
+# The unit of splitting is the edition, never the row (D8).
+
+frozen: false
+
+temporal:
+  train_max_year: 2019
+  validation_years: [2021, 2022]      # COVID era; sensitivity excludes them
+  test_years: [2023, 2024, 2025, 2026]
+
+blinding:                             # D13 - applies until Project 01 is pre-registered
+  project01_preregistered: false
+  # Outside training editions, only these counts may be computed during feasibility
+  allowed_outside_training: [n_editions, n_runners, positives_threshold_reached]
+  min_positives_per_held_out_race: 100   # F8 leave-one-race-out viability

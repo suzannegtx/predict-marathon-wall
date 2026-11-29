@@ -1,0 +1,13 @@
+# Python >= 3.12 (developed on 3.13)
+duckdb>=1.1
+pyarrow>=17
+pandas>=2.2
+numpy>=1.26
+scipy>=1.13
+statsmodels>=0.14
+scikit-learn>=1.5
+lightgbm>=4.3
+shap>=0.46
+matplotlib>=3.8
+pyyaml>=6.0
+pytest>=8.0

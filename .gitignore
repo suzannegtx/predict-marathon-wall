@@ -1,0 +1,32 @@
+# data (personal data, re-downloadable from the Pace Notes release)
+data/
+
+# local paths (machine-specific)
+config/paths.yaml
+
+# outputs: only aggregated tables (CSV / Markdown) and figures are committed
+outputs/**/*.parquet
+outputs/**/*.feather
+outputs/**/*.pkl
+outputs/**/*.joblib
+outputs/row_level/
+outputs/cache/
+outputs/models/
+
+# python
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+catboost_info/
+
+# env / secrets
+.env
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+*.part
