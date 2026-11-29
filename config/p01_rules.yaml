@@ -1,0 +1,169 @@
+# Project 01 cleaning and pacing-usability rules (D10-D29), vendored unchanged for Project 06.
+# Origin: Project 01 (The Performance Paradox), commit 48226a2, config/study_config.yaml,
+# sections `sample` to `analysis` copied verbatim (release download details, paths and
+# Google Trends settings left out). Do not edit: any change is a Project 06 decision (protocol §0).
+# Data paths come from config/paths.yaml; the code that uses this file is in src/wall/p01/.
+
+release:
+  tag: pace-notes-marathon-half-20261113-1113
+  licence: CC BY 4.0
+  citation: >-
+    Kam, A. (2026). Pace Notes marathon + half-marathon release
+    pace-notes-marathon-half-20261113-1113 [Data set]. CC BY 4.0.
+    https://github.com/koolkam00/pace-notes ; Figshare DOI 10.6084/m9.figshare.34858428.v3
+
+sample:
+  distance: marathon
+  source_db: full
+  # Edition inclusion rule (protocol §3.2)
+  allowed_tiers: [stamped, stamped_weaker_source, partial]
+  weaker_source_label_required: true
+  require_split_tier: splits
+  min_coverage_vs_official: 0.97
+  # Core races: city key as it appears in EDITION-TIERS.csv / race_records.city
+  core_races:
+    - {race: Chicago,    city_key: Chicago,    country: USA, field: international}
+    - {race: New York,   city_key: New York,   country: USA, field: international}
+    - {race: Boston,     city_key: Boston,     country: USA, field: qualifier, analyse_separately: true}
+    - {race: Marine Corps, city_key: Washington, country: USA, field: domestic, note: "Marine Corps Marathon (edition_meta.course_notes); course changed several times 2008-2023 -> race-period FE"}
+    - {race: Amsterdam,  city_key: Amsterdam,  country: NLD, field: international}
+    - {race: Eindhoven,  city_key: Eindhoven,  country: NLD, field: domestic}
+    - {race: Rotterdam,  city_key: Rotterdam,  country: NLD, field: domestic}
+    - {race: Berlin,     city_key: Berlin,     country: DEU, field: international}
+    - {race: Hamburg,    city_key: Hamburg,    country: DEU, field: domestic}
+  optional_races:
+    - {race: Madrid,     city_key: Madrid,     country: ESP, field: domestic}
+    - {race: Valencia,   city_key: Valencia,   country: ESP, field: international}
+  # Expected result of the coverage rule (audit 2026-11-24): 131 editions, ~3.43 M rows
+  expected_core_editions: 131
+  flagged_editions:
+    - {race: Boston,  year: 2013, reason: "race stopped after bombing; 17,580 finishers"}
+    - {race: Chicago, year: 2007, reason: "race halted for heat; 88.6% coverage -> excluded by rule"}
+  covid_era_years: [2020, 2021, 2022]
+
+row_filters:
+  # Row-level QA flags that remove a row from performance analyses
+  drop_qa_flags:
+    - finish_equals_earlier_split
+    - finish_ge_24h
+    - finish_zero
+    - finish_implausibly_fast
+    - finish_faster_than_world_record
+    - no_finish_time
+  # Pending-review flags to remove (wheelchair, DNF/DQ, adaptive, outliers)
+  drop_pending_flags:
+    - adaptive_division_published_category
+    - philadelphia_2010_place_sequence_outlier
+    - sportstats_nonfinish_status
+    - wheelchair_handcycle_published_category
+  # Flags that only invalidate pacing analyses (row kept for finish-time analyses)
+  drop_for_pacing_qa_flags:
+    - split_nonmonotonic
+    - split_after_finish
+  age_implausible_flag: age_implausible   # set age to missing, keep row
+  finish_time_bounds_sec: [5400, 43200]   # 1:30 to 12:00 (Pace Notes analysed-finish rule)
+  # Added 2026-11-24 after schema discovery (research/data_audit/01_schema.md §9)
+  # D-S2: wheelchair/handcycle rows visible only in record_flags(flag='division').detail
+  drop_division_detail_patterns: [wheelchair, handcycle]
+  # D-S4: '00:00:00' is a placeholder for a missing intermediate split
+  placeholder_split: "00:00:00"
+  # D-S5: platform notes starting with 'DQ' (implausible segment pace, placeholder split)
+  #       invalidate pacing; row kept for finish-time analyses
+  pacing_dq_note_prefix: "DQ"
+  # D-S5: plausible pace for every 5 km segment, sec/km (2:40 to 20:00 /km, platform rule)
+  pacing_segment_pace_bounds_sec_per_km: [160, 1200]
+  # D12: sex-specific world records (platform flag uses 2:00:35 for everyone).
+  # M 2:00:35 (Chicago 2023); F 2:09:56 (Chicago 2024, mixed race). Other / unknown sex -> M.
+  world_record_sec_by_sex: {M: 7235, F: 7796}
+
+timing:
+  # D17: missing timing_basis -> chip for Chicago (12 editions); sensitivity excludes the rest
+  impute_missing:
+    - {race: Chicago, value: chip, reason: "D17: timing_basis missing; Chicago results treated as chip (net) times"}
+  # (D17/D21 sensitivity flag replaced by D25 verification below)
+  # D21: general rule - missing basis -> chip when the race's previous N included editions are chip.
+  # Only published (or D17-imputed) values count as previous editions (no chaining of D21 imputations).
+  previous_editions_rule: {n: 3, value: chip, chain_imputations: false}
+  # D25: basis verified from splits. Implied start delay = t5 - (t10 - t5), median by within-edition
+  # finish-time decile (decile 10 = slowest). Calibration = per race, range of the bottom-decile median
+  # over editions with a PUBLISHED chip basis. Every other edition (imputed/unknown/mixed/missing) is classed:
+  #   chip_verified  bottom-decile delay inside the race's range +/- tolerance_s
+  #   gun_suspected  delay rising across deciles (Spearman >= gun_min_rank_corr) and bottom decile > gun_min_bottom_delay_s
+  #   inconclusive   otherwise, too few valid rows, or no calibration for the race
+  # timing_sensitivity_flag = verified basis is not chip. No chained imputation.
+  verification:
+    start_km: 5
+    next_km: 10
+    n_deciles: 10
+    tolerance_s: 60
+    gun_min_bottom_delay_s: 300
+    gun_min_rank_corr: 0.8
+    min_valid_rows: 500          # >= 50 rows per decile
+    published_values: [chip, gun]
+
+age:
+  # D19 age grids (D13 step b approved). A published age / label is mapped to the band that contains it.
+  top_band_from: 70
+  grids:
+    us:     {fixed: [["<20", 0, 19]], five_year_from: 20}
+    boston: {fixed: [["18-39", 18, 39]], five_year_from: 40}
+    nl:     {fixed: [["18-34", 18, 34]], five_year_from: 35}
+    de:     {fixed: [["<20", 0, 19], ["20-29", 20, 29]], five_year_from: 30}
+  race_grid: {Chicago: us, New York: us, Marine Corps: us, Boston: boston,
+              Amsterdam: nl, Rotterdam: nl, Eindhoven: nl, Berlin: de, Hamburg: de}
+  common: [["<40", 0, 39], ["40-49", 40, 49], ["50-59", 50, 59], ["60+", 60, 120]]
+  nl_races: [Amsterdam, Rotterdam, Eindhoven]
+  nl_open: {labels: [Msen, Vsen, MSR, VSR], range: [18, 34]}
+  de_open: {labels: [H, MH, WH], range: [20, 29]}          # Hamburg 18-29 main class -> 20-29 (D19)
+  de_junior: {labels: [MJA, WJA, JA, U20, MJug, WJug, MJU20, WJU20, JU20], range: [0, 19]}
+
+sex_flag:
+  # D23: edition flagged for sex-specific statistics when both hold
+  min_missing_share: 0.02
+  min_median_gap_min: 5
+
+robustness:
+  # D28: the D16 edition threshold is varied in the specification curve
+  d16_thresholds: [0.80, 0.90, 0.95]
+
+robustness_samples:
+  # D22: strict sample == all-8-splits sample in this release -> not a pacing robustness check
+  finish_time: [in_strict_sample]
+  pacing: [pace_ok_half]
+
+pacing:
+  # Splits required for a row to be pacing-usable (all must be present and increasing)
+  required_splits_km: [5, 10, 15, 20, 25, 30, 35, 40]   # -> pace_ok_full (CV, slowdown)
+  # D16: an edition contributes to a pacing metric only if >= this share of its rows is usable
+  edition_min_usable_share: 0.90
+  # D11: primary r20 = ((finish - t20) / 22.195) / (t20 / 20); needs t20 + finish only
+  r20_required_splits_km: [20]
+  # D11 robustness: half time interpolated between 20 and 25 km (split_21_1km empty in release)
+  half_required_splits_km: [20, 25]
+  half_split_method: interpolate_20_25
+  half_km: 21.0975
+
+linkage:
+  main_confidence: [high_elite, high]
+  robustness_confidence: [high_elite, high, medium, medium_variant]
+
+analysis:
+  marathon_km: 42.195
+  super_shoe_break_year: 2017
+  bunching_targets_min: [180, 210, 240, 270, 300]
+  bunching_window_min: 2
+  # Bunching counterfactual (protocol §4; Phase-0 defaults, to fix at pre-registration)
+  bunching_bin_min: 1                 # histogram bin width, minutes
+  bunching_fit_range_min: [150, 330]  # finish-time range used for the polynomial fit
+  bunching_poly_degree: 7
+  bunching_exclude_after_min: 2       # bins [T, T+2) also excluded from the fit (missing mass)
+  bunching_bootstrap_reps: 200
+  # Sustained slowdown (protocol §4): segment pace >= 1.25 x 5-20 km baseline, over >= 5 km after 20 km
+  slowdown_threshold: 1.25
+  slowdown_min_km: 5
+  small_cell_min: 10                  # cells below this are suppressed in reports
+  kpi_check_edition: {race: Berlin, year: 2019}   # protocol §7 check 10 (one edition only)
+  percentiles: [1, 5, 10, 25, 50, 75, 90]
+  pooled_panel_window: [2012, 2025]
+  alpha: 0.05
+  multiple_testing: holm
