@@ -4,7 +4,7 @@
 
 At the 20 km mark of a marathon, can we estimate — with calibrated probabilities — which runners will suffer a severe pace collapse after 30 km? And do those predictions hold on races and years the model has never seen?
 
-> **Status:** protocol v1.0; feasibility study complete (GO); wall definitions frozen; analysis plan v1 written ([`analysis_plan_v1.md`](analysis_plan_v1.md)). No modelling results yet. Data: see [`DATA_CARD.md`](DATA_CARD.md).
+> **Status:** protocol v1.0; feasibility study complete (GO); wall definitions frozen; analysis plan v1 written ([`research/analysis_plan_v1.md`](research/analysis_plan_v1.md)). No modelling results yet. Data: see [`DATA_CARD.md`](DATA_CARD.md).
 
 ---
 

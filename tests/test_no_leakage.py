@@ -103,3 +103,27 @@ def test_split_guard_and_group_kfold_by_edition():
     ed = edition_id(df).to_numpy()
     for tr, va in group_kfold(df, 3):
         assert not set(ed[tr]) & set(ed[va])
+
+
+def test_d28_excluded_features_never_enter_a_model():
+    banned = {"year", "covid_era", "age_band_race"}
+    assert not banned & set(FT.cold_start_names()) and not banned & set(FT.history_names())
+    for c in banned:
+        assert not FT.registry()[c].model_feature           # kept in the registry, flagged
+        with pytest.raises(FT.LeakageError):
+            FT.check_columns(FT.cold_start_names() + [c])
+        with pytest.raises(FT.LeakageError):
+            smoke_logistic(FT.cold_start_names() + [c])
+    assert not banned & set(FT.build_cold_start(field()).columns)
+
+
+def test_goal_gap_minutes_nearest_target_clipped():
+    # projected finish = t20 x 42.195 / 20
+    def t20(finish_h):
+        return pd.Series([finish_h * 3600 * 20 / 42.195])
+    assert FT.goal_gap_min(t20(3.0)).iloc[0] == pytest.approx(0.0)
+    assert FT.goal_gap_min(t20(3 + 10 / 60)).iloc[0] == pytest.approx(10.0)      # 3:10 -> +10 vs 3:00
+    assert FT.goal_gap_min(t20(3 + 20 / 60)).iloc[0] == pytest.approx(-10.0)     # 3:20 -> -10 vs 3:30
+    assert FT.goal_gap_min(t20(6.5)).iloc[0] == pytest.approx(15.0)              # 6:30: nearest 6:00, +30 -> clipped
+    assert FT.goal_gap_min(t20(2.0)).iloc[0] == pytest.approx(-15.0)             # 2:00: nearest 2:30, -30 -> clipped
+    assert FT.GOAL_TARGETS_S.max() == 6 * 3600 and FT.GOAL_TARGETS_S.min() == 2.5 * 3600

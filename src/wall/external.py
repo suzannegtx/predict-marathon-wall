@@ -72,13 +72,17 @@ def f12_external(ext: pd.DataFrame, eds: pd.DataFrame) -> pd.DataFrame:
 
 
 def section9_counts(eds: pd.DataFrame, ext: pd.DataFrame, splits: dict | None = None) -> pd.DataFrame:
-    """Plan §9: counts after D24 (published sex M/F), main test without New York 2026."""
+    """Plan §9: counts after D24 (sex M/F) and D29 (complete cold-start cases: age band present),
+    main test without New York 2026. External: both variants of the age rule (models without age, D20c,
+    vs complete cases on the age band)."""
     from wall.f8f10 import n_earlier
+    from wall.samples import main_rows, without_missing_temperature
     lab = pd.read_parquet(project_path("data", "labels", "labels_core.parquet"),
                           columns=[*KEYS, *EDITION, "sex", "period", "wall_smyth30", "wall_v2"])
-    lab = lab[lab["period"].isin(["train", "validation", "test"]) & lab["sex"].isin(MAIN_SEX)]
-    core = load_base("core", [*KEYS, "person_id", "link_main", "race_date"])
+    lab = lab[lab["period"].isin(["train", "validation", "test"])]
+    core = load_base("core", [*KEYS, "person_id", "link_main", "race_date", "age_band_common"])
     lab = lab.merge(core, on=KEYS, how="left", validate="one_to_one")
+    lab = lab[main_rows(lab)]
     uni = load_base("extended", ["person_id", "link_main", "race_date", *EDITION])
     uni = uni[uni["link_main"].astype(bool) & uni["person_id"].notna()].drop_duplicates(["person_id", *EDITION])
     lab["has_history"] = n_earlier(lab, uni[["person_id", "race_date", "year"]]) >= 1
@@ -89,15 +93,20 @@ def section9_counts(eds: pd.DataFrame, ext: pd.DataFrame, splits: dict | None = 
         r["positives_wall_v2"] = int(g["wall_v2"].sum()) if positives else None
         return r
     tr, va = lab[lab["period"] == "train"], lab[lab["period"] == "validation"]
-    te = lab[(lab["period"] == "test") & ~((lab["race"] == "New York") & (lab["year"] == 2026))]
+    te = lab[(lab["period"] == "test") & without_missing_temperature(lab)]
     inc = eds.loc[eds["included"], EDITION]
     x = ext.merge(inc, on=EDITION)
-    x = x[x["pace_ok_full"].astype(bool) & x["sex"].isin(MAIN_SEX)]
-    rows = [row("Training (after D24)", tr), row("Training runners with history (M1-H, M2-H)", tr[tr["has_history"]]),
-            row("Validation (after D24)", va),
-            row("Main test (after D24, without New York 2026)", te, positives=False),
+    x = x[x["pace_ok_full"].astype(bool)]
+    x_noage, x_age = x[main_rows(x, uses_age=False)], x[main_rows(x, uses_age=True)]
+    rows = [row("Training (after D24, D29)", tr),
+            row("Training runners with history (M1-H, M2-H)", tr[tr["has_history"]]),
+            row("Validation (after D24, D29)", va),
+            row("Main test (after D24, D29, without New York 2026)", te, positives=False),
             row("H2 test population (with history)", te[te["has_history"]], positives=False),
-            dict(item="External validation (after D24)", editions=len(inc), runners=len(x),
+            dict(item="External validation, models without age (D20c): D24 only", editions=len(inc),
+                 runners=len(x_noage), positives_wall_smyth30=None, positives_wall_v2=None),
+            dict(item="External validation, complete cases on age band (C3 applied literally)",
+                 editions=x_age[EDITION].drop_duplicates().shape[0], runners=len(x_age),
                  positives_wall_smyth30=None, positives_wall_v2=None)]
     return pd.DataFrame(rows)
 
@@ -105,7 +114,8 @@ def section9_counts(eds: pd.DataFrame, ext: pd.DataFrame, splits: dict | None = 
 def main() -> int:
     cfg = load_rules()
     ext = load_base("extended", [*KEYS, *EDITION, "in_core", "pace_ok_full", "timing_verification_class",
-                                 "temp_c", "sex", "finish_s", "in_strict_sample", "pace_ok_r20", "link_main"])
+                                 "temp_c", "sex", "finish_s", "in_strict_sample", "pace_ok_r20", "link_main",
+                                 "age_band_common"])
     eds = external_editions(ext, cfg)
     out = project_path("outputs", "tables")
     rm = race_map()

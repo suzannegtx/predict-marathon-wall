@@ -30,6 +30,7 @@ class Feature:
     available_at_km: float
     kind: str                 # "num" or "cat"
     cold_start: bool = True   # also part of the history model unless history_only
+    model_feature: bool = True  # False: registered for traceability, never a model input (D28)
 
 
 F = Feature
@@ -43,14 +44,14 @@ REGISTRY: tuple[Feature, ...] = (
     F("t20_s", "level_20", 20, "num"),
     F("t20_pct_rank_edition_sex", "level_20", 20, "num"),
     F("sex", "profile", 0, "cat"),
-    F("age_band_race", "profile", 0, "cat"),
+    F("age_band_race", "profile", 0, "cat", model_feature=False),     # not a model feature (D28)
     F("age_band_common", "profile", 0, "cat"),
     F("temp_c", "conditions", 0, "num"),
     F("race", "conditions", 0, "cat"),
-    F("year", "conditions", 0, "num"),
-    F("covid_era", "conditions", 0, "cat"),
+    F("year", "conditions", 0, "num", model_feature=False),           # not a model feature (D28)
+    F("covid_era", "conditions", 0, "cat", model_feature=False),      # not a model feature (D28)
     F("edition_median_drift", "field_realtime", 20, "num"),
-    F("goal_gap_s", "implicit_goal", 20, "num"),
+    F("goal_gap_min", "implicit_goal", 20, "num"),
     # history model only (D7, D26)
     F("hist_n_earlier", "history", 0, "num", cold_start=False),
     F("hist_best_finish_s", "history", 0, "num", cold_start=False),
@@ -68,7 +69,8 @@ FORBIDDEN = {
     "late_excess", "typology", "onset_v2", "onset_smyth20", "onset_smyth30",
 }
 
-GOAL_TARGETS_S = np.arange(2.5, 6.51, 0.5) * 3600   # 2:30, 3:00, ..., 6:30 (round targets, §6)
+GOAL_TARGETS_S = np.arange(2.5, 6.01, 0.5) * 3600   # 2:30, 3:00, ..., 6:00 (plan v1 §4, D29)
+GOAL_CLIP_MIN = 15.0                                 # signed distance clipped to [-15, +15] min
 
 
 def registry(names: list[str] | None = None, reg: tuple[Feature, ...] = REGISTRY) -> dict[str, Feature]:
@@ -92,16 +94,28 @@ def check_columns(cols, reg: tuple[Feature, ...] = REGISTRY, max_km: float = MAX
     forbidden = [c for c in cols if c in FORBIDDEN]
     unknown = [c for c in cols if c not in d and c not in FORBIDDEN]
     late = [c for c in cols if c in d and d[c].available_at_km > max_km]
-    if forbidden or unknown or late:
-        raise LeakageError(f"rejected inputs - forbidden: {forbidden}, unregistered: {unknown}, late: {late}")
+    excluded = [c for c in cols if c in d and not d[c].model_feature]
+    if forbidden or unknown or late or excluded:
+        raise LeakageError(f"rejected inputs - forbidden: {forbidden}, unregistered: {unknown}, late: {late}, "
+                           f"not a model feature (D28): {excluded}")
 
 
 def cold_start_names(reg: tuple[Feature, ...] = REGISTRY) -> list[str]:
-    return [f.name for f in reg if f.cold_start]
+    """Cold-start model features (plan v1 §4)."""
+    return [f.name for f in reg if f.cold_start and f.model_feature]
 
 
 def history_names(reg: tuple[Feature, ...] = REGISTRY) -> list[str]:
-    return [f.name for f in reg]
+    """History-model features: cold start + history (plan v1 §4)."""
+    return [f.name for f in reg if f.model_feature]
+
+
+def goal_gap_min(t20_s: pd.Series) -> pd.Series:
+    """Implicit goal (plan v1 §4): projected finish t20 x 42.195 / 20, signed distance in minutes to the
+    nearest target in {2:30, ..., 6:00}, clipped to [-15, +15]."""
+    proj = t20_s.astype("float64") * FINISH_KM / 20
+    nearest = GOAL_TARGETS_S[np.abs(proj.to_numpy()[:, None] - GOAL_TARGETS_S[None, :]).argmin(axis=1)]
+    return ((proj - nearest) / 60).clip(-GOAL_CLIP_MIN, GOAL_CLIP_MIN).rename("goal_gap_min")
 
 
 def build_cold_start(df: pd.DataFrame) -> pd.DataFrame:
@@ -117,14 +131,11 @@ def build_cold_start(df: pd.DataFrame) -> pd.DataFrame:
     out["t20_s"] = t["split_20km_s"]
     out["t20_pct_rank_edition_sex"] = t["split_20km_s"].groupby(
         [df["race"], df["year"], df["sex"].fillna("NA")]).rank(pct=True)
-    for c in ["sex", "age_band_race", "age_band_common", "race", "covid_era"]:
+    for c in ["sex", "age_band_common", "race"]:
         out[c] = df[c].astype("string")
     out["temp_c"] = df["temp_c"].astype("float64")
-    out["year"] = df["year"].astype("float64")
     out["edition_median_drift"] = out["drift_15_20_vs_5_10"].groupby([df["race"], df["year"]]).transform("median")
-    proj = t["split_20km_s"] * FINISH_KM / 20
-    nearest = GOAL_TARGETS_S[np.abs(proj.to_numpy()[:, None] - GOAL_TARGETS_S[None, :]).argmin(axis=1)]
-    out["goal_gap_s"] = proj - nearest
+    out["goal_gap_min"] = goal_gap_min(t["split_20km_s"])
     return out[cold_start_names()]
 
 
