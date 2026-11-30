@@ -85,11 +85,55 @@ def f1_tables(cfg: dict | None = None) -> dict[str, pd.DataFrame]:
     }
 
 
+def f2_tables(cfg: dict | None = None) -> dict[str, pd.DataFrame]:
+    """F2 non-finisher counts (D13 exception a: counts per edition allowed; small cells suppressed)."""
+    from wall import nonfinishers as nf
+    from wall.config import project_path
+    from wall.data import load_base, load_rules
+    cfg = cfg or load_rules()
+    out = {}
+    summary = []
+    for sample in ["core", "extended"]:
+        dropped = pd.read_parquet(project_path("data", "audit", f"drop_reasons_{sample}.parquet"))
+        rows = nf.nonfinisher_rows(nf.classify(nf.fetch_dropped_splits(dropped, cfg["_paths"]["core_dir"])))
+        kept = load_base(sample, ["race", "year"])
+        counts = nf.counts_by_edition(rows, kept)
+        kinds = rows["nonfinish_kind"].value_counts().to_dict()
+        summary.append(dict(sample=sample, editions=len(counts), kept_rows=len(kept), nonfinishers=len(rows),
+                            editions_with_nonfinishers=int((counts["total"] > 0).sum()), **kinds))
+        if sample == "core":
+            num = [c for c in counts.columns if c not in EDITION]
+            out["f2_nonfinishers_core_by_edition"] = suppress(counts, num)
+    out["f2_nonfinishers_summary"] = pd.DataFrame(summary).fillna(0)
+    return out
+
+
+def f12_tables(cfg: dict | None = None, splits: dict | None = None) -> dict[str, pd.DataFrame]:
+    """F12 selection check (P01, vendored) on TRAINING D16 editions only (D13: no validity check
+    on validation / test editions). Pooled distribution across editions; no edition-level values."""
+    from wall.data import load_base, load_rules
+    from wall.p01.selection_check import selection_table
+    cfg = cfg or load_rules()
+    b = load_base("core", ["race", "year", "sex", "finish_s", "in_strict_sample", "pace_ok_r20",
+                           "pace_ok_full", "link_main"])
+    ed = edition_pacing(b, cfg)
+    train = ed[ed["d16_pass"] & (period(ed["year"], splits) == "train")][EDITION]
+    sel = selection_table(b.merge(train, on=EDITION), MIN_CELL)
+    rows = []
+    for comp, g in sel.groupby("comparison"):
+        q = g["median_gap_min"].quantile([0.1, 0.5, 0.9])
+        rows.append(dict(comparison=comp, editions=len(g), editions_reported=int(g["median_gap_min"].notna().sum()),
+                         gap_min=g["median_gap_min"].min(), gap_p10=q[0.1], gap_median=q[0.5], gap_p90=q[0.9],
+                         gap_max=g["median_gap_min"].max(), ks_median=g["ks_stat"].median(), ks_max=g["ks_stat"].max(),
+                         editions_abs_gap_gt_5min=int((g["median_gap_min"].abs() > 5).sum())))
+    return {"f12_selection_train_pooled": pd.DataFrame(rows).round(4)}
+
+
 def main() -> int:
     from wall.config import project_path
     out = project_path("outputs", "tables")
     out.mkdir(parents=True, exist_ok=True)
-    for name, t in f1_tables().items():
+    for name, t in {**f1_tables(), **f2_tables(), **f12_tables()}.items():
         t.to_csv(out / f"{name}.csv", index=False)
         print(f"{name}: {len(t)} rows")
     return 0
