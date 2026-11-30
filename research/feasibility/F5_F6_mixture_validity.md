@@ -7,7 +7,7 @@ Tables: `outputs/tables/f5_*.csv`, `f6_*.csv`; figure `outputs/figures/f5_mixtur
 
 Status: F5 ⚠️ → **D25** (mixture assumption not met; D17 fallback δ = 0.25, γ = 0.125; labels frozen) ·
 F6 ✅. **Training editions only** (78 editions ≤ 2019, 1,998,044 runners). No model, no validation or test data.
-Files `f5_soft_label_train.csv`, `f5_typology_candidate_train.csv` and `f5_prevalence_candidate_train.csv` are
+Files (moved to `research/feasibility/archive/`) `f5_soft_label_train.csv`, `f5_typology_candidate_train.csv` and `f5_prevalence_candidate_train.csv` are
 from the first run at the mixture δ (before D25), kept for the record; they are not current results.
 
 ## F5 — Mixture (D17), diagnostic only (D25)

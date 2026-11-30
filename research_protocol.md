@@ -37,8 +37,10 @@ Language of publication: English
 | D22 | Non-finishers (F2): sub-studies B, B′ and the bound-based fallback of §5 are dropped. The release has 22 core rows with a valid 20 km split and no finish (0 in 127 of 131 core editions) and no starter counts. All analyses are conditional on finishing (sub-study A), reported as a limitation (§5, §11). H6 is kept in §2, declared "not testable (no non-finisher data)" | 2026-11-29 |
 | D23 | `wall_felt30` is a descriptive measure only: prevalence and validity checks V1–V6 are reported, but it is not a model target and not part of the threshold surface (§4.4). Reason (F3): 70.9 % of training runners qualify; it describes a common felt slowdown, not a collapse | 2026-11-29 |
 | D25 | The D17 mixture assumption (two populations) is not met on training editions: the distribution of log(1 + M) is unimodal with a long right tail, BIC prefers 3 components, and the 3-component model yields no δ. The mixture-derived δ = 0.1054 is therefore not interpreted as a boundary between normal fade and collapse. The D17 fallback is applied: δ = 0.25, γ = 0.125 (interpretation: 25 % slower than peers who reached 20 km at the same time, on the same day and segment). Decision based on distributional diagnostics only, never on predictive performance. The unimodality is reported as a finding (late excess slowdown is a continuum). Added robustness: `wall_v2` threshold grid δ ∈ {0.10, 0.1054, 0.15, 0.20, 0.25, 0.30} with γ = δ/2. The soft label π and its sensitivity analysis are dropped | 2026-11-29 |
+| D26 | History features use only marathons strictly earlier than the current race: an earlier race date when both dates are known; when a date is missing, only races of a strictly earlier calendar year count | 2026-11-29 |
+| D27 | The F8 prevalence shift of `wall_smyth30` between training/validation (31.4 % / 31.8 %) and test (24.9 %) was seen during feasibility. It does not change any design choice: recalibration stays fitted on validation editions only, no test-based adjustment; the expected miscalibration on test is reported as a result (H4). No further label statistic on test editions before the frozen models are evaluated | 2026-11-29 |
 
-Pending: feasibility study (F11, F13–F15); holdout years confirmation (F8); proposed D24 on missing sex (to validate at the plan freeze, `research/feasibility/F12_selection.md`); race mapping table (D20); final holdout years; analysis-plan freeze (tag `p06-analysis-plan-v1`).
+Pending: feasibility study (F11, F13–F15); proposed D24 on missing sex (to validate at the plan freeze, `research/feasibility/F12_selection.md`); race mapping table (D20); final holdout years; analysis-plan freeze (tag `p06-analysis-plan-v1`).
 
 ---
 
@@ -226,7 +228,7 @@ The history available is limited to marathons present in the release; over-ambit
 | Level | Split | Question | Use |
 |-------|-------|----------|-----|
 | 1 | GroupKFold by edition within training years | Which hyperparameters? | Tuning |
-| 2 (main) | Train ≤ 2019; validation 2021–2022; test 2023–2026 (to be confirmed in F8) | Do predictions hold for the next editions? | Main results |
+| 2 (main) | Train ≤ 2019; validation 2021–2022; test 2023–2026 (confirmed after F8) | Do predictions hold for the next editions? | Main results |
 | 3 | Leave-one-race-out | Do predictions transfer to an unseen course? | Robustness, calibration by race |
 
 - COVID-era editions (2021–2022) are in validation, not test; sensitivity excludes them.
@@ -284,7 +286,7 @@ Goal: validate data, labels, splits and pipeline — **not** answer the research
 | F5 | Mixture threshold | Mixture fitted on training editions; δ, γ, diagnostics; values frozen in `config/labels.yaml` | ⚠️ → D25: unimodal; D17 fallback δ = 0.25, γ = 0.125; frozen |
 | F6 | Construct validity | V1–V6 for every label, training editions only | ✅ (computed; reading at checkpoint 4) |
 | F7 | Onset and course | Onset distribution by race; hilly-segment artefacts before and after field normalisation | ✅ |
-| F8 | Splits | Editions, runners and positives per split and per race; leave-one-race-out viable (≥ 100 positives per held-out race); holdout years confirmed | ✅ LORO viable for 9 races; holdout years to confirm (no change proposed) |
+| F8 | Splits | Editions, runners and positives per split and per race; leave-one-race-out viable (≥ 100 positives per held-out race); holdout years confirmed | ✅ LORO viable for 9 races; holdout years confirmed |
 | F9 | History coverage | Share of runners with ≥ 1 earlier high-confidence link, by split and race | ✅ 24.4 / 32.7 / 32.8 % (train / val / test) |
 | F10 | Weather | Start-hour temperature for every pacing edition (New York 2026 known missing) | ✅ 117 / 118 |
 | F11 | Leakage harness | Feature registry + automated test; deliberate-leak test caught | ⏳ |
@@ -308,7 +310,8 @@ Goal: validate data, labels, splits and pipeline — **not** answer the research
 | Ability vs over-ambition | Splits alone cannot separate a fit runner from an over-ambitious one | History model; over-ambition feature |
 | Incomplete history | Earlier races outside the release are invisible | Limitation; feature defined as "best observed" |
 | Linkage errors | Wrong history | High-confidence links only; `medium` as robustness |
-| Distribution shift over years | Miscalibration on recent editions | Temporal holdout; calibration by edition |
+| Distribution shift over years | Miscalibration on recent editions (F8: `wall_smyth30` 31.4 % train vs 24.9 % test) | Temporal holdout; calibration by edition; recalibration on validation only, shift reported as a result (D27) |
+| Temperature outside the training range | Validation reaches 20.7 °C start temperature, above the training maximum (19.1 °C); tree models (M2) extrapolate flat beyond the last split, so heat effects above 19.1 °C are not learned | Report the temperature range per split; flag predictions for editions outside the training range; compare with M1 (spline, extrapolates) |
 | Label tuned on outcomes | Optimistic definitions | Label parameters fitted on training editions only; never chosen by predictive performance |
 | Pacing-usable selection | Pacing sample differs from finishers (slowest runners have more missing splits) | Project 01 selection check; reported per edition |
 | Multiple testing | False positives across labels and models | C / E labels; Holm on confirmatory tests; analysis plan frozen by git tag |

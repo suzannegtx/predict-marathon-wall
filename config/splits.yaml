@@ -1,4 +1,4 @@
-# Edition-level split design (research_protocol.md §8). Holdout years to be confirmed in F8.
+# Edition-level split design (research_protocol.md §8). Holdout years confirmed after F8 (checkpoint 5).
 # The unit of splitting is the edition, never the row (D8).
 
 frozen: false

@@ -3,7 +3,7 @@
 Date: 2026-11-29. Data: Pace Notes release `pace-notes-marathon-half-20261113-1113` (A. Kam), CC BY 4.0.
 Code: `src/wall/f8f10.py`; tests `tests/test_f8f10.py`. Tables: `outputs/tables/f8_*.csv`, `f9_*.csv`, `f10_*.csv`.
 
-Status: F8 ✅ (holdout years to confirm) · F9 ✅ · F10 ✅ (New York 2026 missing, known).
+Status: F8 ✅ (holdout years confirmed) · F9 ✅ · F10 ✅ (New York 2026 missing, known).
 Counts only (data-quality checks, all periods allowed by D21); no model, no performance. Labels from the
 frozen `labels.yaml` (D25: `wall_v2` δ = 0.25, γ = 0.125). Core pacing sample, 118 editions; 2020 has no
 edition. Cells < 10 suppressed (none here).
@@ -54,7 +54,7 @@ Viable for **all 9 races and both labels**, on training editions alone and on al
 held-out race: Eindhoven, 367 `wall_v2` positives (training) / 1,134 (all periods); 3,013 / 7,208 for
 `wall_smyth30`. Full table: `f8_loro_viability.csv`.
 
-### Holdout years (to confirm)
+### Holdout years (confirmed at checkpoint 5)
 
 Train ≤ 2019 (78 editions), validation 2021–2022 (14), test 2023–2026 (26) give ≥ 10,986 positives per
 period for `wall_v2` and ≥ 88,787 for `wall_smyth30`. The protocol design (§8) is feasible as written;
@@ -64,7 +64,7 @@ no change is proposed.
 
 Universe: every marathon edition of the release passing the P01 rules (extended base, 361 editions),
 main links only (`high` / `high_elite`). "Earlier" = strictly earlier race date. Rule for missing race dates
-(New York 2026 and 128 non-core editions have none): conservative, a possibly later race is never counted —
+(New York 2026 and 128 non-core editions have none), recorded as **D26**: conservative, a possibly later race is never counted —
 an undated universe edition counts only for later years, an undated runner row counts only strictly
 earlier years.
 
