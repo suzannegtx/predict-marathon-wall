@@ -29,11 +29,16 @@ def test_split_years_disjoint_and_training_first():
     assert sp["train_max_year"] < min(val | test)
 
 
-def test_blinding_rule_active_until_project01_plan_frozen():
-    bl = load_splits()["blinding"]
-    assert bl["project01_plan_frozen"] is False
+def test_blinding_lifted_by_d21_but_feasibility_guard_kept():
+    sp = load_splits()
+    bl = sp["blinding"]
+    assert bl["project01_plan_frozen"] is True
     assert bl["project01_plan_tag"] == "p01-analysis-plan-v1"
-    assert set(bl["allowed_outside_training"]) == {"n_editions", "n_runners", "positives_threshold_reached"}
+    assert str(bl["project01_plan_commit"]) == "2a39b43"
+    guard = sp["feasibility_guard"]
+    assert guard["model_performance_outside_training"] is False
+    assert guard["label_parameters_from"] == "training"
+    assert sp["loro"]["min_positives_per_held_out_race"] == 100
 
 
 def test_paths_template_has_required_keys():

@@ -3,7 +3,7 @@
 
 *At 20 km, can we tell who will collapse after 30 km?*
 
-Status: draft — feasibility study in progress (F1 done); analysis plan not frozen
+Status: draft — feasibility study in progress (F1, F2, F12 done); analysis plan not frozen; D13 lifted (D21)
 Last update: 2026-11-29
 Language of publication: English
 
@@ -30,9 +30,10 @@ Language of publication: English
 | D15 | Smyth accumulation: qualifying segments (s ≥ 0.25) are cumulated across the considered segments, not required to be contiguous, as in Smyth (2021); s = 0.25 exactly qualifies | 2026-11-29 |
 | D16 | `wall_smyth20` must equal Project 01 `sustained_slowdown` row by row on the core sample (verified in F1: 3,285,448 rows, 0 mismatches) | 2026-11-29 |
 | D17 | Mixture threshold (§4.5 step 4): one two-component Gaussian mixture on log(1 + M_i), pooled over all training editions; δ = exp(m*) − 1 where m* is the point between the two component means at which the collapse posterior equals 0.5; BIC of 2 vs 3 components reported; if no crossing exists between the means or the fit is degenerate, δ = 0.25 and the label is flagged | 2026-11-29 |
-| D18 | Peer groups (§4.5 step 1): per edition, the largest q ∈ {10, 5, 4} quantiles of t20 such that every group has ≥ 200 runners; peer medians computed on `pace_ok_full` rows. If no q ∈ {10, 5, 4} gives ≥ 200 runners per group, the edition is excluded from peer-relative labels (`wall_v2`, `wall_rel`) and named under D13 | 2026-11-29 |
+| D18 | Peer groups (§4.5 step 1): per edition, the largest q ∈ {10, 5, 4} quantiles of t20 such that every group has ≥ 200 runners; peer medians computed on `pace_ok_full` rows. If no q ∈ {10, 5, 4} gives ≥ 200 runners per group, the edition is excluded from peer-relative labels (`wall_v2`, `wall_rel`) and named | 2026-11-29 |
 | D19 | `wall_felt` renamed `wall_felt30`: segment 30–35 or 35–40 ≥ 7.3 % slower than the mean of the other full 5 km segments (0–5 included; 40–finish excluded from both sides) | 2026-11-29 |
 | D20 | Sample scope (F1). Main analyses (training, validation, test, leave-one-race-out) use the 9 core races only. Secondary external validation on non-core editions passing D16, with: (a) a race mapping table resolving duplicate city keys; (b) the 11 non-core D16 editions with an unverified timing basis (P01 D25 class `inconclusive` or `gun_suspected`) excluded; (c) a cold-start model without age features, compared with the same no-age model on the core test set; (d) only non-core editions of the test period (2023–2026) serve as external test, other non-core editions are not used. Spain: Valencia has no test-period D16 edition; Madrid's inclusion is pending (the reason for P01 D18 was not limited to Google Trends). Editions of 2020 belong to no period and stay out of every analysis | 2026-11-29 |
+| D21 | D13 lifted as of 2026-11-29: the Project 01 analysis plan is frozen by the git tag `p01-analysis-plan-v1`, pushed to GitHub (repository `marathon-performance-paradox`, commit `2a39b43`). The D13 aggregation rules no longer apply from checkpoint 2 onwards; breakdowns by year or edition are allowed, subject to D12 (cells < 10 suppressed). Still in force (they never came from D13): no model performance computed on validation or test editions during the feasibility study, and label parameters (δ, γ, peer groups) and validity checks estimated on training editions (≤ 2019) only | 2026-11-29 |
 
 Pending: feasibility study (F2–F15); Madrid in the external validation (D20); race mapping table (D20); final holdout years; analysis-plan freeze (tag `p06-analysis-plan-v1`).
 

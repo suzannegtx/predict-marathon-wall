@@ -21,7 +21,7 @@ def load_labels(path: Path | str = CONFIG_DIR / "labels.yaml") -> dict[str, Any]
 
 
 def load_splits(path: Path | str = CONFIG_DIR / "splits.yaml") -> dict[str, Any]:
-    """Edition-level split design and blinding rule (protocol §8, D13)."""
+    """Edition-level split design and feasibility guard (protocol §8; D13 lifted by D21)."""
     return _load(Path(path))
 
 

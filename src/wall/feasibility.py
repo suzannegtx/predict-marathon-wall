@@ -1,7 +1,7 @@
-"""Aggregated feasibility tables (protocol §10). Outputs respect D13 and the small-cell rule.
+"""Aggregated feasibility tables (protocol §10). Outputs respect the small-cell rule (D12).
 
-D13 (until the Project 01 analysis plan is frozen by git tag): no outcome or pacing metric by year or edition. The
-tables here contain only counts of editions and rows, by race (years pooled) and by split period,
+The F1, F2 and F12 tables were produced under D13 (lifted by D21 on 2026-11-29). They contain only
+counts of editions and rows, by race (years pooled) and by split period,
 plus pooled distributions of edition-level QA quantities and the names of editions failing a
 quality rule (rule only, no value).
 """

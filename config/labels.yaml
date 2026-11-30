@@ -32,7 +32,7 @@ peers:                                # §4.5 step 1
   quantile_options: [10, 5, 4]        # D18: per edition, largest q with every group >= min_runners_per_group
   min_runners_per_group: 200          # F4 criterion
   rows_for_medians: pace_ok_full      # D18
-  no_valid_q: exclude_from_peer_labels   # D18: edition excluded from wall_v2 and wall_rel, named under D13
+  no_valid_q: exclude_from_peer_labels   # D18: edition excluded from wall_v2 and wall_rel, and named
   sensitivity_stratify_by_sex: true
 
 wall_v2:                              # §4.5 steps 2-3

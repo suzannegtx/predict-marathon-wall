@@ -8,9 +8,15 @@ temporal:
   validation_years: [2021, 2022]      # COVID era; sensitivity excludes them
   test_years: [2023, 2024, 2025, 2026]
 
-blinding:                             # D13 - applies until the Project 01 analysis plan is frozen
-  project01_plan_tag: p01-analysis-plan-v1   # lifting condition: this tag exists on GitHub (P01 repo)
-  project01_plan_frozen: false
-  # Outside training editions, only these counts may be computed during feasibility
-  allowed_outside_training: [n_editions, n_runners, positives_threshold_reached]
+blinding:                             # D13 - lifted 2026-11-29 by D21
+  project01_plan_tag: p01-analysis-plan-v1   # pushed to GitHub (repo marathon-performance-paradox)
+  project01_plan_commit: 2a39b43
+  project01_plan_frozen: true
+  lifted_on: 2026-11-29
+
+feasibility_guard:                    # still in force during feasibility (not from D13; CLAUDE.md rule 2)
+  model_performance_outside_training: false   # no model metric on validation or test editions
+  label_parameters_from: training             # delta, gamma, peer groups, validity checks: <= train_max_year
+
+loro:
   min_positives_per_held_out_race: 100   # F8 leave-one-race-out viability
