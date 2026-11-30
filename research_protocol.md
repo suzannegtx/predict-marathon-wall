@@ -40,7 +40,7 @@ Language of publication: English
 | D26 | History features use only marathons strictly earlier than the current race: an earlier race date when both dates are known; when a date is missing, only races of a strictly earlier calendar year count | 2026-11-29 |
 | D27 | The F8 prevalence shift of `wall_smyth30` between training/validation (31.4 % / 31.8 %) and test (24.9 %) was seen during feasibility. It does not change any design choice: recalibration stays fitted on validation editions only, no test-based adjustment; the expected miscalibration on test is reported as a result (H4). No further label statistic on test editions before the frozen models are evaluated | 2026-11-29 |
 
-Pending: analysis-plan freeze, open points in `research/feasibility/feasibility_report.md`; proposed D24 on missing sex (to validate at the plan freeze, `research/feasibility/F12_selection.md`); race mapping table (D20); analysis-plan freeze (tag `p06-analysis-plan-v1`).
+Pending: open points in `research/feasibility/feasibility_report.md`; proposed D24 on missing sex (to validate at the plan freeze, `research/feasibility/F12_selection.md`); race mapping table (D20); tag `p06-analysis-plan-v1`.
 
 ---
 
