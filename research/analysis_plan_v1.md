@@ -23,7 +23,7 @@ This plan fixes, before any model is evaluated outside the training editions, th
 | Main sample | 9 core races, pacing sample (`pace_ok_full`), editions passing D16 (118) |
 | Periods | Training ≤ 2019 (78 editions), validation 2021–2022 (14), test 2023–2026 (26); `config/splits.yaml` frozen with this tag |
 | Missing sex (D24) | Main: rows without published M/F sex (missing or X) excluded in every period: 10,006 test rows (9,221 missing, 785 X), 85.0 % of them (8,502) in Berlin 2024, Chicago 2024 and Berlin 2025; 161 validation rows; 28 training rows. Robustness: a cold-start model without the sex feature, fitted on the same training rows as the main model, evaluated on all rows |
-| Complete cold-start cases (D29) | Rows without `age_band_common` are excluded from every model that uses the age band: 154 training rows, 0 validation, 71 test rows (after D24). With this rule and the temperature rule below, cold-start features have no missing values |
+| Complete cold-start cases (D29) | Rows without `age_band_common` are excluded from every model that uses the age band: 154 training rows, 0 validation, 71 test rows (after D24). The rule applies only to models using the age band: the external validation models have no age feature (D20c), so the external sample keeps all its rows after D24; the core no-age comparison model is scored on the main test set (after D24 and this rule), to stay comparable with the main results. With this rule and the temperature rule below, cold-start features have no missing values |
 | Missing temperature | New York 2026 has no start temperature and is **excluded from the main test set** for every model, so all models are compared on the same rows. Robustness: models without temperature evaluated with New York 2026 included |
 | Temperature outside the training range | Validation, test and external editions with start temperature outside [0.0, 19.1] °C are flagged and their metrics also reported separately (external: Singapore 2025, 23.5 °C; Stockholm 2024, 25.6 °C) |
 | External validation (D20) | Non-core editions of 2023–2026 passing D16 with a verified timing basis, after the race mapping table (duplicate city keys resolved) and F12 on these editions; Madrid included. The list of editions is fixed in §9 before the tag |
@@ -146,11 +146,10 @@ Positives are counted for training and validation only; for test and external ed
 | Validation (after D24, D29) | 14 | 279,117 | 88,725 | 10,979 |
 | Main test (after D24, D29, without New York 2026) | 25 | 784,267 | — | — |
 | H2 test population (with history) | 25 | 261,100 | — | — |
-| External validation, models without age (D20c; D24 applied) | 18 | 315,356 | — | — |
-| *Pending decision:* external with complete cases on the age band | 5 | 159,084 | — | — |
+| External validation (models without age, D20c; D24 applied) | 18 | 315,356 | — | — |
 
 Counting rules: pacing sample (`pace_ok_full`, D16 editions); D24 applied as rows with sex M or F; D29 complete
-cold-start cases (`age_band_common` present) for models using the age band; history =
+cold-start cases (`age_band_common` present) for models using the age band (not the external models); history =
 ≥ 1 strictly earlier main-linked (`high` / `high_elite`) marathon in the release (D26); the H2 test population is
 counted inside the main test set (without New York 2026). Source: `python -m wall.external`,
 `outputs/tables/plan_section9_counts.csv`.

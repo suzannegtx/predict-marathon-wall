@@ -4,5 +4,4 @@ item,editions,runners,positives_wall_smyth30,positives_wall_v2
 "Validation (after D24, D29)",14,279117,88725.0,10979.0
 "Main test (after D24, D29, without New York 2026)",25,784267,,
 H2 test population (with history),25,261100,,
-"External validation, models without age (D20c): D24 only",18,315356,,
-"External validation, complete cases on age band (C3 applied literally)",5,159084,,
+"External validation (models without age, D20c; D24 applied)",18,315356,,

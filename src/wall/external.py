@@ -73,8 +73,7 @@ def f12_external(ext: pd.DataFrame, eds: pd.DataFrame) -> pd.DataFrame:
 
 def section9_counts(eds: pd.DataFrame, ext: pd.DataFrame, splits: dict | None = None) -> pd.DataFrame:
     """Plan §9: counts after D24 (sex M/F) and D29 (complete cold-start cases: age band present),
-    main test without New York 2026. External: both variants of the age rule (models without age, D20c,
-    vs complete cases on the age band)."""
+    main test without New York 2026. External: models without age (D20c), so D24 only (D29, N1)."""
     from wall.f8f10 import n_earlier
     from wall.samples import main_rows, without_missing_temperature
     lab = pd.read_parquet(project_path("data", "labels", "labels_core.parquet"),
@@ -97,17 +96,14 @@ def section9_counts(eds: pd.DataFrame, ext: pd.DataFrame, splits: dict | None = 
     inc = eds.loc[eds["included"], EDITION]
     x = ext.merge(inc, on=EDITION)
     x = x[x["pace_ok_full"].astype(bool)]
-    x_noage, x_age = x[main_rows(x, uses_age=False)], x[main_rows(x, uses_age=True)]
+    x_noage = x[main_rows(x, uses_age=False)]        # D29/N1: no age feature -> no age rule
     rows = [row("Training (after D24, D29)", tr),
             row("Training runners with history (M1-H, M2-H)", tr[tr["has_history"]]),
             row("Validation (after D24, D29)", va),
             row("Main test (after D24, D29, without New York 2026)", te, positives=False),
             row("H2 test population (with history)", te[te["has_history"]], positives=False),
-            dict(item="External validation, models without age (D20c): D24 only", editions=len(inc),
-                 runners=len(x_noage), positives_wall_smyth30=None, positives_wall_v2=None),
-            dict(item="External validation, complete cases on age band (C3 applied literally)",
-                 editions=x_age[EDITION].drop_duplicates().shape[0], runners=len(x_age),
-                 positives_wall_smyth30=None, positives_wall_v2=None)]
+            dict(item="External validation (models without age, D20c; D24 applied)", editions=len(inc),
+                 runners=len(x_noage), positives_wall_smyth30=None, positives_wall_v2=None)]
     return pd.DataFrame(rows)
 
 

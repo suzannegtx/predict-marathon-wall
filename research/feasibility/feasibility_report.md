@@ -36,8 +36,8 @@ computed on validation or test editions, and no label parameter was fitted outsi
 | F10 | Weather | ✅ | Start temperature for 117 / 118 pacing editions (New York 2026 missing); training 0.0–19.1 °C, validation up to 20.7 °C | §11 extrapolation threat | `F8_F9_F10_splits_history_weather.md` |
 | F11 | Leakage harness | ✅ | 24 registered features, all ≤ 20 km; injected `finish_s` raises `LeakageError` before any fit; cold-start features invariant to every post-20 km value | D6, D26 | `F11_F13_F14_pipeline.md` |
 | F12 | Selection | ✅ | Pacing sample vs finishers, 118 editions: absolute median gap ≤ 1.7 min, KS ≤ 0.023, no edition flagged. Missing sex: 9,221 test rows, 92.2 % in Berlin 2024, Chicago 2024, Berlin 2025 | D24 proposed | `F12_selection.md` |
-| F13 | Pipeline smoke test | ✅ | Permuted label, 5 edition folds, training only: PR-AUC − prevalence within ±0.0004 for 6 runs (2 labels × logistic cold start / history, LightGBM) | — | `F11_F13_F14_pipeline.md` |
-| F14 | Compute | ✅ | LightGBM 500 trees on 1,998,044 rows: 23–28 s; logistic 17 s; 16 logical CPUs | — | `F11_F13_F14_pipeline.md` |
+| F13 | Pipeline smoke test | ✅ | Permuted label, 5 edition folds, training only: PR-AUC − prevalence within ±0.0004 for 6 runs (2 labels × logistic cold start / history, LightGBM); rerun with the final plan v1 features (14 + 7) after D29: within ±0.0006 | — | `F11_F13_F14_pipeline.md` |
+| F14 | Compute | ✅ | LightGBM 500 trees on 1,998,044 rows: 23–28 s; logistic 17 s; 16 logical CPUs; rerun with the final 14 features: 37–41 s / 27–31 s | — | `F11_F13_F14_pipeline.md` |
 | F15 | Zero cost | ✅ | Open-source stack, local data, no paid service | — | `F11_F13_F14_pipeline.md` |
 
 ## Findings worth reporting (descriptive, training editions)
@@ -56,6 +56,9 @@ descriptive), D24 (missing sex, **proposed, not applied**), D25 (δ = 0.25), D26
 D27 (test prevalence shift). Label parameters frozen 2026-11-29 (commit "Freeze labels").
 
 ## Open points for the frozen analysis plan (`p06-analysis-plan-v1`)
+
+*All 17 points are resolved by `research/analysis_plan_v1.md` (D28) and its pre-tag corrections (D29); see
+`research/plan_consistency_check.md`. The list below is kept as written at checkpoint 5.*
 
 Data and samples
 1. **D24 — missing sex**: validate (exclusion in every period + no-sex robustness model).

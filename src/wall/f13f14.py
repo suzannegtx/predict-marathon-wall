@@ -28,19 +28,22 @@ from wall.config import project_path
 from wall.data import EDITION, KEYS, load_base
 from wall.evaluate import permuted_label_ok, pr_auc
 from wall.models import as_input, smoke_lgbm, smoke_logistic
+from wall.samples import main_rows
 from wall.splits import assert_training_only, edition_id, group_kfold
 
 LABELS = ["wall_smyth30", "wall_v2"]
-BASE = [*KEYS, "split_5km_s", "split_10km_s", "split_15km_s", "split_20km_s", "age_band_race",
-        "age_band_common", "covid_era", "temp_c", "person_id", "link_main", "race_date"]
+BASE = [*KEYS, "split_5km_s", "split_10km_s", "split_15km_s", "split_20km_s", "age_band_common", "temp_c",
+        "person_id", "link_main", "race_date"]
 
 
 def training_frame() -> pd.DataFrame:
-    """Training pacing rows with labels and every registered feature (cold start + history)."""
+    """Training pacing rows of the main sample (D24 sex M/F, D29 complete cold-start cases) with labels
+    and every model feature of analysis plan v1 (14 cold start + 7 history)."""
     lab = pd.read_parquet(project_path("data", "labels", "labels_core.parquet"),
                           columns=[*KEYS, *EDITION, "sex", "period", *LABELS])
     train = lab[lab["period"] == "train"].drop(columns="period")
-    df = train.merge(load_base("core", BASE), on=KEYS, how="left", validate="one_to_one").reset_index(drop=True)
+    df = train.merge(load_base("core", BASE), on=KEYS, how="left", validate="one_to_one")
+    df = df[main_rows(df)].reset_index(drop=True)
     assert_training_only(df)
     # history universe: every release marathon result (D26 strictly earlier), walls from labelled
     # TRAINING editions only (an earlier edition of a training row is itself a training edition)
@@ -48,7 +51,8 @@ def training_frame() -> pd.DataFrame:
     uni = uni[uni["link_main"].astype(bool) & uni["person_id"].notna()]
     uni = uni.merge(train[[*KEYS, *LABELS]], on=KEYS, how="left")
     feats = pd.concat([FT.build_cold_start(df), FT.history_features(df, uni)], axis=1)
-    return pd.concat([df[[*KEYS, *LABELS]], feats], axis=1)
+    # `year` is kept for the edition folds only; it is not a model feature (D28)
+    return pd.concat([df[[*KEYS, "year", *LABELS]], feats], axis=1)
 
 
 def coverage(df: pd.DataFrame) -> pd.DataFrame:

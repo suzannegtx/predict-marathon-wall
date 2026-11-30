@@ -7,6 +7,7 @@ Checked: `research/analysis_plan_v1.md`, `research_protocol.md`, `config/labels.
 |------|------|--------|
 | 1 | 2026-11-29 | 5 contradictions (C1–C5), 9 ambiguities (A1–A9) → tag not created |
 | 2 | 2026-11-29, after D29 | C1–C5 and A1–A9 resolved; **1 new contradiction (N1)** → tag not created |
+| 3 | 2026-11-29, after N1 resolved (D29) | **No contradiction** → tag `p06-analysis-plan-v1` |
 
 ## Consistent (no action)
 
@@ -45,17 +46,23 @@ Checked: `research/analysis_plan_v1.md`, `research_protocol.md`, `config/labels.
 | A8 | No-sex robustness model fitted on the main training rows, evaluated on all rows | default; plan §2 |
 | A9 | Test-edition V2–V4 (H7) only after the frozen models are evaluated on the test set (D27) | default; plan §7 |
 
-## Pass 2 — new contradiction
+## Pass 2 — new contradiction (resolved, option a, D29)
 
 | # | Where | Issue | Options |
 |---|-------|-------|---------|
 | **N1** | C3 applied to the external validation vs D20 (c) / plan §7 | The external models are cold-start models **without age** (D20c), but the C3 instruction listed the external validation "if concerned". `age_band_common` is missing for 156,272 of 315,356 external rows (49.6 %), entirely in most editions (Barcelona, Copenhagen, Gold Coast, Madrid, Oslo, Singapore, Stockholm). Complete cases on the age band would keep 5 of 18 editions (159,084 runners). | (a) C3 does not apply to models without the age band, so the external sample keeps 18 editions and 315,356 runners (D24 only). The core no-age comparison model is scored on the main core test set. (b) Apply C3 literally: 5 editions, 159,084 runners. |
 
-Recommendation: (a). It is the reading consistent with D20 (c): age is dropped from the external models precisely because age bands are not available outside the core races. The plan §9 table shows both rows until this is decided.
+**Decision (user, option a, recorded in D29):** C3 applies only to models using the age band. The external validation keeps 18 editions and 315,356 runners (D24 only), and the core no-age comparison model is scored on the main test set (after D24 and C3). Plan §2 and §9 are updated, and the row for option (b) is removed.
+
+## Pass 3
+
+Checked again: plan §2 (row rules, D24 figures, the scope of C3), §4 (14 + 7 features) and §9 (counts identical to
+`outputs/tables/plan_section9_counts.csv`) against D20–D29, `features.REGISTRY`, `samples.py`, `labels.yaml` and
+`splits.yaml` (both frozen). F13 / F14 were rerun with the final features and row rules on training editions only.
+No contradiction or open ambiguity remains.
 
 ## Other notes
 
-- F13 / F14 (feasibility) ran with the pre-D29 cold-start set (17 inputs, including `year`, `covid_era`,
-  `age_band_race`, `goal_gap_s`); the current set has 14. The smoke-test conclusion (permuted label → PR-AUC =
-  prevalence) does not depend on the feature list; it can be rerun with the final set before modelling.
+- F13 / F14 were rerun with the final 14 cold-start and 7 history features and the D24 / D29 row rules (training
+  only): permuted-label PR-AUC within ±0.0006 of the prevalence; LightGBM 500 trees 37–41 s.
 - External validation: London 2025 and 2026 have 3,949 and 4,071 rows without M/F sex (7 % of rows); D24 removes them.

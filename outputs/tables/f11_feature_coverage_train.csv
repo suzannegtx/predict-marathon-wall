@@ -8,14 +8,11 @@ cv_pace_0_20,pacing_0_20,20,True,0.0
 t20_s,level_20,20,True,0.0
 t20_pct_rank_edition_sex,level_20,20,True,0.0
 sex,profile,0,True,0.0
-age_band_race,profile,0,True,0.0001
-age_band_common,profile,0,True,0.0001
+age_band_common,profile,0,True,0.0
 temp_c,conditions,0,True,0.0
 race,conditions,0,True,0.0
-year,conditions,0,True,0.0
-covid_era,conditions,0,True,0.0
 edition_median_drift,field_realtime,20,True,0.0
-goal_gap_s,implicit_goal,20,True,0.0
+goal_gap_min,implicit_goal,20,True,0.0
 hist_n_earlier,history,0,False,0.0
 hist_best_finish_s,history,0,False,0.7557
 hist_prev_finish_s,history,0,False,0.7557
