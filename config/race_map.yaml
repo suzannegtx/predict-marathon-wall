@@ -1,0 +1,26 @@
+# Race mapping table (D20a): release city keys -> one race identifier.
+# The release keys marathons by a "city" string, often "City, ST: event name". The same race can appear
+# under several keys (sponsor or name changes), and distinct races can share a city. Built 2026-11-29 by
+# grouping every marathon key of the release by normalised city (text before ':' and ','), for the cities
+# of the 9 core races and of every non-core race with at least one D16 edition. Keys not listed map to
+# themselves. Checked: no core race appears under a non-core key.
+
+same_race:            # several keys -> one race
+  Austin Marathon:
+    - "Austin"
+    - "Austin, TX: Ascension Seton Austin Marathon, Half Marathon & 5K"
+    - "Austin, TX: Austin Marathon and Half Marathon"
+  Oklahoma City Memorial Marathon:
+    - "Oklahoma City, OK: Oklahoma City Memorial Marathon, Half & Relay"
+    - "Oklahoma City, OK: Oklahoma City Memorial Marathon, Half, Relay & 5K"
+    - "Oklahoma City, OK: Oklahoma City Memorial Marathon, Half, Quarter & 5K"
+
+distinct_races:       # same city, different races: kept separate (documented, no merge)
+  - {keys: ["Toronto, ON: Toronto Waterfront Marathon", "Toronto, ON: Toronto Marathon"], note: "two different races (autumn Waterfront, spring Toronto Marathon)"}
+  - {keys: ["London", "London, OH: London OH Marathon"], note: "London (UK) vs London, Ohio"}
+  - {keys: ["Madrid", "Madrid: 42k", "Madrid: EKIDEN MARATHON MADRID"], note: "2021 side events (42k, ekiden relay) are not the Madrid marathon"}
+  - {keys: ["Stockholm", "Stockholm: Höstrusket"], note: "Höstrusket is a different race"}
+  - {keys: ["Washington", "Washington, DC: Rock 'n' Roll Washington DC"], note: "Washington = Marine Corps (core); Rock 'n' Roll DC is a different race"}
+
+excluded_keys:        # not a real race edition
+  - {key: "Toronto, ON: Robs Test Event", reason: "test event"}

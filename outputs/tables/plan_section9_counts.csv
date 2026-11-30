@@ -1,0 +1,7 @@
+item,editions,runners,positives_wall_smyth30,positives_wall_v2
+Training (after D24),78,1998016,627522.0,78537.0
+"Training runners with history (M1-H, M2-H)",78,488092,141312.0,16495.0
+Validation (after D24),14,279117,88725.0,10979.0
+"Main test (after D24, without New York 2026)",25,784338,,
+H2 test population (with history),25,261100,,
+External validation (after D24),18,315356,,

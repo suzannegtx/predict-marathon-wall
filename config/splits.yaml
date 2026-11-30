@@ -1,7 +1,8 @@
 # Edition-level split design (research_protocol.md §8). Holdout years confirmed after F8 (checkpoint 5).
 # The unit of splitting is the edition, never the row (D8).
 
-frozen: false
+frozen: true                          # frozen 2026-11-29 with analysis plan v1 (D28)
+frozen_on: 2026-11-29
 
 temporal:
   train_max_year: 2019

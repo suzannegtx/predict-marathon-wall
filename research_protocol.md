@@ -1,9 +1,9 @@
 # Beyond the Numbers — Project 06
-# Can we predict hitting the marathon wall? — Research Protocol v0.1 (draft)
+# Can we predict hitting the marathon wall? — Research Protocol v1.0
 
 *At 20 km, can we tell who will collapse after 30 km?*
 
-Status: draft — feasibility study complete (F1–F15, GO recommended at checkpoint 5; labels frozen D25); analysis plan not frozen; D13 lifted (D21); non-finishers dropped (D22)
+Status: v1.0 — feasibility study complete (F1–F15, GO); labels frozen (D25); analysis plan v1 adopted (D28), frozen by the git tag `p06-analysis-plan-v1`; D13 lifted (D21); non-finishers dropped (D22)
 Last update: 2026-11-29
 Language of publication: English
 
@@ -36,11 +36,13 @@ Language of publication: English
 | D21 | D13 lifted as of 2026-11-29: the Project 01 analysis plan is frozen by the git tag `p01-analysis-plan-v1`, pushed to GitHub (repository `marathon-performance-paradox`, commit `2a39b43`). The D13 aggregation rules no longer apply from checkpoint 2 onwards; breakdowns by year or edition are allowed, subject to D12 (cells < 10 suppressed). Still in force (they never came from D13), as clarified at checkpoint 2: data-quality checks (coverage, F12 selection, counts) are allowed on every period; label-parameter estimation (δ, γ, peer-group rules) and label validity checks (V1–V6) use training editions (≤ 2019) only; no model performance outside training editions during the feasibility study | 2026-11-29 |
 | D22 | Non-finishers (F2): sub-studies B, B′ and the bound-based fallback of §5 are dropped. The release has 22 core rows with a valid 20 km split and no finish (0 in 127 of 131 core editions) and no starter counts. All analyses are conditional on finishing (sub-study A), reported as a limitation (§5, §11). H6 is kept in §2, declared "not testable (no non-finisher data)" | 2026-11-29 |
 | D23 | `wall_felt30` is a descriptive measure only: prevalence and validity checks V1–V6 are reported, but it is not a model target and not part of the threshold surface (§4.4). Reason (F3): 70.9 % of training runners qualify; it describes a common felt slowdown, not a collapse | 2026-11-29 |
+| D24 | Missing published sex (validated at the plan freeze, analysis plan v1 §2): main analyses exclude rows without published sex M/F in every period (training, validation, test, external); sex is never inferred. Robustness: a cold-start model without the sex feature, evaluated on all rows. The concentration of missing sex in Berlin 2024, Chicago 2024 and Berlin 2025 is reported with the test results | 2026-11-29 |
 | D25 | The D17 mixture assumption (two populations) is not met on training editions: the distribution of log(1 + M) is unimodal with a long right tail, BIC prefers 3 components, and the 3-component model yields no δ. The mixture-derived δ = 0.1054 is therefore not interpreted as a boundary between normal fade and collapse. The D17 fallback is applied: δ = 0.25, γ = 0.125 (interpretation: 25 % slower than peers who reached 20 km at the same time, on the same day and segment). Decision based on distributional diagnostics only, never on predictive performance. The unimodality is reported as a finding (late excess slowdown is a continuum). Added robustness: `wall_v2` threshold grid δ ∈ {0.10, 0.1054, 0.15, 0.20, 0.25, 0.30} with γ = δ/2. The soft label π and its sensitivity analysis are dropped | 2026-11-29 |
 | D26 | History features use only marathons strictly earlier than the current race: an earlier race date when both dates are known; when a date is missing, only races of a strictly earlier calendar year count | 2026-11-29 |
 | D27 | The F8 prevalence shift of `wall_smyth30` between training/validation (31.4 % / 31.8 %) and test (24.9 %) was seen during feasibility. It does not change any design choice: recalibration stays fitted on validation editions only, no test-based adjustment; the expected miscalibration on test is reported as a result (H4). No further label statistic on test editions before the frozen models are evaluated | 2026-11-29 |
+| D28 | Adoption of the frozen analysis plan v1 (`analysis_plan_v1.md`), which prevails where it is more specific than this protocol. Deviations from §6: (a) year and the COVID-era flag are not features (the flag is constant in training; a year term would force extrapolation to test years); (b) `age_band_common` replaces `age_band_race` in pooled models (race-specific grids); (c) the field-at-20-km features (percentile rank of t20 within edition × sex, edition median drift) are kept in the main models, labelled "field context", with a robustness analysis without them. Protocol version 1.0 | 2026-11-29 |
 
-Pending: open points in `research/feasibility/feasibility_report.md`; proposed D24 on missing sex (to validate at the plan freeze, `research/feasibility/F12_selection.md`); race mapping table (D20); tag `p06-analysis-plan-v1`.
+Pending: alignment of the code with analysis plan v1 and the plan-consistency points of 2026-11-29 (`research/plan_consistency_check.md`); tag `p06-analysis-plan-v1`.
 
 ---
 

@@ -54,3 +54,11 @@ def test_labels_frozen_with_d25_parameters():
     assert w["delta_grid"] == [0.10, 0.1054, 0.15, 0.20, 0.25, 0.30]
     assert c["mixture"]["keep_soft_label"] is False
     assert c["wall_felt30"]["role"] == "descriptive"
+
+
+def test_splits_frozen_with_confirmed_holdout_years():
+    sp = load_splits()
+    assert sp["frozen"] is True
+    t = sp["temporal"]
+    assert t["train_max_year"] == 2019 and t["validation_years"] == [2021, 2022]
+    assert t["test_years"] == [2023, 2024, 2025, 2026]

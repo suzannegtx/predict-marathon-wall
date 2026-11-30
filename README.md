@@ -4,7 +4,7 @@
 
 At the 20 km mark of a marathon, can we estimate — with calibrated probabilities — which runners will suffer a severe pace collapse after 30 km? And do those predictions hold on races and years the model has never seen?
 
-> **Status:** protocol drafted (v0.1). Feasibility study in progress (F1 done). No modelling results yet.
+> **Status:** protocol v1.0; feasibility study complete (GO); wall definitions frozen; analysis plan v1 written ([`analysis_plan_v1.md`](analysis_plan_v1.md)). No modelling results yet. Data: see [`DATA_CARD.md`](DATA_CARD.md).
 
 ---
 
@@ -12,7 +12,7 @@ At the 20 km mark of a marathon, can we estimate — with calibrated probabiliti
 
 - **Predicts late-race collapse from race-day information at 20 km** (split paces, level, sex, age band, start temperature, how the field is drifting), with an optional history-aware model for returning runners.
 - **Defines "the wall" in several complementary ways:** the established pace-based definition (Smyth, 2021), a continuous severity score, and a field-normalised definition that compares each runner with peers who reached 20 km at the same time, on the same day and course — separating abrupt collapse from progressive fade.
-- **Treats non-finishers explicitly**, since a model trained only on finishers is conditioned on an outcome unknown at 20 km.
+- **States the finisher condition explicitly:** the release has almost no non-finishers (22 core rows with a 20 km split, no starter counts), so predicted risk is the risk of a late collapse among runners who finish (D22).
 - **Evaluates honestly:** splits by edition and by year, never by row; calibration by race; strict leakage controls.
 
 The full design is in [`research_protocol.md`](research_protocol.md).
@@ -35,7 +35,8 @@ predict-marathon-wall/
 ├── config/
 │   ├── paths.example.yaml     # copy to paths.yaml (gitignored) and set data paths
 │   ├── labels.yaml            # wall-definition parameters (frozen after feasibility)
-│   ├── splits.yaml            # edition-level split design and blinding rule
+│   ├── splits.yaml            # edition-level split design (frozen)
+│   ├── race_map.yaml          # release city keys -> races (external validation)
 │   └── p01_rules.yaml         # Project 01 cleaning rules (vendored, unchanged)
 ├── src/wall/
 │   ├── config.py              # loads config/*.yaml

@@ -1,0 +1,47 @@
+# Data card — Project 06, *Can we predict hitting the marathon wall?*
+
+## Source
+
+| Item | Value |
+|------|-------|
+| Dataset | Pace Notes public release `pace-notes-marathon-half-20261113-1113` |
+| Author | Andrew Kam |
+| DOI | [10.6084/m9.figshare.34858428.v3](https://doi.org/10.6084/m9.figshare.34858428.v3) (Figshare); code and documentation on GitHub `koolkam00/pace-notes` |
+| Licence | **CC BY 4.0** — reuse allowed with attribution |
+| Content used | Marathon results (`distance = 'marathon'` only; halves never pooled), 5 km splits to 40 km and finish, published sex and age category, start-hour weather from `race_conditions` (Open-Meteo, modelled), person links v5.1 |
+| Cleaning | Project 01 (*The Performance Paradox*) row and pacing-usability rules (P01 D10–D29), vendored unchanged from P01 commit `48226a2` (`src/wall/p01/`) |
+
+Suggested citation: Kam, A. *Pace Notes: marathon and half-marathon results* (release
+pace-notes-marathon-half-20261113-1113). Figshare, doi:10.6084/m9.figshare.34858428.v3. Licensed CC BY 4.0.
+
+Course facts used for one validity check (V2 course list) come from public course pages, cited in
+`research/feasibility/F5_F6_mixture_validity.md`. No other external data is used.
+
+## Samples
+
+| Sample | Definition | Size |
+|--------|------------|------|
+| Core finishers | 9 races (Amsterdam, Berlin, Boston, Chicago, Eindhoven, Hamburg, Marine Corps, New York, Rotterdam), 131 editions | 3,425,343 rows |
+| Pacing sample | Core editions with ≥ 90 % of rows having all 8 splits (D16); rows with all splits | 118 editions, 3,131,735 runners |
+| External validation | Non-core editions 2023–2026, D16, verified timing basis | 18 editions, 11 races |
+
+Periods: training ≤ 2019, validation 2021–2022, test 2023–2026 (`config/splits.yaml`).
+Rows without published sex M/F are excluded from the main analyses (D24); sex is never inferred.
+Known limitations: almost no non-finishers in the release (results are conditional on finishing, D22);
+New York 2026 has no start temperature; person links cover only marathons present in the release.
+
+## What this repository contains
+
+- **Aggregated tables and figures only** (`outputs/`, `research/`): counts, prevalences, quantiles and
+  test statistics by race, period, sex, decile or edition. Cells with fewer than 10 runners are suppressed.
+- Code, configuration and documentation.
+
+## What it does not contain
+
+- **No raw or row-level data**: the release is read from a local copy (`config/paths.yaml`, gitignored);
+  intermediate row-level files live in `data/` (gitignored).
+- No names, bib numbers, source URLs or source runner identifiers; no person identifiers.
+- No individual predictions: they never leave the local pipeline.
+
+To reproduce, download the release from the DOI above, set the paths in `config/paths.yaml`
+(template `config/paths.example.yaml`) and follow `README.md`.
