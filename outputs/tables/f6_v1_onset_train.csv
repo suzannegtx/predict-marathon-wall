@@ -1,6 +1,6 @@
 label,positives,share_onset_ge_30,share_onset_30,share_onset_35,note,share_onset_20,share_onset_25
 wall_smyth30,627534,1.0,0.6147,0.3853,onset domain restricted by the definition,,
 wall_smyth20,646809,0.7214,0.3689,0.3525,,0.089,0.1896
-wall_v2,317168,0.641,0.3232,0.3177,onset domain restricted by the definition,,0.359
+wall_v2,78538,0.7873,0.3317,0.4556,onset domain restricted by the definition,,0.2127
 wall_rel,102007,,,,no onset by construction,,
 wall_felt30,1417598,1.0,0.6926,0.3074,onset domain restricted by the definition,,

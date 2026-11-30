@@ -1,0 +1,11 @@
+measure,race,segment,share_hilly,share_flat_mean,ratio
+absolute s >= 0.25,Boston,25_30,0.0833,0.0655,1.271
+absolute s >= 0.25,Boston,30_35,0.1902,0.1587,1.1983
+absolute s >= 0.25,New York,20_25,0.0528,0.0151,3.5035
+absolute s >= 0.25,New York,35_40,0.2901,0.2401,1.2083
+absolute s >= 0.25,Marine Corps,40_F,0.3429,0.1544,2.2217
+field-normalised D >= delta,Boston,25_30,0.0196,0.0264,0.7433
+field-normalised D >= delta,Boston,30_35,0.042,0.0487,0.8625
+field-normalised D >= delta,New York,20_25,0.0114,0.0072,1.583
+field-normalised D >= delta,New York,35_40,0.0594,0.0625,0.9504
+field-normalised D >= delta,Marine Corps,40_F,0.0693,0.055,1.2585

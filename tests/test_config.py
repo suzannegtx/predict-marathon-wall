@@ -4,14 +4,6 @@ import yaml
 from wall.config import CONFIG_DIR, PROJECT_ROOT, load_labels, load_splits
 
 
-def test_labels_not_frozen_during_feasibility():
-    lab = load_labels()
-    assert lab["frozen"] is False
-    # delta and gamma come from the mixture on training editions (F5); never set before checkpoint 4
-    assert lab["wall_v2"]["delta"] is None
-    assert lab["wall_v2"]["gamma"] is None
-
-
 def test_protocol_defaults():
     lab = load_labels()
     assert lab["smyth"]["slowdown_threshold"] == 0.25
@@ -51,3 +43,14 @@ def test_gitignore_protects_data_and_local_paths():
     lines = {l.strip() for l in (PROJECT_ROOT / ".gitignore").read_text(encoding="utf-8").splitlines()}
     for entry in ["data/", "config/paths.yaml", "outputs/**/*.parquet", ".env"]:
         assert entry in lines, entry
+
+
+def test_labels_frozen_with_d25_parameters():
+    from wall.config import load_labels
+    c = load_labels()
+    assert c["frozen"] is True
+    w = c["wall_v2"]
+    assert w["delta"] == 0.25 and w["gamma"] == 0.125 and w["gamma"] == w["gamma_factor"] * w["delta"]
+    assert w["delta_grid"] == [0.10, 0.1054, 0.15, 0.20, 0.25, 0.30]
+    assert c["mixture"]["keep_soft_label"] is False
+    assert c["wall_felt30"]["role"] == "descriptive"

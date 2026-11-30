@@ -12,9 +12,9 @@ Status: F3 ⚠️ (all labels computed; H0 level gap to explain) · F4 ✅ · F7
 - **Every table describes the 78 training editions (≤ 2019) only**, 1,998,044 runners. Peer-group counts
   (q per edition) are construction QA and cover all periods. No model is fitted.
 - D13 is lifted (D21): per-edition values are reported. Cells < 10 suppressed (D12).
-- **`wall_v2` and the typology are provisional**: δ comes from the mixture (F5, checkpoint 4). Here
-  δ = 0.25 (D17 fallback value) and γ = δ/2 = 0.125. Their numbers will change at checkpoint 4.
-  No parameter was chosen or changed in this step.
+- `wall_v2` and the typology use δ = 0.25, γ = 0.125. At checkpoint 3 these were provisional (D17
+  fallback value pending F5); **D25 (checkpoint 4) froze exactly these values**, so the numbers below are
+  final. Labels rebuilt with the frozen `labels.yaml` give identical results.
 
 ## Unit tests on hand-built runners
 
@@ -31,7 +31,7 @@ surface grid · D18 peer groups (2,000 / 1,000 / 800 / 450 runners → q = 10 / 
 |-------|--------:|----------:|-----------:|------------------------:|
 | `wall_smyth30` (primary) | 1,998,044 | 627,534 | 31.4 % | 13.6 / 30.4 / 57.0 % |
 | `wall_smyth20` | 1,998,044 | 646,809 | 32.4 % | 14.1 / 31.3 / 57.8 % |
-| `wall_v2` (provisional δ) | 1,998,044 | 78,538 | 3.9 % | 2.6 / 3.8 / 5.1 % |
+| `wall_v2` (δ = 0.25, D25) | 1,998,044 | 78,538 | 3.9 % | 2.6 / 3.8 / 5.1 % |
 | `wall_rel` | 1,998,044 | 102,007 | 5.1 % | 3.5 / 5.0 / 6.4 % |
 | `wall_felt30` | 1,998,044 | 1,417,598 | 70.9 % | 48.0 / 72.1 / 88.1 % |
 
@@ -48,7 +48,7 @@ By t20 decile within edition (0 = fastest): `wall_smyth30` rises from 23.2 % (de
 `f3_prevalence_by_t20_decile_train.csv` (input to V6 at checkpoint 4).
 
 Threshold surface (`wall_smyth30` rule, slowdown × sustained km): from 68.7 % (10 %, 5 km) to 4.3 %
-(40 %, 10 km); reference cell (25 %, 5 km) = 31.4 %. Typology (provisional): steady 71.7 %, intermediate
+(40 %, 10 km); reference cell (25 %, 5 km) = 31.4 %. Typology: steady 71.7 %, intermediate
 21.9 %, collapse 3.9 %, progressive fade 2.5 %. Severity S: median 0.134, P90 0.352, P99 0.645.
 
 ### H0 consistency check
@@ -118,7 +118,7 @@ Onset among walls (share by segment start):
 the Queensboro Bridge segment, against 3–9 % elsewhere.)
 
 Hilly segments, before (s, absolute) vs after (D, field-normalised) normalisation — share of runners
-with s ≥ 0.25 vs D ≥ δ (provisional) on the segment:
+with s ≥ 0.25 vs D ≥ δ (0.25) on the segment:
 
 | Race · segment (known climb) | s ≥ 0.25 | D ≥ δ | median s | median D |
 |------------------------------|---------:|------:|---------:|---------:|

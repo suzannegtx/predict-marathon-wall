@@ -1,15 +1,16 @@
 """Feasibility step 4: F5 (mixture threshold) and F6 (construct validity V1-V6), protocol §4.5, §4.7.
 
 TRAINING editions only (D10, D21). Nothing here is fitted on, or reported for, validation or test
-editions, and no model performance is computed. labels.yaml is NOT written: the delta and gamma found
-here are candidates that the user freezes at checkpoint 4.
+editions, and no model performance is computed. labels.yaml is never written here.
 
 F5 (D17): one two-component Gaussian mixture on x = log(1 + M_i), pooled over training editions.
 m* = the point between the two component means where the posterior of the upper ("collapse")
 component equals 0.5; delta = exp(m*) - 1; gamma = gamma_factor * delta. BIC of 2 vs 3 components.
 No crossing between the means or a degenerate fit -> delta = fallback_delta, flagged.
+D25: the two-population assumption is not met (unimodal), so the mixture is a diagnostic only and
+wall_v2 uses the frozen delta of labels.yaml (D17 fallback 0.25, gamma 0.125); no soft label.
 
-F6 labels: wall_smyth30, wall_smyth20, wall_v2 (candidate delta), wall_rel, wall_felt30.
+F6 labels: wall_smyth30, wall_smyth20, wall_v2 (frozen delta), wall_rel, wall_felt30.
 
 Outputs: outputs/tables/f5_*.csv, f6_*.csv, outputs/figures/f5_mixture.png (aggregates only).
 
@@ -30,9 +31,12 @@ from wall.data import EDITION, KEYS, load_base
 from wall.f3 import prevalence
 
 F6_LABELS = ["wall_smyth30", "wall_smyth20", "wall_v2", "wall_rel", "wall_felt30"]
-# V2 a-priori course classes (proposal, to be confirmed by the user): known climbs and flat courses
-HILLY_SEGMENTS = [("Boston", "25_30"), ("Boston", "30_35"), ("New York", "20_25"), ("New York", "35_40")]
-FLAT_RACES = ["Amsterdam", "Berlin", "Chicago", "Eindhoven", "Hamburg", "Rotterdam"]
+# V2 course classes, final list (checkpoint 4; sources in research/feasibility/F5_F6_mixture_validity.md):
+# climbs confirmed by the user, Marine Corps uphill finish confirmed by course sources; Rotterdam is not
+# flat (Erasmus Bridge crossed again between the 25 and 30 km checkpoints).
+HILLY_SEGMENTS = [("Boston", "25_30"), ("Boston", "30_35"), ("New York", "20_25"), ("New York", "35_40"),
+                  ("Marine Corps", "40_F")]
+FLAT_RACES = ["Amsterdam", "Berlin", "Chicago", "Eindhoven", "Hamburg"]
 SEGMENT_OF_KM = {20: "20_25", 25: "25_30", 30: "30_35", 35: "35_40", 40: "40_F"}
 
 
@@ -81,15 +85,6 @@ def three_component(x: np.ndarray, seed: int = 0) -> pd.DataFrame:
     row = {f"{k}_{i}": v for i, j in enumerate(o) for k, v in
            [("mean", mu[j]), ("sd", sd[j]), ("weight", wt[j])]}
     return pd.DataFrame([dict(**row, m_star_top=m, delta_top=np.expm1(m))]).round(5)
-
-
-def soft_label(m: pd.Series, fit: dict) -> pd.Series:
-    """Posterior probability pi_i of the collapse component (soft label, §4.5 step 4)."""
-    x = np.log1p(m.to_numpy(dtype="float64"))
-    p = np.full(len(m), np.nan)
-    ok = np.isfinite(x)
-    p[ok] = fit["_model"].predict_proba(x[ok].reshape(-1, 1))[:, fit["_hi"]]
-    return pd.Series(p, index=m.index, name="pi_collapse")
 
 
 def mixture_figure(fit: dict, path) -> None:
@@ -198,6 +193,34 @@ def v2_course(train: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows).round(4)
 
 
+def v2_exceedance(train: pd.DataFrame, delta: float, labels: dict) -> pd.DataFrame:
+    """Segment-level V2 complement (works for every segment, including 40-finish where no wall can
+    start): share of runners above the label's per-segment threshold on a climb vs the mean share on
+    the same segment in flat races. Absolute: s >= Smyth threshold; field-normalised: D >= delta."""
+    thr = labels["smyth"]["slowdown_threshold"]
+    rows = []
+    for measure, prefix, cut in [("absolute s >= 0.25", "s", thr), ("field-normalised D >= delta", "D", delta)]:
+        for race, seg in HILLY_SEGMENTS:
+            x = train[f"{prefix}_{seg}"] >= cut - L.TIE_EPS
+            share = x.groupby(train["race"]).mean()
+            flat = share[FLAT_RACES].mean()
+            rows.append(dict(measure=measure, race=race, segment=seg, share_hilly=share[race],
+                             share_flat_mean=flat, ratio=share[race] / flat))
+    return pd.DataFrame(rows).round(4)
+
+
+def delta_grid(d: pd.DataFrame, train: pd.DataFrame, labels: dict) -> pd.DataFrame:
+    """D25 robustness grid: wall_v2 prevalence for each delta (gamma = gamma_factor * delta), pooled and
+    for t20 deciles 0 and 9."""
+    rows = []
+    for dl in labels["wall_v2"]["delta_grid"]:
+        w = L.wall_v2(d, dl, labels["wall_v2"]["gamma_factor"] * dl, labels)["wall_v2"].astype("float")
+        dec = w.groupby(train["t20_decile"].to_numpy()).mean()
+        rows.append(dict(delta=dl, gamma=labels["wall_v2"]["gamma_factor"] * dl, prevalence=w.mean(),
+                         positives=int(w.sum()), decile0=dec.loc[0], decile9=dec.loc[9]))
+    return pd.DataFrame(rows).round(4)
+
+
 def v3_heat(train: pd.DataFrame) -> dict[str, pd.DataFrame]:
     bands = pd.cut(train["temp_c"], [-np.inf, 10, 15, 20, np.inf], right=False,
                    labels=["<10", "10-15", "15-20", ">=20"])
@@ -272,28 +295,28 @@ def run(labels: dict | None = None) -> dict[str, pd.DataFrame]:
     mixture_figure(fit, project_path("outputs", "figures", "f5_mixture.png"))
     pub = {k: v for k, v in fit.items() if not k.startswith("_")}
     out = {"f5_mixture_train": pd.DataFrame([pub]).round(5)}
-    pi = soft_label(train["late_excess"], fit)
-    out["f5_soft_label_train"] = pi.describe(percentiles=[0.5, 0.9, 0.99]).to_frame().T.round(4)
     out["f5_mixture3_sensitivity_train"] = three_component(fit["_x"])
-    delta, gamma = fit["delta"], fit["gamma"]
+    delta, gamma = labels["wall_v2"]["delta"], labels["wall_v2"]["gamma"]      # frozen (D25)
     out["f5_decomposition_by_t20_decile_train"] = decomposition(
-        train, d, {"mixture": delta, "d17_fallback": labels["mixture"]["fallback_delta"]}, labels)
+        train, d, {"mixture_diagnostic": fit["delta"], "frozen_d25": delta}, labels)
+    out["f5_delta_grid_train"] = delta_grid(d, train, labels)
     sens = []
     for f in labels["wall_v2"]["gamma_sensitivity_factors"]:
         w = L.wall_v2(d, delta, f * delta, labels)["wall_v2"]
         sens.append(dict(gamma_factor=f, gamma=f * delta, prevalence=float(w.mean())))
     out["f5_gamma_sensitivity_train"] = pd.DataFrame(sens).round(4)
-    # labels at the candidate delta, for F6
+    # labels at the frozen delta, for F6
     v2 = L.wall_v2(d, delta, gamma, labels)
     train["wall_v2"], train["onset_v2"] = v2["wall_v2"], v2["onset_v2"]
     train["typology"] = L.typology(d, train["wall_v2"], delta, labels)
     train["onset_felt30"] = felt30_onset(train, labels)
     ty = train["typology"].value_counts(normalize=True).rename("share").reset_index()
-    out["f5_typology_candidate_train"] = ty.round(4)
-    out["f5_prevalence_candidate_train"] = prevalence(train.assign(all="train"), ["all"], F6_LABELS).drop(
+    out["f5_typology_frozen_train"] = ty.round(4)
+    out["f6_prevalence_frozen_train"] = prevalence(train.assign(all="train"), ["all"], F6_LABELS).drop(
         columns=["all", "provisional_delta"])
     out["f6_v1_onset_train"] = v1_onset(train)
     out["f6_v2_course_train"] = v2_course(train)
+    out["f6_v2_exceedance_train"] = v2_exceedance(train, delta, labels)
     out.update(v3_heat(train))
     out["f6_v4_repeatability_train"] = v4_repeatability(train)
     out["f6_v5_time_cost_train"] = v5_time_cost(train, labels)

@@ -3,7 +3,7 @@
 
 *At 20 km, can we tell who will collapse after 30 km?*
 
-Status: draft — feasibility study in progress (F1–F7, F12 done; δ not frozen); analysis plan not frozen; D13 lifted (D21); non-finishers dropped (D22)
+Status: draft — feasibility study in progress (F1–F7, F12 done; labels frozen D25); analysis plan not frozen; D13 lifted (D21); non-finishers dropped (D22)
 Last update: 2026-11-29
 Language of publication: English
 
@@ -36,8 +36,9 @@ Language of publication: English
 | D21 | D13 lifted as of 2026-11-29: the Project 01 analysis plan is frozen by the git tag `p01-analysis-plan-v1`, pushed to GitHub (repository `marathon-performance-paradox`, commit `2a39b43`). The D13 aggregation rules no longer apply from checkpoint 2 onwards; breakdowns by year or edition are allowed, subject to D12 (cells < 10 suppressed). Still in force (they never came from D13), as clarified at checkpoint 2: data-quality checks (coverage, F12 selection, counts) are allowed on every period; label-parameter estimation (δ, γ, peer-group rules) and label validity checks (V1–V6) use training editions (≤ 2019) only; no model performance outside training editions during the feasibility study | 2026-11-29 |
 | D22 | Non-finishers (F2): sub-studies B, B′ and the bound-based fallback of §5 are dropped. The release has 22 core rows with a valid 20 km split and no finish (0 in 127 of 131 core editions) and no starter counts. All analyses are conditional on finishing (sub-study A), reported as a limitation (§5, §11). H6 is kept in §2, declared "not testable (no non-finisher data)" | 2026-11-29 |
 | D23 | `wall_felt30` is a descriptive measure only: prevalence and validity checks V1–V6 are reported, but it is not a model target and not part of the threshold surface (§4.4). Reason (F3): 70.9 % of training runners qualify; it describes a common felt slowdown, not a collapse | 2026-11-29 |
+| D25 | The D17 mixture assumption (two populations) is not met on training editions: the distribution of log(1 + M) is unimodal with a long right tail, BIC prefers 3 components, and the 3-component model yields no δ. The mixture-derived δ = 0.1054 is therefore not interpreted as a boundary between normal fade and collapse. The D17 fallback is applied: δ = 0.25, γ = 0.125 (interpretation: 25 % slower than peers who reached 20 km at the same time, on the same day and segment). Decision based on distributional diagnostics only, never on predictive performance. The unimodality is reported as a finding (late excess slowdown is a continuum). Added robustness: `wall_v2` threshold grid δ ∈ {0.10, 0.1054, 0.15, 0.20, 0.25, 0.30} with γ = δ/2. The soft label π and its sensitivity analysis are dropped | 2026-11-29 |
 
-Pending: feasibility study (F8–F11, F13–F15); H0 level gap (F3); freeze of δ, γ (checkpoint 4); proposed D24 on missing sex (to validate at the plan freeze, `research/feasibility/F12_selection.md`); race mapping table (D20); final holdout years; analysis-plan freeze (tag `p06-analysis-plan-v1`).
+Pending: feasibility study (F8–F11, F13–F15); proposed D24 on missing sex (to validate at the plan freeze, `research/feasibility/F12_selection.md`); race mapping table (D20); final holdout years; analysis-plan freeze (tag `p06-analysis-plan-v1`).
 
 ---
 
@@ -127,7 +128,9 @@ S_i = pace from 30 km to finish / b_i − 1. Target of the distributional model 
 
 ### 4.4 Threshold surface
 
-The reference definition is recomputed on a grid: slowdown threshold s ∈ {0.10, 0.15, 0.20, 0.25, 0.30, 0.40} × sustained length ℓ ∈ {5, 10} km. For each cell: prevalence, PR-AUC, calibration (H5).
+The reference definition is recomputed on a grid: slowdown threshold s ∈ {0.10, 0.15, 0.20, 0.25, 0.30, 0.40} × sustained length ℓ ∈ {5, 10} km. For each cell: prevalence, PR-AUC, calibration (H5). `wall_felt30` is not part of the surface (D23).
+
+Field-normalised robustness grid (D25): `wall_v2` recomputed for δ ∈ {0.10, 0.1054, 0.15, 0.20, 0.25, 0.30} with γ = δ/2 (0.1054 = the mixture value of F5, kept as a grid point, not as a boundary). Same metrics per cell.
 
 ### 4.5 Field-normalised wall ("wall v2")
 
@@ -145,9 +148,11 @@ r = 1 means "as fast as runners who reached 20 km at the same time, on the same 
 2. **No recovery:** D on 40–finish ≥ δ/2 (lenient, final-kilometre surges are common).
 3. **Abrupt onset:** D_{i,k*} − D_{i,k*−1} ≥ γ.
 
-**Step 4 — data-driven threshold.** δ is not set by convention. A two-component Gaussian mixture model (D17) is fitted to the late excess slowdown M_i (distance-weighted mean of D over 30–35 and 35–40, on a log(1 + ·) scale) using **training editions only**: one component for normal fade, one for collapse. δ = the value where the posterior probability of the collapse component equals 0.5. γ = δ/2 by default. Both are frozen at the end of the feasibility study (D10). The posterior probability π_i is kept as a *soft label* (sensitivity analysis: models trained on π_i).
+**Step 4 — data-driven threshold.** δ is not set by convention. A two-component Gaussian mixture model (D17) is fitted to the late excess slowdown M_i (distance-weighted mean of D over 30–35 and 35–40, on a log(1 + ·) scale) using **training editions only**: one component for normal fade, one for collapse. δ = the value where the posterior probability of the collapse component equals 0.5. γ = δ/2 by default. Both are frozen at the end of the feasibility study (D10).
 
-Sensitivity: peers additionally stratified by sex; three-component mixture; γ ∈ {δ/4, δ/2, δ}.
+**Outcome (F5, D25).** On training editions the distribution of log(1 + M) is unimodal with a long right tail; BIC prefers 3 components and the 3-component model yields no δ. The mixture value (δ = 0.1054) is not a boundary between two populations, so the D17 fallback applies: **δ = 0.25, γ = 0.125** (25 % slower than peers who reached 20 km at the same time, on the same day and segment). Late excess slowdown is reported as a continuum. No soft label is used (π dropped, D25).
+
+Sensitivity: peers additionally stratified by sex; γ ∈ {δ/4, δ/2, δ}; δ grid of §4.4 (D25). The three-component mixture was examined in F5 (no δ).
 
 **Pacing typology (secondary, multinomial):** *steady* (max D after 25 km < δ/2), *progressive fade* (D ≥ δ on 35–40 without an abrupt onset), *collapse* (`wall_v2` = 1), *intermediate* (other).
 
@@ -276,7 +281,7 @@ Goal: validate data, labels, splits and pipeline — **not** answer the research
 | F2 | Non-finishers | Presence of rows with a valid 20 km split and no finish; counts per edition; decides sub-study B design | ❌ → D22 (conditional on finishing) |
 | F3 | Labels computed | Every label of §4 computed; prevalence by edition, race, sex, t20 decile; H0 consistency check | ⚠️ H0 level +8 pts (to explain) |
 | F4 | Peer groups | Runners per edition × t20 decile ≥ 200 (else coarser groups); stability of peer medians | ✅ |
-| F5 | Mixture threshold | Mixture fitted on training editions; δ, γ, diagnostics; values frozen in `config/labels.yaml` | ⚠️ δ = 0.105 by D17, not frozen (unimodal distribution) |
+| F5 | Mixture threshold | Mixture fitted on training editions; δ, γ, diagnostics; values frozen in `config/labels.yaml` | ⚠️ → D25: unimodal; D17 fallback δ = 0.25, γ = 0.125; frozen |
 | F6 | Construct validity | V1–V6 for every label, training editions only | ✅ (computed; reading at checkpoint 4) |
 | F7 | Onset and course | Onset distribution by race; hilly-segment artefacts before and after field normalisation | ✅ |
 | F8 | Splits | Editions, runners and positives per split and per race; leave-one-race-out viable (≥ 100 positives per held-out race); holdout years confirmed | ⏳ |

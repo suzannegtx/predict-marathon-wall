@@ -1,2 +1,2 @@
 delta,gamma,provisional,source
-0.25,0.125,True,mixture.fallback_delta (D17)
+0.25,0.125,False,labels.yaml

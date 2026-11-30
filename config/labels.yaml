@@ -3,7 +3,9 @@
 # using training editions only. Never change a value because of predictive performance.
 # Choices on points the protocol left open are formalised in the decision log (D15-D19, 2026-11-29).
 
-frozen: false
+frozen: true                          # frozen 2026-11-29 at checkpoint 4, user approval; D17-D25 applied
+frozen_on: 2026-11-29
+decisions_applied: [D15, D16, D17, D18, D19, D23, D25]
 protocol_version: "0.1"
 
 geometry:
@@ -40,8 +42,9 @@ wall_v2:                              # §4.5 steps 2-3
   onset_segments_km: [25, 30, 35]     # k* in {25-30, 30-35, 35-40}
   sustained_until_segment_km: 35      # D >= delta on every segment from k* to 35-40
   recovery_factor: 0.5                # D on 40-finish >= recovery_factor * delta
-  delta: null                         # from the mixture (F5); set at checkpoint 4
-  gamma: null                         # gamma = gamma_factor * delta
+  delta: 0.25                         # D25: D17 fallback (mixture assumption not met, F5)
+  gamma: 0.125                        # gamma_factor * delta
+  delta_grid: [0.10, 0.1054, 0.15, 0.20, 0.25, 0.30]   # D25 robustness grid, gamma = delta / 2
   gamma_factor: 0.5
   gamma_sensitivity_factors: [0.25, 0.5, 1.0]
 
@@ -55,7 +58,8 @@ mixture:                              # §4.5 step 4
   crossing_rule: between_means        # D17
   report_bic_components: [2, 3]       # D17
   fallback_delta: 0.25                # D17: no crossing between means or degenerate fit -> flagged
-  keep_soft_label: true               # posterior pi_i kept for sensitivity analysis
+  keep_soft_label: false              # D25: soft label pi dropped
+  diagnostic_only: true               # D25: the mixture is reported as a diagnostic; delta from fallback
 
 typology:                             # §4.5, secondary multinomial
   steady_max_factor: 0.5              # steady: max D after 25 km < 0.5 * delta

@@ -20,8 +20,6 @@ def test_mixture_threshold_between_two_clear_modes():
     assert fit["delta"] == pytest.approx(np.expm1(fit["m_star"]))
     assert fit["gamma"] == pytest.approx(0.5 * fit["delta"])
     assert fit["weight_high"] == pytest.approx(0.2, abs=0.02)
-    pi = f5f6.soft_label(pd.Series(np.expm1([0.0, 0.3])), fit)
-    assert pi.iloc[0] < 0.05 and pi.iloc[1] > 0.95
 
 
 def test_wall_v2_steps_are_nested_and_step3_equals_wall_v2():
