@@ -1,0 +1,28 @@
+period,race,runners,main_linked_share,with_history,with_history_share,earlier_median_if_any
+train,ALL,1998044,0.5292,488092,0.2443,2.0
+train,Amsterdam,93306,0.2056,12599,0.135,2.0
+train,Berlin,491010,0.3466,105786,0.2154,2.0
+train,Boston,125776,0.5991,42401,0.3371,2.0
+train,Chicago,461001,0.6268,126881,0.2752,2.0
+train,Eindhoven,10892,0.1244,961,0.0882,2.0
+train,Hamburg,82688,0.7629,31996,0.3869,2.0
+train,Marine Corps,177865,0.6139,38998,0.2193,1.0
+train,New York,471379,0.6743,119586,0.2537,2.0
+train,Rotterdam,84127,0.1458,8884,0.1056,2.0
+validation,ALL,279278,0.5715,91401,0.3273,2.0
+validation,Amsterdam,18948,0.1875,2502,0.132,2.0
+validation,Berlin,57647,0.71,24008,0.4165,2.0
+validation,Boston,40045,0.598,16456,0.4109,3.0
+validation,Chicago,65010,0.6269,21512,0.3309,2.0
+validation,Eindhoven,3836,0.1262,375,0.0978,3.0
+validation,New York,71547,0.6519,23943,0.3346,2.0
+validation,Rotterdam,22245,0.1473,2605,0.1171,3.0
+test,ALL,854413,0.5938,279893,0.3276,2.0
+test,Amsterdam,55831,0.1496,6460,0.1157,2.0
+test,Berlin,193397,0.7188,73313,0.3791,2.0
+test,Boston,108930,0.498,43980,0.4037,3.0
+test,Chicago,207928,0.6446,72218,0.3473,2.0
+test,Eindhoven,11897,0.0823,862,0.0725,3.0
+test,Hamburg,18824,0.7777,6580,0.3496,2.0
+test,New York,224058,0.6804,73440,0.3278,2.0
+test,Rotterdam,33548,0.1095,3040,0.0906,3.0

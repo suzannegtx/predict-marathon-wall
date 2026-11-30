@@ -1,0 +1,10 @@
+race,wall_smyth30_train_positives,wall_smyth30_train_viable,wall_v2_train_positives,wall_v2_train_viable,wall_smyth30_all_positives,wall_smyth30_all_viable,wall_v2_all_positives,wall_v2_all_viable
+Amsterdam,25023,True,3936,True,39005,True,6951,True
+Berlin,115805,True,19642,True,175717,True,29735,True
+Boston,31821,True,5228,True,60111,True,10692,True
+Chicago,168932,True,19390,True,252254,True,31859,True
+Eindhoven,3013,True,367,True,7208,True,1134,True
+Hamburg,13905,True,2496,True,19061,True,3197,True
+Marine Corps,79042,True,7820,True,79042,True,7820,True
+New York,159566,True,16860,True,253207,True,27222,True
+Rotterdam,30427,True,2799,True,43597,True,4849,True

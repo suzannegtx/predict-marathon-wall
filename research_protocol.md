@@ -3,7 +3,7 @@
 
 *At 20 km, can we tell who will collapse after 30 km?*
 
-Status: draft — feasibility study in progress (F1–F7, F12 done; labels frozen D25); analysis plan not frozen; D13 lifted (D21); non-finishers dropped (D22)
+Status: draft — feasibility study in progress (F1–F10, F12 done; labels frozen D25); analysis plan not frozen; D13 lifted (D21); non-finishers dropped (D22)
 Last update: 2026-11-29
 Language of publication: English
 
@@ -38,7 +38,7 @@ Language of publication: English
 | D23 | `wall_felt30` is a descriptive measure only: prevalence and validity checks V1–V6 are reported, but it is not a model target and not part of the threshold surface (§4.4). Reason (F3): 70.9 % of training runners qualify; it describes a common felt slowdown, not a collapse | 2026-11-29 |
 | D25 | The D17 mixture assumption (two populations) is not met on training editions: the distribution of log(1 + M) is unimodal with a long right tail, BIC prefers 3 components, and the 3-component model yields no δ. The mixture-derived δ = 0.1054 is therefore not interpreted as a boundary between normal fade and collapse. The D17 fallback is applied: δ = 0.25, γ = 0.125 (interpretation: 25 % slower than peers who reached 20 km at the same time, on the same day and segment). Decision based on distributional diagnostics only, never on predictive performance. The unimodality is reported as a finding (late excess slowdown is a continuum). Added robustness: `wall_v2` threshold grid δ ∈ {0.10, 0.1054, 0.15, 0.20, 0.25, 0.30} with γ = δ/2. The soft label π and its sensitivity analysis are dropped | 2026-11-29 |
 
-Pending: feasibility study (F8–F11, F13–F15); proposed D24 on missing sex (to validate at the plan freeze, `research/feasibility/F12_selection.md`); race mapping table (D20); final holdout years; analysis-plan freeze (tag `p06-analysis-plan-v1`).
+Pending: feasibility study (F11, F13–F15); holdout years confirmation (F8); proposed D24 on missing sex (to validate at the plan freeze, `research/feasibility/F12_selection.md`); race mapping table (D20); final holdout years; analysis-plan freeze (tag `p06-analysis-plan-v1`).
 
 ---
 
@@ -284,9 +284,9 @@ Goal: validate data, labels, splits and pipeline — **not** answer the research
 | F5 | Mixture threshold | Mixture fitted on training editions; δ, γ, diagnostics; values frozen in `config/labels.yaml` | ⚠️ → D25: unimodal; D17 fallback δ = 0.25, γ = 0.125; frozen |
 | F6 | Construct validity | V1–V6 for every label, training editions only | ✅ (computed; reading at checkpoint 4) |
 | F7 | Onset and course | Onset distribution by race; hilly-segment artefacts before and after field normalisation | ✅ |
-| F8 | Splits | Editions, runners and positives per split and per race; leave-one-race-out viable (≥ 100 positives per held-out race); holdout years confirmed | ⏳ |
-| F9 | History coverage | Share of runners with ≥ 1 earlier high-confidence link, by split and race | ⏳ |
-| F10 | Weather | Start-hour temperature for every pacing edition (New York 2026 known missing) | ⏳ |
+| F8 | Splits | Editions, runners and positives per split and per race; leave-one-race-out viable (≥ 100 positives per held-out race); holdout years confirmed | ✅ LORO viable for 9 races; holdout years to confirm (no change proposed) |
+| F9 | History coverage | Share of runners with ≥ 1 earlier high-confidence link, by split and race | ✅ 24.4 / 32.7 / 32.8 % (train / val / test) |
+| F10 | Weather | Start-hour temperature for every pacing edition (New York 2026 known missing) | ✅ 117 / 118 |
 | F11 | Leakage harness | Feature registry + automated test; deliberate-leak test caught | ⏳ |
 | F12 | Selection | Pacing sample vs finisher sample per edition (Project 01 check reused); non-finishers if present | ✅ |
 | F13 | Pipeline smoke test | End-to-end run on training years only, with a permuted label (PR-AUC ≈ prevalence expected) | ⏳ |
