@@ -1,0 +1,39 @@
+# Run settings for the modelling phase (session 2). Machine-dependent, safe to edit between runs:
+# changes take effect at the next (re)start of the orchestrator. Nothing here changes the frozen plan.
+
+compute:
+  num_threads: 10            # default = physical cores - 2 (min 2): i7-1360P, 12 physical / 16 logical
+  low_priority: true         # psutil BELOW_NORMAL_PRIORITY_CLASS, so the user's apps stay responsive
+  keep_awake: true           # SetThreadExecutionState(ES_CONTINUOUS | ES_SYSTEM_REQUIRED) while computing;
+                             # the screen may turn off; normal state restored at the end or on error
+  dtype: float32             # feature matrices cached in float32
+
+seed: 20261129               # every random step (random search, LightGBM, bootstrap) uses this seed
+
+paths:                       # relative to the project root, all gitignored
+  cache_dir: data/cache      # cached feature matrices (row level)
+  models_dir: models         # fitted models; only models/manifest.json is committed (step 3)
+  run_dir: outputs/run       # training.log, progress.json, PAUSE / STOP control files, task results
+  pause_poll_seconds: 30     # how often the orchestrator re-checks the PAUSE file
+
+lightgbm:                    # plan v1 §5 (fixed values) and execution settings (no effect on the plan)
+  learning_rate: 0.05
+  max_trees: 2000
+  early_stopping_rounds: 50
+  n_random_configs: 20
+  n_folds: 5
+  search_space:
+    num_leaves: [31, 63, 127]
+    min_child_samples: [100, 500, 2000]
+    feature_fraction: [0.7, 0.85, 1.0]
+    lambda_l2: [0, 1, 10]
+  dataset:                   # binning, built once per fold and reused for all configurations
+    max_bin: 255
+    feature_pre_filter: false   # required to reuse one Dataset across different min_child_samples
+  deterministic: true
+  force_col_wise: true
+
+logistic:                    # plan v1 §5 (M1, M1-H)
+  c_grid: [0.01, 0.1, 1, 10]
+  spline_df: 4
+  max_iter: 1000

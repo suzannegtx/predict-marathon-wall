@@ -25,6 +25,11 @@ def load_splits(path: Path | str = CONFIG_DIR / "splits.yaml") -> dict[str, Any]
     return _load(Path(path))
 
 
+def load_run(path: Path | str = CONFIG_DIR / "run.yaml") -> dict[str, Any]:
+    """Run settings of the modelling phase (threads, priority, seed, run paths)."""
+    return _load(Path(path))
+
+
 def load_paths(path: Path | str = CONFIG_DIR / "paths.yaml") -> dict[str, Any]:
     """Machine-specific data paths. Raises a clear error if config/paths.yaml is missing."""
     p = Path(path)

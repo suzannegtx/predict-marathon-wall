@@ -30,3 +30,9 @@ catboost_info/
 Thumbs.db
 .vscode/
 *.part
+
+# modelling phase: fitted models stay local; only the manifest is committed (session 2, rule 5)
+models/*
+!models/manifest.json
+# run control, logs and per-task results of background jobs
+outputs/run/
