@@ -108,17 +108,8 @@ def f2_tables(cfg: dict | None = None) -> dict[str, pd.DataFrame]:
     return out
 
 
-def f12_tables(cfg: dict | None = None, splits: dict | None = None) -> dict[str, pd.DataFrame]:
-    """F12 selection check (P01, vendored) on TRAINING D16 editions only (D13: no validity check
-    on validation / test editions). Pooled distribution across editions; no edition-level values."""
-    from wall.data import load_base, load_rules
-    from wall.p01.selection_check import selection_table
-    cfg = cfg or load_rules()
-    b = load_base("core", ["race", "year", "sex", "finish_s", "in_strict_sample", "pace_ok_r20",
-                           "pace_ok_full", "link_main"])
-    ed = edition_pacing(b, cfg)
-    train = ed[ed["d16_pass"] & (period(ed["year"], splits) == "train")][EDITION]
-    sel = selection_table(b.merge(train, on=EDITION), MIN_CELL)
+def f12_pooled(sel: pd.DataFrame) -> pd.DataFrame:
+    """Pooled distribution across editions of the P01 selection comparisons."""
     rows = []
     for comp, g in sel.groupby("comparison"):
         q = g["median_gap_min"].quantile([0.1, 0.5, 0.9])
@@ -126,7 +117,32 @@ def f12_tables(cfg: dict | None = None, splits: dict | None = None) -> dict[str,
                          gap_min=g["median_gap_min"].min(), gap_p10=q[0.1], gap_median=q[0.5], gap_p90=q[0.9],
                          gap_max=g["median_gap_min"].max(), ks_median=g["ks_stat"].median(), ks_max=g["ks_stat"].max(),
                          editions_abs_gap_gt_5min=int((g["median_gap_min"].abs() > 5).sum())))
-    return {"f12_selection_train_pooled": pd.DataFrame(rows).round(4)}
+    return pd.DataFrame(rows)
+
+
+def f12_tables(cfg: dict | None = None, splits: dict | None = None) -> dict[str, pd.DataFrame]:
+    """F12 selection check (P01, vendored) on core D16 editions of every period.
+
+    A data-quality check, allowed on every period (D21 as clarified at checkpoint 2). Reported as
+    pooled distributions across editions, by period (2020 editions are unassigned and skipped)."""
+    from wall.data import load_base, load_rules
+    from wall.p01.selection_check import selection_table
+    cfg = cfg or load_rules()
+    b = load_base("core", ["race", "year", "sex", "finish_s", "in_strict_sample", "pace_ok_r20",
+                           "pace_ok_full", "link_main"])
+    ed = edition_pacing(b, cfg)
+    ed["period"] = period(ed["year"], splits)
+    out = {}
+    parts = []
+    for per in ["train", "validation", "test"]:
+        eds = ed[ed["d16_pass"] & (ed["period"] == per)][EDITION]
+        pooled = f12_pooled(selection_table(b.merge(eds, on=EDITION), MIN_CELL)).round(4)
+        if per == "train":
+            out["f12_selection_train_pooled"] = pooled
+        parts.append(pooled.assign(period=per))
+    allp = pd.concat(parts, ignore_index=True)
+    out["f12_selection_by_period_pooled"] = allp[["period", *[c for c in allp.columns if c != "period"]]]
+    return out
 
 
 def main() -> int:

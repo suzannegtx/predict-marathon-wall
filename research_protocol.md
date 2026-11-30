@@ -3,7 +3,7 @@
 
 *At 20 km, can we tell who will collapse after 30 km?*
 
-Status: draft — feasibility study in progress (F1, F2, F12 done); analysis plan not frozen; D13 lifted (D21)
+Status: draft — feasibility study in progress (F1, F2, F12 done); analysis plan not frozen; D13 lifted (D21); non-finishers dropped (D22)
 Last update: 2026-11-29
 Language of publication: English
 
@@ -32,10 +32,11 @@ Language of publication: English
 | D17 | Mixture threshold (§4.5 step 4): one two-component Gaussian mixture on log(1 + M_i), pooled over all training editions; δ = exp(m*) − 1 where m* is the point between the two component means at which the collapse posterior equals 0.5; BIC of 2 vs 3 components reported; if no crossing exists between the means or the fit is degenerate, δ = 0.25 and the label is flagged | 2026-11-29 |
 | D18 | Peer groups (§4.5 step 1): per edition, the largest q ∈ {10, 5, 4} quantiles of t20 such that every group has ≥ 200 runners; peer medians computed on `pace_ok_full` rows. If no q ∈ {10, 5, 4} gives ≥ 200 runners per group, the edition is excluded from peer-relative labels (`wall_v2`, `wall_rel`) and named | 2026-11-29 |
 | D19 | `wall_felt` renamed `wall_felt30`: segment 30–35 or 35–40 ≥ 7.3 % slower than the mean of the other full 5 km segments (0–5 included; 40–finish excluded from both sides) | 2026-11-29 |
-| D20 | Sample scope (F1). Main analyses (training, validation, test, leave-one-race-out) use the 9 core races only. Secondary external validation on non-core editions passing D16, with: (a) a race mapping table resolving duplicate city keys; (b) the 11 non-core D16 editions with an unverified timing basis (P01 D25 class `inconclusive` or `gun_suspected`) excluded; (c) a cold-start model without age features, compared with the same no-age model on the core test set; (d) only non-core editions of the test period (2023–2026) serve as external test, other non-core editions are not used. Spain: Valencia has no test-period D16 edition; Madrid's inclusion is pending (the reason for P01 D18 was not limited to Google Trends). Editions of 2020 belong to no period and stay out of every analysis | 2026-11-29 |
-| D21 | D13 lifted as of 2026-11-29: the Project 01 analysis plan is frozen by the git tag `p01-analysis-plan-v1`, pushed to GitHub (repository `marathon-performance-paradox`, commit `2a39b43`). The D13 aggregation rules no longer apply from checkpoint 2 onwards; breakdowns by year or edition are allowed, subject to D12 (cells < 10 suppressed). Still in force (they never came from D13): no model performance computed on validation or test editions during the feasibility study, and label parameters (δ, γ, peer groups) and validity checks estimated on training editions (≤ 2019) only | 2026-11-29 |
+| D20 | Sample scope (F1). Main analyses (training, validation, test, leave-one-race-out) use the 9 core races only. Secondary external validation on non-core editions passing D16, with: (a) a race mapping table resolving duplicate city keys; (b) the 11 non-core D16 editions with an unverified timing basis (P01 D25 class `inconclusive` or `gun_suspected`) excluded; (c) a cold-start model without age features, compared with the same no-age model on the core test set; (d) only non-core editions of the test period (2023–2026) serve as external test, other non-core editions are not used. Spain: Madrid is included in the external validation (amended 2026-11-29, checkpoint 2): the reasons for P01 D18 (pre-2017 window too short for P01 H2, Spanish-language Trends keywords) do not apply to Project 06; Spanish races follow the same rules as every other non-core race (D16, verified timing basis, test period 2023–2026), so Valencia, with no test-period D16 edition, contributes nothing. Editions of 2020 belong to no period and stay out of every analysis | 2026-11-29 |
+| D21 | D13 lifted as of 2026-11-29: the Project 01 analysis plan is frozen by the git tag `p01-analysis-plan-v1`, pushed to GitHub (repository `marathon-performance-paradox`, commit `2a39b43`). The D13 aggregation rules no longer apply from checkpoint 2 onwards; breakdowns by year or edition are allowed, subject to D12 (cells < 10 suppressed). Still in force (they never came from D13), as clarified at checkpoint 2: data-quality checks (coverage, F12 selection, counts) are allowed on every period; label-parameter estimation (δ, γ, peer-group rules) and label validity checks (V1–V6) use training editions (≤ 2019) only; no model performance outside training editions during the feasibility study | 2026-11-29 |
+| D22 | Non-finishers (F2): sub-studies B, B′ and the bound-based fallback of §5 are dropped. The release has 22 core rows with a valid 20 km split and no finish (0 in 127 of 131 core editions) and no starter counts. All analyses are conditional on finishing (sub-study A), reported as a limitation (§5, §11). H6 is kept in §2, declared "not testable (no non-finisher data)" | 2026-11-29 |
 
-Pending: feasibility study (F2–F15); Madrid in the external validation (D20); race mapping table (D20); final holdout years; analysis-plan freeze (tag `p06-analysis-plan-v1`).
+Pending: feasibility study (F3–F11, F13–F15); race mapping table (D20); final holdout years; analysis-plan freeze (tag `p06-analysis-plan-v1`).
 
 ---
 
@@ -48,7 +49,7 @@ This study takes an approach complementary to the descriptive literature:
 - **Predictive and out-of-sample:** calibrated probabilities evaluated on held-out editions and races, not associations in the full sample.
 - **Context-aware definitions:** besides the established definition, a wall measured relative to runners in the same race, at the same level, on the same course segment — which absorbs course profile and weather.
 - **Shape of the slowdown:** separating a progressive fade from an abrupt collapse.
-- **Non-finishers:** an explicit treatment of runners who stop after 20 km.
+- **Non-finishers:** planned as an explicit treatment of runners who stop after 20 km; not possible with this release (D22), so results are conditional on finishing.
 - **The value of history:** how much a runner's past races add to race-day splits.
 
 The closest predictive precedent is on the half marathon (Johansson, Atterfors & Lamm, 2023, Gothenburg Half Marathon, prediction at 10 km). This study extends the question to the marathon, with calibration and edition-level validation.
@@ -61,7 +62,7 @@ Hypotheses marked **C** are confirmatory (fixed specification in the frozen anal
 
 **RQ1.** At 20 km, how well can a late-race collapse be predicted, and are the predicted probabilities calibrated on unseen editions and races?
 **RQ2.** How much does a runner's history add to race-day information?
-**RQ3.** How do the answers depend on how the wall is defined (threshold, peer reference, shape of the slowdown, non-finishers)?
+**RQ3.** How do the answers depend on how the wall is defined (threshold, peer reference, shape of the slowdown; non-finishers not testable, D22)?
 
 | ID | Type | Hypothesis |
 |----|------|------------|
@@ -71,7 +72,7 @@ Hypotheses marked **C** are confirmatory (fixed specification in the frozen anal
 | H3 | E | Gradient boosting (M2) adds little over the logistic regression (M1): ΔPR-AUC < 0.02 (threshold to be confirmed at the analysis-plan freeze) |
 | H4 | E | Calibration of models trained on absolute definitions degrades on warm editions; peer-relative labels transfer more stably across races (leave-one-race-out) |
 | H5 | E | Predictability varies with the severity of the slowdown (threshold surface, §4.4); no direction specified a priori |
-| H6 | E | Including runners who stopped after 20 km changes estimated risk and model performance (sub-study B vs A, at both bounds) |
+| H6 | E | Including runners who stopped after 20 km changes estimated risk and model performance (sub-study B vs A, at both bounds). **Not testable (no non-finisher data)** — D22 |
 | H7 | E | `wall_v2` shows better construct validity than `wall_smyth30` on the pre-specified checks (§4.6) |
 
 Every hypothesis is falsifiable; null results are reportable findings.
@@ -95,7 +96,7 @@ Pace Notes public release `pace-notes-marathon-half-20261113-1113` (A. Kam), Git
 | Core finisher sample | Project 01 core: 9 races, 131 editions, after row cleaning | Reference for selection checks |
 | Pacing sample (main) | Core editions passing the all-8-splits rule (Project 01 D16 + D20): 118 editions | Labels and models, sub-study A |
 | External validation sample | Non-core editions passing the same rules and D16, timing basis verified, test period only (D20) | Secondary external validation, cold-start model without age |
-| Non-finisher sample | Runners with a valid 20 km split and no finish time, if present in the release | Sub-study B (feasibility F2) |
+| Non-finisher sample | Runners with a valid 20 km split and no finish time | Not used: 22 core rows (F2, D22) |
 | Returning-runner sample | Pacing-sample runners with ≥ 1 earlier linked marathon in the release (high-confidence links) | Model with history |
 
 ---
@@ -175,17 +176,9 @@ Every label is checked before modelling; the checks are descriptive and never us
 
 ## 5. Non-finishers
 
-A model trained only on finishers is conditioned on a future event (finishing), which is unknown at 20 km. Stopping, however, is not always a wall (injury, heat illness, medical withdrawal, giving up).
+Feasibility check F2 found 22 core rows (in 4 of 131 editions) with a valid 20 km split and no finish time, and the release has no starter counts. Sub-studies B and B′ (finishers + runners who stopped after 20 km) and the planned fallback (edition-level bounds from starter and finisher counts) are therefore not possible (D22).
 
-| Sub-study | Population | Outcome | Interpretation |
-|-----------|------------|---------|----------------|
-| A (main) | Finishers | Binary labels of §4 | "If they finish, will they have hit the wall?" |
-| B | Finishers + runners with a valid 20 km split who stopped later | No wall / wall / stopped | The model actually usable at 20 km |
-| B′ | As B | Wall or stopped | Most robust target if stops are poorly documented |
-
-Labelling of stops in B: stop after 30 km with the last observed segment ≥ 25 % slower than b_i (or D ≥ δ) → *probable wall*; stop after 30 km without observed slowdown → *undetermined*; stop between 20 and 30 km → *competing event*. Lower bound = undetermined counted as no wall; upper bound = counted as wall. Metrics are reported at both bounds.
-
-If the release contains no non-finishers (F2), sub-study B is replaced by edition-level bounds based on official starter and finisher counts where available, and sub-study A is reported explicitly as conditional on finishing.
+All analyses are conditional on finishing (former sub-study A). Limitation, stated with every result: **predicted risk is the risk of a late collapse among runners who finish; collapses that end in a withdrawal are not observed.** H6 is not testable.
 
 ---
 
@@ -279,7 +272,7 @@ Goal: validate data, labels, splits and pipeline — **not** answer the research
 | # | Check | Pass criterion | Status |
 |---|-------|----------------|--------|
 | F1 | Data and cleaning | Project 01 cleaning reproduced (row counts, 118 all-8-splits core editions); extended-sample size reported | ✅ |
-| F2 | Non-finishers | Presence of rows with a valid 20 km split and no finish; counts per edition; decides sub-study B design | ⏳ |
+| F2 | Non-finishers | Presence of rows with a valid 20 km split and no finish; counts per edition; decides sub-study B design | ❌ → D22 (conditional on finishing) |
 | F3 | Labels computed | Every label of §4 computed; prevalence by edition, race, sex, t20 decile; H0 consistency check | ⏳ |
 | F4 | Peer groups | Runners per edition × t20 decile ≥ 200 (else coarser groups); stability of peer medians | ⏳ |
 | F5 | Mixture threshold | Mixture fitted on training editions; δ, γ, diagnostics; values frozen in `config/labels.yaml` | ⏳ |
@@ -289,12 +282,12 @@ Goal: validate data, labels, splits and pipeline — **not** answer the research
 | F9 | History coverage | Share of runners with ≥ 1 earlier high-confidence link, by split and race | ⏳ |
 | F10 | Weather | Start-hour temperature for every pacing edition (New York 2026 known missing) | ⏳ |
 | F11 | Leakage harness | Feature registry + automated test; deliberate-leak test caught | ⏳ |
-| F12 | Selection | Pacing sample vs finisher sample per edition (Project 01 check reused); non-finishers if present | ⏳ |
+| F12 | Selection | Pacing sample vs finisher sample per edition (Project 01 check reused); non-finishers if present | ✅ |
 | F13 | Pipeline smoke test | End-to-end run on training years only, with a permuted label (PR-AUC ≈ prevalence expected) | ⏳ |
 | F14 | Compute | LightGBM training time on the full training set on the local machine | ⏳ |
 | F15 | Zero cost | No paid service required | ⏳ |
 
-**Go criteria:** F1, F3, F8, F11, F13 pass; F2 decides between sub-study B and the bound-based fallback; any other failure is documented with an adapted design before the analysis-plan freeze.
+**Go criteria:** F1, F3, F8, F11, F13 pass; F2 decided D22 (no sub-study B, no fallback); any other failure is documented with an adapted design before the analysis-plan freeze.
 
 ---
 
@@ -304,7 +297,7 @@ Goal: validate data, labels, splits and pipeline — **not** answer the research
 |--------|-------------|------------|
 | Pace-based proxy | A slowdown is not necessarily a physiological wall (injury, stops, deliberate easing) | Several definitions; construct validity checks; "late-race collapse" wording |
 | 5 km resolution | Onset and abruptness measured coarsely | Contiguity rules; onset reported by segment; limitation stated |
-| Conditioning on finishing | Risk underestimated for the most aggressive starters | Sub-studies B / B′, bounds |
+| Conditioning on finishing | Predicted risk is the risk of a late collapse among runners who finish; collapses that end in a withdrawal are not observed, so risk is underestimated for the most aggressive starters | No non-finisher data (F2: 22 core rows, no starter counts; D22): limitation stated with every result, H6 not testable |
 | Course and weather | Slowdowns caused by the day or the course rather than the runner | Field-normalised labels; race in features; leave-one-race-out |
 | Ability vs over-ambition | Splits alone cannot separate a fit runner from an over-ambitious one | History model; over-ambition feature |
 | Incomplete history | Earlier races outside the release are invisible | Limitation; feature defined as "best observed" |

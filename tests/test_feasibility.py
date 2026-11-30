@@ -30,3 +30,12 @@ def test_sample_counts_has_no_year_column_and_counts_pacing_rows_of_passing_edit
     assert (r.editions, r.rows, r.pacing_editions, r.pacing_rows) == (2, 40, 1, 20)
     f = fz.failing_editions(kept, CFG)
     assert f[["race", "year"]].values.tolist() == [["A", 2016]] and set(f.columns) == {"race", "year", "rule"}
+
+
+def test_f12_pooled_counts_editions_and_flags():
+    sel = pd.DataFrame({"comparison": ["a"] * 3 + ["b"] * 2,
+                        "median_gap_min": [-6.0, 0.5, float("nan"), 1.0, 2.0],
+                        "ks_stat": [0.3, 0.01, float("nan"), 0.02, 0.03]})
+    out = fz.f12_pooled(sel).set_index("comparison")
+    assert out.loc["a", "editions"] == 3 and out.loc["a", "editions_reported"] == 2
+    assert out.loc["a", "editions_abs_gap_gt_5min"] == 1 and out.loc["b", "editions_abs_gap_gt_5min"] == 0
