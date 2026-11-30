@@ -64,6 +64,7 @@ wall_rel:                             # §4.6
   threshold: 0.25
 
 wall_felt30:                          # §4.6, D19
+  role: descriptive                   # D23: not a model target, not in the threshold surface
   threshold: 0.073                    # J Athl Train (2020)
   candidate_segments_km: [30, 35]     # D19: 30-35 or 35-40
   reference: mean_of_other_full_5km_segments   # 0-5 included; 40-finish excluded on both sides

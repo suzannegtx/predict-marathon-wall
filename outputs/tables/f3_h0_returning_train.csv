@@ -1,0 +1,13 @@
+definition,group,sex,label,n,positives,prevalence
+returning_release,other,F,wall_smyth20,419334,108212,0.2581
+returning_release,other,M,wall_smyth20,839005,316954,0.3778
+returning_release,returning,F,wall_smyth20,283549,65452,0.2308
+returning_release,returning,M,wall_smyth20,456128,156178,0.3424
+returning_release_le2019,other,F,wall_smyth20,436667,112212,0.257
+returning_release_le2019,other,M,wall_smyth20,861489,324962,0.3772
+returning_release_le2019,returning,F,wall_smyth20,266216,61452,0.2308
+returning_release_le2019,returning,M,wall_smyth20,433644,148170,0.3417
+returning_core,other,F,wall_smyth20,433844,111401,0.2568
+returning_core,other,M,wall_smyth20,863424,325339,0.3768
+returning_core,returning,F,wall_smyth20,269039,62263,0.2314
+returning_core,returning,M,wall_smyth20,431709,147793,0.3423

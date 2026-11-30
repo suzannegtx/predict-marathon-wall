@@ -15,7 +15,7 @@ Outputs: data/labels/labels_core.parquet (row level, gitignored); outputs/tables
 f7_*.csv (aggregates).
 
 Usage:
-    python -m wall.f3 [--tables-only]
+    python -m wall.f3 [--tables-only | --h0]
 """
 from __future__ import annotations
 
@@ -90,6 +90,53 @@ def h0(train: pd.DataFrame) -> pd.DataFrame:
     p["published_smyth2021"] = p.apply(
         lambda r: {"M": 0.28, "F": 0.17}[r["sex"]] if r["label"] == "wall_smyth20" else np.nan, axis=1)
     return p
+
+
+def returning_flag(rows: pd.DataFrame, universe: pd.DataFrame, max_year: int | None = None) -> pd.Series:
+    """True if the row has a main link (high / high_elite) and the same person has a main-linked row
+    in at least one OTHER edition of `universe` (optionally editions <= max_year only)."""
+    u = universe[universe["link_main"].astype(bool) & universe["person_id"].notna()]
+    if max_year is not None:
+        u = u[u["year"] <= max_year]
+    n_ed = u.drop_duplicates(["person_id", *EDITION]).groupby("person_id").size()
+    linked = rows["link_main"].astype(bool) & rows["person_id"].notna()
+    n = rows["person_id"].map(n_ed).fillna(0)
+    return (linked & (n >= 2)).rename("returning")
+
+
+def h0_returning(train: pd.DataFrame) -> pd.DataFrame:
+    """H0 (a): wall_smyth20 by sex for returning runners vs the others (Smyth 2021 used returners).
+    Expects columns sex, wall_smyth20 and one boolean column per returning definition."""
+    defs = [c for c in train.columns if c.startswith("returning")]
+    t = train[train["sex"].isin(["M", "F"])]
+    out = [prevalence(t.assign(group=np.where(t[d], "returning", "other"), definition=d),
+                      ["definition", "group", "sex"], ["wall_smyth20"]) for d in defs]
+    return pd.concat(out, ignore_index=True).drop(columns="provisional_delta")
+
+
+def h0_race_sex(train: pd.DataFrame) -> dict[str, pd.DataFrame]:
+    """H0 (b): wall_smyth20 by race x sex, and by sex with equal weight per race."""
+    t = train[train["sex"].isin(["M", "F"])]
+    rs = prevalence(t, ["race", "sex"], ["wall_smyth20"]).drop(columns="provisional_delta")
+    raw = t.groupby(["sex", "race"])["wall_smyth20"].mean()          # unsuppressed, for the mean only
+    eq = raw.groupby("sex").agg(races="size", prevalence_equal_race_weight="mean")
+    pooled = t.groupby("sex")["wall_smyth20"].mean().rename("prevalence_pooled")
+    eq = eq.join(pooled).reset_index()
+    eq["published_smyth2021"] = eq["sex"].map({"M": 0.28, "F": 0.17})
+    return {"f3_h0_race_sex_train": rs, "f3_h0_equal_race_weight_train": eq.round(4)}
+
+
+def missing_sex_by_edition(kept: pd.DataFrame, cfg: dict) -> pd.DataFrame:
+    """Rows without published sex per edition (finisher rows and pacing-sample rows), all periods.
+    Data-quality count (D21); cells < 10 suppressed."""
+    ps = pacing_sample(kept, cfg)
+    a = kept.groupby(EDITION).agg(rows=("sex", "size"), rows_sex_missing=("sex", lambda s: int(s.isna().sum())))
+    b = ps.groupby(EDITION).agg(pacing_rows=("sex", "size"),
+                                pacing_sex_missing=("sex", lambda s: int(s.isna().sum())))
+    out = a.join(b).reset_index()
+    out["period"] = period(out["year"])
+    out = out[out[["rows_sex_missing", "pacing_sex_missing"]].fillna(0).sum(axis=1) > 0]
+    return suppress(out, ["rows_sex_missing", "pacing_sex_missing"])
 
 
 def peer_tables(eds: pd.DataFrame, lab: pd.DataFrame, seed: int = 0) -> dict[str, pd.DataFrame]:
@@ -179,11 +226,36 @@ def tables(lab: pd.DataFrame, eds: pd.DataFrame, labels: dict | None = None) -> 
     return out
 
 
+def followup_tables() -> dict[str, pd.DataFrame]:
+    """Checkpoint-3 follow-up: H0 (a) returning runners, H0 (b) race x sex and equal race weight
+    (training editions), and missing published sex per edition (all periods, data-quality count)."""
+    lab = pd.read_parquet(project_path("data", "labels", "labels_core.parquet"),
+                          columns=[*KEYS, *EDITION, "sex", "period", "wall_smyth20"])
+    train = lab[lab["period"] == "train"]
+    core = load_base("core", [*KEYS, *EDITION, "person_id", "link_main"])
+    ext = load_base("extended", [*EDITION, "person_id", "link_main"])
+    train = train.merge(core[[*KEYS, "person_id", "link_main"]], on=KEYS, how="left", validate="one_to_one")
+    train["returning_release"] = returning_flag(train, ext)
+    train["returning_release_le2019"] = returning_flag(train, ext, 2019)
+    train["returning_core"] = returning_flag(train, core)
+    out = {"f3_h0_returning_train": h0_returning(train), **h0_race_sex(train)}
+    out["f3_h0_returning_share_train"] = (train[[c for c in train.columns if c.startswith("returning")]]
+                                          .mean().rename_axis("definition").rename("share").reset_index().round(4))
+    out["f12_missing_sex_by_edition"] = missing_sex_by_edition(
+        load_base("core", [*EDITION, "sex", "pace_ok_full"]), load_rules())
+    return out
+
+
 def main(argv: list[str] | None = None) -> int:
     import sys
     argv = sys.argv[1:] if argv is None else argv
     labels = load_labels()
     d = project_path("data", "labels")
+    if "--h0" in argv:
+        for name, t in followup_tables().items():
+            t.to_csv(project_path("outputs", "tables", f"{name}.csv"), index=False)
+            print(f"{name}: {len(t)} rows")
+        return 0
     if "--tables-only" in argv:
         lab = pd.read_parquet(d / "labels_core.parquet")
         eds = pd.read_parquet(d / "peer_groups_core.parquet")

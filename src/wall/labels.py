@@ -173,6 +173,34 @@ def wall_v2(d: pd.DataFrame, delta: float, gamma: float | None = None,
     return pd.DataFrame({"wall_v2": wall, "onset_v2": onset}, index=d.index)
 
 
+def wall_v2_steps(d: pd.DataFrame, delta: float, gamma: float | None = None,
+                  labels: dict | None = None) -> pd.DataFrame:
+    """wall_v2 criteria added one at a time (F5 decomposition):
+    step1_magnitude   some k* with D >= delta on every segment from k* to 35-40
+    step2_no_recovery step1 and D on 40-finish >= recovery_factor * delta
+    step3_abrupt      step2 and the jump at that same k* >= gamma (= wall_v2)."""
+    labels = labels or load_labels()
+    geo, w = labels["geometry"], labels["wall_v2"]
+    gamma = w["gamma_factor"] * delta if gamma is None else gamma
+    starts = [a for a, _ in segments(geo)]
+    last = w["sustained_until_segment_km"]
+    rec = d[_col("D", starts[-1], geo)].to_numpy() >= w["recovery_factor"] * delta - TIE_EPS
+    s1 = np.zeros(len(d), dtype=bool)
+    s3 = np.zeros(len(d), dtype=bool)
+    for k in w["onset_segments_km"]:
+        span = [_col("D", a, geo) for a in starts if k <= a <= last]
+        prev = _col("D", starts[starts.index(k) - 1], geo)
+        sus = (d[span].to_numpy() >= delta - TIE_EPS).all(axis=1)
+        abr = (d[_col("D", k, geo)] - d[prev]).to_numpy() >= gamma - TIE_EPS
+        s1 |= sus
+        s3 |= sus & rec & abr
+    na = d.isna().any(axis=1).to_numpy()
+    out = pd.DataFrame({"step1_magnitude": s1, "step2_no_recovery": s1 & rec, "step3_abrupt": s3},
+                       index=d.index).astype("boolean")
+    out[na] = pd.NA
+    return out
+
+
 def typology(d: pd.DataFrame, wall: pd.Series, delta: float, labels: dict | None = None) -> pd.Series:
     """Pacing typology (§4.5): collapse (= wall_v2), progressive_fade (D >= delta on 35-40 without
     wall_v2), steady (max D after 25 km < steady_max_factor * delta), intermediate (other)."""

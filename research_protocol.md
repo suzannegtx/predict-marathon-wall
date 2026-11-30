@@ -3,7 +3,7 @@
 
 *At 20 km, can we tell who will collapse after 30 km?*
 
-Status: draft — feasibility study in progress (F1, F2, F3, F4, F7, F12 done); analysis plan not frozen; D13 lifted (D21); non-finishers dropped (D22)
+Status: draft — feasibility study in progress (F1–F7, F12 done; δ not frozen); analysis plan not frozen; D13 lifted (D21); non-finishers dropped (D22)
 Last update: 2026-11-29
 Language of publication: English
 
@@ -35,8 +35,9 @@ Language of publication: English
 | D20 | Sample scope (F1). Main analyses (training, validation, test, leave-one-race-out) use the 9 core races only. Secondary external validation on non-core editions passing D16, with: (a) a race mapping table resolving duplicate city keys; (b) the 11 non-core D16 editions with an unverified timing basis (P01 D25 class `inconclusive` or `gun_suspected`) excluded; (c) a cold-start model without age features, compared with the same no-age model on the core test set; (d) only non-core editions of the test period (2023–2026) serve as external test, other non-core editions are not used. Spain: Madrid is included in the external validation (amended 2026-11-29, checkpoint 2): the reasons for P01 D18 (pre-2017 window too short for P01 H2, Spanish-language Trends keywords) do not apply to Project 06; Spanish races follow the same rules as every other non-core race (D16, verified timing basis, test period 2023–2026), so Valencia, with no test-period D16 edition, contributes nothing. Editions of 2020 belong to no period and stay out of every analysis | 2026-11-29 |
 | D21 | D13 lifted as of 2026-11-29: the Project 01 analysis plan is frozen by the git tag `p01-analysis-plan-v1`, pushed to GitHub (repository `marathon-performance-paradox`, commit `2a39b43`). The D13 aggregation rules no longer apply from checkpoint 2 onwards; breakdowns by year or edition are allowed, subject to D12 (cells < 10 suppressed). Still in force (they never came from D13), as clarified at checkpoint 2: data-quality checks (coverage, F12 selection, counts) are allowed on every period; label-parameter estimation (δ, γ, peer-group rules) and label validity checks (V1–V6) use training editions (≤ 2019) only; no model performance outside training editions during the feasibility study | 2026-11-29 |
 | D22 | Non-finishers (F2): sub-studies B, B′ and the bound-based fallback of §5 are dropped. The release has 22 core rows with a valid 20 km split and no finish (0 in 127 of 131 core editions) and no starter counts. All analyses are conditional on finishing (sub-study A), reported as a limitation (§5, §11). H6 is kept in §2, declared "not testable (no non-finisher data)" | 2026-11-29 |
+| D23 | `wall_felt30` is a descriptive measure only: prevalence and validity checks V1–V6 are reported, but it is not a model target and not part of the threshold surface (§4.4). Reason (F3): 70.9 % of training runners qualify; it describes a common felt slowdown, not a collapse | 2026-11-29 |
 
-Pending: feasibility study (F3–F11, F13–F15); race mapping table (D20); final holdout years; analysis-plan freeze (tag `p06-analysis-plan-v1`).
+Pending: feasibility study (F8–F11, F13–F15); H0 level gap (F3); freeze of δ, γ (checkpoint 4); proposed D24 on missing sex (to validate at the plan freeze, `research/feasibility/F12_selection.md`); race mapping table (D20); final holdout years; analysis-plan freeze (tag `p06-analysis-plan-v1`).
 
 ---
 
@@ -155,7 +156,7 @@ Sensitivity: peers additionally stratified by sex; three-component mixture; γ �
 | Label | Definition | Role |
 |-------|------------|------|
 | `wall_rel` | (1 + S_i) / (1 + median S of peers) − 1 ≥ 0.25, peers as in §4.5 | Simple peer-relative version of the reference definition |
-| `wall_felt30` | Segment 30–35 or 35–40 ≥ 7.3 % slower than the mean of the other full 5 km segments (D19) | Threshold associated with self-reported walls (J Athl Train, 2020); a "felt" wall rather than a collapse |
+| `wall_felt30` | Segment 30–35 or 35–40 ≥ 7.3 % slower than the mean of the other full 5 km segments (D19) | Threshold associated with self-reported walls (J Athl Train, 2020); a "felt" wall rather than a collapse. Descriptive only, not modelled (D23) |
 
 ### 4.7 Construct validity checks (training editions only)
 
@@ -275,8 +276,8 @@ Goal: validate data, labels, splits and pipeline — **not** answer the research
 | F2 | Non-finishers | Presence of rows with a valid 20 km split and no finish; counts per edition; decides sub-study B design | ❌ → D22 (conditional on finishing) |
 | F3 | Labels computed | Every label of §4 computed; prevalence by edition, race, sex, t20 decile; H0 consistency check | ⚠️ H0 level +8 pts (to explain) |
 | F4 | Peer groups | Runners per edition × t20 decile ≥ 200 (else coarser groups); stability of peer medians | ✅ |
-| F5 | Mixture threshold | Mixture fitted on training editions; δ, γ, diagnostics; values frozen in `config/labels.yaml` | ⏳ |
-| F6 | Construct validity | V1–V6 for every label, training editions only | ⏳ |
+| F5 | Mixture threshold | Mixture fitted on training editions; δ, γ, diagnostics; values frozen in `config/labels.yaml` | ⚠️ δ = 0.105 by D17, not frozen (unimodal distribution) |
+| F6 | Construct validity | V1–V6 for every label, training editions only | ✅ (computed; reading at checkpoint 4) |
 | F7 | Onset and course | Onset distribution by race; hilly-segment artefacts before and after field normalisation | ✅ |
 | F8 | Splits | Editions, runners and positives per split and per race; leave-one-race-out viable (≥ 100 positives per held-out race); holdout years confirmed | ⏳ |
 | F9 | History coverage | Share of runners with ≥ 1 earlier high-confidence link, by split and race | ⏳ |

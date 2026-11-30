@@ -59,3 +59,39 @@ Strict sample = `pace_ok_full` in every period (P01 D22). Full table: `outputs/t
   comparison is computed, runners without sex differ by more than 5 min in median finish time (mostly
   slower). Consequences: sex-specific statistics exclude them, and the cold-start models need an explicit
   rule for missing sex (to decide before the analysis-plan freeze; sex is never inferred from names).
+
+## Missing published sex by test edition (added at checkpoint 3)
+
+Pacing-sample rows without published sex, test editions (cells < 10 suppressed; full table, all periods:
+`outputs/tables/f12_missing_sex_by_edition.csv`):
+
+| Edition | Pacing rows | Without sex | Share |
+|---------|------------:|------------:|------:|
+| Berlin 2024 | 53,416 | 3,276 | 6.1 % |
+| Chicago 2024 | 51,813 | 3,191 | 6.2 % |
+| Berlin 2025 | 47,847 | 2,035 | 4.3 % |
+| Chicago 2023 | 48,227 | 137 | 0.3 % |
+| Boston 2026 | 28,702 | 103 | 0.4 % |
+| Boston 2025 / 2024 / 2023 | 28,340 / 25,460 / 26,428 | 71 / 48 / 23 | ≤ 0.3 % |
+| Chicago 2026 / 2025 | 54,273 / 53,615 | 64 / 61 | 0.1 % |
+| Berlin 2026 / 2023 | 49,952 / 42,182 | 53 / 37 | ≤ 0.1 % |
+| Amsterdam 2025 / 2024 | 23,220 / 16,732 | 42 / 11 | ≤ 0.2 % |
+| New York 2025 / 2024 / 2023 | 58,336 / 55,060 / 50,431 | 18 / 15 / 12 | < 0.1 % |
+| Amsterdam 2023, Eindhoven 2023–2025, New York 2026 | — | < 10 each | — |
+
+Total 9,221 test rows. **Not only Chicago 2024 and Berlin 2025: Berlin 2024 is the largest.** These three
+editions hold 8,502 rows (92.2 %); the other 23 test editions hold the rest, none above 0.4 %.
+(Chicago 2024 is already a known P01 data question: blank sex.) Validation: Chicago 2022 has 83, New York
+2022 has 11; training: 28 rows in total.
+
+### Proposed decision D24 (to validate at the analysis-plan freeze, not applied)
+
+> **D24 — Missing published sex.** Main analyses: rows without published sex are excluded in every period
+> (training, validation, test, external), as in Project 01; sex is never inferred. Robustness: a model
+> without the sex feature, fitted on the same training rows, evaluated on every row including those without
+> sex, and compared with the main model on the rows with sex. The concentration of missing sex in Berlin 2024,
+> Chicago 2024 and Berlin 2025 (8,502 of 9,221 test rows) is reported with the test results.
+
+Reason: excluding 1.1 % of test rows is small overall, but these rows differ (median finish gap > 5 min in
+14 of 18 test editions where computable) and are concentrated in 3 editions (4–6 % of their rows), so
+per-edition test results for those editions need the robustness model.

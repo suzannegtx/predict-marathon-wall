@@ -1,0 +1,18 @@
+label,race,segment,share_hilly,share_flat_mean,ratio,note
+wall_smyth30,Boston,25_30,0.0,0.0,,
+wall_smyth30,Boston,30_35,0.7518,0.5974,1.2584,
+wall_smyth30,New York,20_25,0.0,0.0,,
+wall_smyth30,New York,35_40,0.2862,0.4026,0.7109,
+wall_smyth20,Boston,25_30,0.2738,0.191,1.4333,
+wall_smyth20,Boston,30_35,0.4425,0.3806,1.1627,
+wall_smyth20,New York,20_25,0.15,0.0514,2.9195,
+wall_smyth20,New York,35_40,0.2606,0.377,0.6912,
+wall_v2,Boston,25_30,0.3074,0.3625,0.8478,
+wall_v2,Boston,30_35,0.3473,0.3274,1.0608,
+wall_v2,New York,20_25,0.0,0.0,,
+wall_v2,New York,35_40,0.3033,0.3101,0.9781,
+wall_rel,,,,,,no onset by construction
+wall_felt30,Boston,25_30,0.0,0.0,,
+wall_felt30,Boston,30_35,0.8684,0.6566,1.3226,
+wall_felt30,New York,20_25,0.0,0.0,,
+wall_felt30,New York,35_40,0.1989,0.3434,0.5793,

@@ -64,8 +64,33 @@ in this repository. Investigated so far:
 - Base pace including 0–5 km (b = t20 / 20) **raises** prevalence (women 26.9 %, men 37.2 %): not the cause.
 - Race mix is a plausible cause: hot or hilly US races (Marine Corps 45.5 %, Chicago 37.7 %, New York
   35.2 % for `wall_smyth20`) weigh 56 % of training runners, cool Berlin / Hamburg are lowest (24.3 / 17.3 %).
-- Still to check: the exact definition and sample of Smyth (2021) (segment set, base-pace window,
-  races and years). To resolve before modelling (H0 is not a test, but the gap must be explained).
+- Definition checked by the user (checkpoint 3) against Smyth (2021): base pace 5–20 km, slowdown ≥ 25 %,
+  ≥ 5 km cumulated, segments 20–25 to 40–finish — identical to `wall_smyth20`. The published 28 % / 17 %
+  are computed on Smyth's returning runners (N = 1,928,813 for this comparison; main analysis 2.18 M results
+  of 718 k returners), 270 races, 2005–2019.
+
+#### H0 follow-up (checkpoint 3, training editions; `python -m wall.f3 --h0`)
+
+(a) Returning runners = row with a main link (`high` / `high_elite`) and the same person main-linked in at
+least one other edition. Three universes give the same picture (share of training runners returning:
+37.0 % release-wide, 35.0 % release ≤ 2019, 35.1 % core only). Release-wide:
+
+| Sex | Returning | Others | Smyth (2021) | Gap, returning |
+|-----|----------:|-------:|-------------:|---------------:|
+| Women | 23.1 % (n = 283,549) | 25.8 % (n = 419,334) | 17 % | +6.1 pts |
+| Men | 34.2 % (n = 456,128) | 37.8 % (n = 839,005) | 28 % | +6.2 pts |
+
+(b) Race × sex (`f3_h0_race_sex_train.csv`): women from 9.8 % (Hamburg) to 35.5 % (Marine Corps), men from
+19.5 % (Hamburg) to 52.9 % (Marine Corps); Berlin 14.8 / 27.3 %, Amsterdam 15.9 / 30.5 %, Eindhoven
+15.4 / 30.7 % are close to the published figures. With equal weight per race (9 races): women 20.9 %
+(pooled 24.7 %), men 35.4 % (pooled 36.5 %).
+
+Reading: restricting to returners lowers prevalence by 2.7 (women) and 3.6 (men) points; equal race weight
+lowers it by 3.8 (women) and 1.1 (men) points. Neither closes the gap alone: about 6 points remain for
+returners. Our sample is 9 races, 56 % of training runners from three warm or hilly US races, where men
+exceed 40 %; Smyth's 270 races are likely a different mix. The direction (men > women) holds in every race.
+**H0 stays descriptive**: the gap is documented and attributed mainly to sample composition (races,
+returners); no definition is changed.
 
 `wall_felt30` (70.9 %) confirms that the 7.3 % threshold describes a common "felt" slowdown, not a collapse.
 

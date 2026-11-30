@@ -1,0 +1,42 @@
+race,year,rows,rows_sex_missing,pacing_rows,pacing_sex_missing,period
+Amsterdam,2012,10142,,9986,,train
+Amsterdam,2016,12190,,12113,,train
+Amsterdam,2023,16069,,15879,,test
+Amsterdam,2024,16815,11,16732,11,test
+Amsterdam,2025,23325,42,23220,42,test
+Berlin,2015,36755,,36544,,train
+Berlin,2016,35985,,35821,,train
+Berlin,2022,34701,,34666,,validation
+Berlin,2023,42873,37,42182,37,test
+Berlin,2024,53559,,53416,3276,test
+Berlin,2025,48080,2046,47847,2035,test
+Berlin,2026,50081,53,49952,53,test
+Boston,2023,26580,23,26428,23,test
+Boston,2024,25550,48,25460,48,test
+Boston,2025,28404,71,28340,71,test
+Boston,2026,28788,103,28702,103,test
+Chicago,2022,39304,,39051,83,validation
+Chicago,2023,48430,137,48227,137,test
+Chicago,2024,52090,,51813,3191,test
+Chicago,2025,53739,61,53615,61,test
+Chicago,2026,54488,64,54273,64,test
+Eindhoven,2023,2888,,2866,,test
+Eindhoven,2024,4762,,4728,,test
+Eindhoven,2025,4349,,4303,,test
+Eindhoven,2026,4468,,,,test
+New York,2006,37765,,,,train
+New York,2007,38446,,,,train
+New York,2009,43086,,42364,,train
+New York,2010,44646,,43854,,train
+New York,2011,46741,,45929,,train
+New York,2013,50035,,48582,,train
+New York,2016,51234,,50546,,train
+New York,2017,50607,,49354,,train
+New York,2018,52656,,51927,,train
+New York,2019,53483,,52752,,train
+New York,2021,24938,,24615,,validation
+New York,2022,47710,11,46932,11,validation
+New York,2023,51224,12,50431,12,test
+New York,2024,55493,15,55060,15,test
+New York,2025,59101,,58336,18,test
+New York,2026,61055,27,60231,,test

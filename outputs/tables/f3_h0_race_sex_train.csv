@@ -1,0 +1,19 @@
+race,sex,label,n,positives,prevalence
+Amsterdam,F,wall_smyth20,21369,3399,0.1591
+Amsterdam,M,wall_smyth20,71927,21961,0.3053
+Berlin,F,wall_smyth20,117892,17428,0.1478
+Berlin,M,wall_smyth20,373115,101923,0.2732
+Boston,F,wall_smyth20,55720,11659,0.2092
+Boston,M,wall_smyth20,70056,21508,0.307
+Chicago,F,wall_smyth20,209402,60939,0.291
+Chicago,M,wall_smyth20,251599,112938,0.4489
+Eindhoven,F,wall_smyth20,1902,292,0.1535
+Eindhoven,M,wall_smyth20,8990,2757,0.3067
+Hamburg,F,wall_smyth20,18708,1834,0.098
+Hamburg,M,wall_smyth20,63980,12501,0.1954
+Marine Corps,F,wall_smyth20,75563,26852,0.3554
+Marine Corps,M,wall_smyth20,102302,54128,0.5291
+New York,F,wall_smyth20,184310,47453,0.2575
+New York,M,wall_smyth20,287054,118433,0.4126
+Rotterdam,F,wall_smyth20,18017,3808,0.2114
+Rotterdam,M,wall_smyth20,66110,26983,0.4082
