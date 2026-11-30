@@ -1,0 +1,5 @@
+label,model,rows,n_features,fit_seconds,cpu_count,platform
+wall_smyth30,lightgbm_500_trees_63_leaves,1998044,17,23.3,16,Windows-11
+wall_smyth30,logistic,1998044,17,16.9,16,Windows-11
+wall_v2,lightgbm_500_trees_63_leaves,1998044,17,27.6,16,Windows-11
+wall_v2,logistic,1998044,17,16.9,16,Windows-11

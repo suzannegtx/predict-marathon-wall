@@ -1,0 +1,7 @@
+label,model,features,n_features,folds,rows,prevalence,pr_auc_permuted,gap,passes,seconds
+wall_smyth30,logistic,cold_start,17,5,1998044,0.3141,0.3138,-0.0003,True,120.2752
+wall_smyth30,logistic,history,24,5,1998044,0.3141,0.3137,-0.0004,True,183.7384
+wall_smyth30,lightgbm_200,cold_start,17,5,1998044,0.3141,0.3143,0.0002,True,157.3396
+wall_v2,logistic,cold_start,17,5,1998044,0.0393,0.0393,-0.0,True,123.3281
+wall_v2,logistic,history,24,5,1998044,0.0393,0.0395,0.0002,True,151.8173
+wall_v2,lightgbm_200,cold_start,17,5,1998044,0.0393,0.0395,0.0002,True,86.1295

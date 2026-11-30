@@ -68,26 +68,12 @@ def loro_viability(lab: pd.DataFrame, min_pos: int) -> pd.DataFrame:
 
 
 def n_earlier(rows: pd.DataFrame, universe: pd.DataFrame) -> pd.Series:
-    """Per row: number of the person's editions in `universe` (one row per person x edition, columns
-    person_id, race_date, year) with a STRICTLY earlier race date. Rows without a main link get 0.
-
-    Missing race dates (race_conditions absent, e.g. New York 2026) are handled conservatively, so a
-    possibly later race is never counted: a universe edition without date is dated 31 December of
-    its year, a query row without date 1 January of its year (only strictly earlier years count)."""
-    def dated(df: pd.DataFrame, fill: str) -> pd.Series:
-        d = pd.to_datetime(df["race_date"])
-        return d.fillna(pd.to_datetime(df["year"].astype(str) + fill))
-    u = universe.assign(race_date=dated(universe, "-12-31")).sort_values(["race_date"])
-    u["k"] = u.sort_values(["person_id", "race_date"]).groupby("person_id").cumcount() + 1
-    linked = rows["link_main"].astype(bool) & rows["person_id"].notna()
-    q = rows.loc[linked, ["person_id", "race_date", "year"]]
-    q = q.assign(race_date=dated(q, "-01-01"))[["person_id", "race_date"]]
-    q = q.reset_index().sort_values("race_date")
-    m = pd.merge_asof(q, u[["person_id", "race_date", "k"]], on="race_date", by="person_id",
-                      allow_exact_matches=False, direction="backward")
-    out = pd.Series(0, index=rows.index, dtype="int64", name="n_earlier")
-    out.loc[m["index"].to_numpy()] = m["k"].fillna(0).astype("int64").to_numpy()
-    return out
+    """Per row: number of the person's editions in `universe` (person_id, race_date, year) strictly
+    earlier than the row (D26, implemented once in wall.features.history_features). Rows without a
+    main link get 0."""
+    from wall.features import history_features
+    u = universe.assign(finish_s=np.nan)
+    return history_features(rows, u)["hist_n_earlier"].astype("int64").rename("n_earlier")
 
 
 def history_coverage(lab: pd.DataFrame) -> dict[str, pd.DataFrame]:

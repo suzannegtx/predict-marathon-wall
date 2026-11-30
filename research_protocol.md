@@ -3,7 +3,7 @@
 
 *At 20 km, can we tell who will collapse after 30 km?*
 
-Status: draft — feasibility study in progress (F1–F10, F12 done; labels frozen D25); analysis plan not frozen; D13 lifted (D21); non-finishers dropped (D22)
+Status: draft — feasibility study complete (F1–F15, GO recommended at checkpoint 5; labels frozen D25); analysis plan not frozen; D13 lifted (D21); non-finishers dropped (D22)
 Last update: 2026-11-29
 Language of publication: English
 
@@ -40,7 +40,7 @@ Language of publication: English
 | D26 | History features use only marathons strictly earlier than the current race: an earlier race date when both dates are known; when a date is missing, only races of a strictly earlier calendar year count | 2026-11-29 |
 | D27 | The F8 prevalence shift of `wall_smyth30` between training/validation (31.4 % / 31.8 %) and test (24.9 %) was seen during feasibility. It does not change any design choice: recalibration stays fitted on validation editions only, no test-based adjustment; the expected miscalibration on test is reported as a result (H4). No further label statistic on test editions before the frozen models are evaluated | 2026-11-29 |
 
-Pending: feasibility study (F11, F13–F15); proposed D24 on missing sex (to validate at the plan freeze, `research/feasibility/F12_selection.md`); race mapping table (D20); final holdout years; analysis-plan freeze (tag `p06-analysis-plan-v1`).
+Pending: analysis-plan freeze, open points in `research/feasibility/feasibility_report.md`; proposed D24 on missing sex (to validate at the plan freeze, `research/feasibility/F12_selection.md`); race mapping table (D20); analysis-plan freeze (tag `p06-analysis-plan-v1`).
 
 ---
 
@@ -281,19 +281,19 @@ Goal: validate data, labels, splits and pipeline — **not** answer the research
 |---|-------|----------------|--------|
 | F1 | Data and cleaning | Project 01 cleaning reproduced (row counts, 118 all-8-splits core editions); extended-sample size reported | ✅ |
 | F2 | Non-finishers | Presence of rows with a valid 20 km split and no finish; counts per edition; decides sub-study B design | ❌ → D22 (conditional on finishing) |
-| F3 | Labels computed | Every label of §4 computed; prevalence by edition, race, sex, t20 decile; H0 consistency check | ⚠️ H0 level +8 pts (to explain) |
+| F3 | Labels computed | Every label of §4 computed; prevalence by edition, race, sex, t20 decile; H0 consistency check | ✅ (H0 gap documented, descriptive) |
 | F4 | Peer groups | Runners per edition × t20 decile ≥ 200 (else coarser groups); stability of peer medians | ✅ |
 | F5 | Mixture threshold | Mixture fitted on training editions; δ, γ, diagnostics; values frozen in `config/labels.yaml` | ⚠️ → D25: unimodal; D17 fallback δ = 0.25, γ = 0.125; frozen |
-| F6 | Construct validity | V1–V6 for every label, training editions only | ✅ (computed; reading at checkpoint 4) |
+| F6 | Construct validity | V1–V6 for every label, training editions only | ✅ |
 | F7 | Onset and course | Onset distribution by race; hilly-segment artefacts before and after field normalisation | ✅ |
 | F8 | Splits | Editions, runners and positives per split and per race; leave-one-race-out viable (≥ 100 positives per held-out race); holdout years confirmed | ✅ LORO viable for 9 races; holdout years confirmed |
 | F9 | History coverage | Share of runners with ≥ 1 earlier high-confidence link, by split and race | ✅ 24.4 / 32.7 / 32.8 % (train / val / test) |
 | F10 | Weather | Start-hour temperature for every pacing edition (New York 2026 known missing) | ✅ 117 / 118 |
-| F11 | Leakage harness | Feature registry + automated test; deliberate-leak test caught | ⏳ |
+| F11 | Leakage harness | Feature registry + automated test; deliberate-leak test caught | ✅ |
 | F12 | Selection | Pacing sample vs finisher sample per edition (Project 01 check reused); non-finishers if present | ✅ |
-| F13 | Pipeline smoke test | End-to-end run on training years only, with a permuted label (PR-AUC ≈ prevalence expected) | ⏳ |
-| F14 | Compute | LightGBM training time on the full training set on the local machine | ⏳ |
-| F15 | Zero cost | No paid service required | ⏳ |
+| F13 | Pipeline smoke test | End-to-end run on training years only, with a permuted label (PR-AUC ≈ prevalence expected) | ✅ gap ≤ 0.0004 |
+| F14 | Compute | LightGBM training time on the full training set on the local machine | ✅ 23–28 s |
+| F15 | Zero cost | No paid service required | ✅ |
 
 **Go criteria:** F1, F3, F8, F11, F13 pass; F2 decided D22 (no sub-study B, no fallback); any other failure is documented with an adapted design before the analysis-plan freeze.
 
