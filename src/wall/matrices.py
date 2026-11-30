@@ -39,6 +39,7 @@ BASE_COLS = [*KEYS, "split_5km_s", "split_10km_s", "split_15km_s", "split_20km_s
              "temp_c", "person_id", "link_main", "race_date"]
 CATEGORICAL = ["sex", "age_band_common", "race", "hist_prev_wall_smyth30", "hist_prev_wall_v2"]
 OPEN = ("train", "validation")
+NOAGE = "train_noage"           # training rows after D24 without the complete-case rule (D30i)
 
 
 def delta_name(delta: float) -> str:
@@ -55,12 +56,12 @@ def _labels(periods) -> pd.DataFrame:
     return load_labelled_rows(periods, cols)
 
 
-def build_frames(periods=OPEN) -> dict[str, pd.DataFrame]:
+def build_frames(periods=OPEN, uses_age: bool = True) -> dict[str, pd.DataFrame]:
     lab_cfg = load_labels()
     lab = _labels(periods)
     base = load_base_rows("core", BASE_COLS)
     df = lab.merge(base.drop(columns="year"), on=KEYS, how="left", validate="one_to_one")
-    df = df[main_rows(df)].reset_index(drop=True)
+    df = df[main_rows(df, uses_age=uses_age)].reset_index(drop=True)
     # delta grid of wall_v2 (H5, D25), gamma = gamma_factor * delta
     d = df[D_COLS]
     w = lab_cfg["wall_v2"]
@@ -103,18 +104,21 @@ def finalise(frames: dict[str, pd.DataFrame], dtype: str = "float32") -> dict[st
 
 def build_and_cache(rebuild: bool = False, cfg: dict | None = None) -> dict[str, Path]:
     cfg = cfg or load_run()
-    paths = {p: cache_path(p, cfg) for p in OPEN}
-    if not rebuild and all(p.exists() for p in paths.values()):
-        return paths
-    frames = finalise(build_frames(OPEN), cfg["compute"]["dtype"])
-    for p, f in frames.items():
-        paths[p].parent.mkdir(parents=True, exist_ok=True)
-        f.to_parquet(paths[p], index=False)
+    paths = {p: cache_path(p, cfg) for p in (*OPEN, NOAGE)}
+    if rebuild or not all(paths[p].exists() for p in OPEN):
+        frames = finalise(build_frames(OPEN), cfg["compute"]["dtype"])
+        for p, f in frames.items():
+            paths[p].parent.mkdir(parents=True, exist_ok=True)
+            f.to_parquet(paths[p], index=False)
+    if rebuild or not paths[NOAGE].exists():
+        # external-validation models (no age, no race): training rows after D24 only (D30i, N1)
+        f = finalise(build_frames(("train",), uses_age=False), cfg["compute"]["dtype"])["train"]
+        f.to_parquet(paths[NOAGE], index=False)
     return paths
 
 
 def load_frame(period: str, columns: list[str] | None = None, cfg: dict | None = None) -> pd.DataFrame:
-    if period not in OPEN:
+    if period not in (*OPEN, NOAGE):
         raise ValueError(f"cached frames exist for {OPEN} only; test frames go through the guard")
     p = cache_path(period, cfg)
     if not p.exists():

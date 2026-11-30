@@ -12,7 +12,8 @@ import itertools
 import numpy as np
 import pandas as pd
 from sklearn.compose import ColumnTransformer
-from sklearn.impute import SimpleImputer
+from sklearn.base import BaseEstimator, TransformerMixin
+from sklearn.impute import MissingIndicator, SimpleImputer
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import FunctionTransformer, OneHotEncoder, StandardScaler
@@ -24,8 +25,9 @@ M1_SPLINE = ["pace_0_5", "pace_5_10", "pace_10_15", "pace_15_20", "drift_15_20_v
              "t20_s", "t20_pct_rank_edition_sex", "goal_gap_min", "temp_c"]
 M1_LINEAR = ["edition_median_drift"]          # one value per edition: a spline could learn editions
 M1_CAT = ["sex", "age_band_common", "race"]
-HIST_NUM = ["hist_n_earlier", "hist_best_finish_s", "hist_prev_finish_s", "hist_years_since_last",
-            "hist_over_ambition"]
+HIST_SPLINE = ["hist_best_finish_s", "hist_prev_finish_s", "hist_over_ambition", "hist_years_since_last"]
+HIST_COUNT = ["hist_n_earlier"]                # linear, capped at the training 99th percentile (D30f)
+HIST_NUM = HIST_COUNT + HIST_SPLINE
 HIST_CAT = ["hist_prev_wall_smyth30", "hist_prev_wall_v2"]
 
 
@@ -36,20 +38,40 @@ def _interactions(x: pd.DataFrame) -> np.ndarray:
                             female * x["t20_s"].to_numpy("float64")])
 
 
-def m1_columns(history: bool = False, no_age_race: bool = False) -> list[str]:
-    cat = [c for c in M1_CAT if not (no_age_race and c in ("age_band_common", "race"))]
+class QuantileCap(BaseEstimator, TransformerMixin):
+    """Caps each column at its `q` quantile, learnt on the training rows of the fold (D30f)."""
+
+    def __init__(self, q: float = 0.99):
+        self.q = q
+
+    def fit(self, X, y=None):
+        self.cap_ = np.nanquantile(np.asarray(X, dtype="float64"), self.q, axis=0)
+        return self
+
+    def transform(self, X):
+        return np.minimum(np.asarray(X, dtype="float64"), self.cap_)
+
+
+NO_AGE_RACE = ("age_band_common", "race")    # external validation models (D20c)
+
+
+def m1_columns(history: bool = False, no_age_race: bool = False, drop: tuple[str, ...] = ()) -> list[str]:
+    drop = tuple(drop) + (NO_AGE_RACE if no_age_race else ())
+    cat = [c for c in M1_CAT if c not in drop]
     cols = M1_SPLINE + M1_LINEAR + cat + ((HIST_NUM + HIST_CAT) if history else [])
     FT.check_columns(cols)
     return cols
 
 
 def m1_pipeline(C: float, history: bool = False, no_age_race: bool = False, df: int = 4,
-                max_iter: int = 1000, seed: int = 20261129) -> Pipeline:
+                max_iter: int = 1000, seed: int = 20261129, drop: tuple[str, ...] = ()) -> Pipeline:
     """M1 (cold start) or M1-H (with history): L2 logistic regression on natural splines (4 df) of the
     continuous features, linear edition median drift, one-hot categoricals and two interactions.
-    History (M1-H): numeric history features linear, median imputation with missing indicators;
-    previous walls one-hot with an explicit 'missing' level."""
-    cols = m1_columns(history, no_age_race)
+    History (M1-H, D30f): natural splines (same df) on the continuous history features after median
+    imputation, with missing indicators for columns that have missing values in the training fold;
+    number of earlier marathons linear, capped at the fold's 99th percentile; previous walls one-hot
+    with an explicit 'missing' level."""
+    cols = m1_columns(history, no_age_race, drop)
     cat = [c for c in M1_CAT if c in cols]
     blocks = [
         ("spline", Pipeline([("ns", NaturalSpline(df)), ("scale", StandardScaler())]), M1_SPLINE),
@@ -60,8 +82,11 @@ def m1_pipeline(C: float, history: bool = False, no_age_race: bool = False, df: 
     ]
     if history:
         blocks += [
-            ("hist_num", Pipeline([("impute", SimpleImputer(strategy="median", add_indicator=True)),
-                                   ("scale", StandardScaler())]), HIST_NUM),
+            ("hist_spline", Pipeline([("impute", SimpleImputer(strategy="median")), ("ns", NaturalSpline(df)),
+                                      ("scale", StandardScaler())]), HIST_SPLINE),
+            ("hist_missing", MissingIndicator(features="missing-only", error_on_new=False), HIST_SPLINE),
+            ("hist_count", Pipeline([("impute", SimpleImputer(strategy="median")), ("cap", QuantileCap(0.99)),
+                                     ("scale", StandardScaler())]), HIST_COUNT),
             ("hist_cat", Pipeline([("impute", SimpleImputer(strategy="constant", fill_value="missing")),
                                    ("onehot", OneHotEncoder(handle_unknown="ignore", sparse_output=False))]),
              HIST_CAT),
@@ -83,10 +108,10 @@ def m1_input(frame: pd.DataFrame, cols: list[str]) -> pd.DataFrame:
 # ---------------------------------------------------------------- LightGBM
 
 
-def lgb_columns(history: bool = False, no_age_race: bool = False) -> list[str]:
+def lgb_columns(history: bool = False, no_age_race: bool = False, drop: tuple[str, ...] = ()) -> list[str]:
     cols = FT.history_names() if history else FT.cold_start_names()
-    if no_age_race:
-        cols = [c for c in cols if c not in ("age_band_common", "race")]
+    drop = tuple(drop) + (NO_AGE_RACE if no_age_race else ())
+    cols = [c for c in cols if c not in drop]
     FT.check_columns(cols)
     return cols
 
