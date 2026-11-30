@@ -8,8 +8,9 @@ temporal:
   validation_years: [2021, 2022]      # COVID era; sensitivity excludes them
   test_years: [2023, 2024, 2025, 2026]
 
-blinding:                             # D13 - applies until Project 01 is pre-registered
-  project01_preregistered: false
+blinding:                             # D13 - applies until the Project 01 analysis plan is frozen
+  project01_plan_tag: p01-analysis-plan-v1   # lifting condition: this tag exists on GitHub (P01 repo)
+  project01_plan_frozen: false
   # Outside training editions, only these counts may be computed during feasibility
   allowed_outside_training: [n_editions, n_runners, positives_threshold_reached]
   min_positives_per_held_out_race: 100   # F8 leave-one-race-out viability

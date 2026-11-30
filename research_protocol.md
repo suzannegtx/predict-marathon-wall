@@ -3,7 +3,7 @@
 
 *At 20 km, can we tell who will collapse after 30 km?*
 
-Status: draft — feasibility study not started, not pre-registered
+Status: draft — feasibility study in progress (F1 done); analysis plan not frozen
 Last update: 2026-11-29
 Language of publication: English
 
@@ -22,12 +22,19 @@ Language of publication: English
 | D7 | Two model families: *cold start* (race-day information only) and *with history* (returning runners, high-confidence person links, strictly earlier editions only) | 2026-11-29 |
 | D8 | The unit of splitting is the edition, never the row. Main evaluation = temporal holdout; robustness = leave-one-race-out; tuning = GroupKFold by edition inside the training years (§8) | 2026-11-29 |
 | D9 | Model ladder from naive baselines to gradient boosting; no over- or under-sampling; probabilities are evaluated for calibration (§9) | 2026-11-29 |
-| D10 | A feasibility study (§10) precedes any modelling. Label parameters (δ, γ, peer groups) are fixed at its end using training years only, then the protocol is pre-registered on OSF | 2026-11-29 |
+| D10 | A feasibility study (§10) precedes any modelling. Label parameters (δ, γ, peer groups) are fixed at its end using training years only; the analysis plan is then frozen by a git tag (`p06-analysis-plan-v1`) pushed to GitHub, before any modelling (amended 2026-11-29: no OSF pre-registration) | 2026-11-29 |
 | D11 | Repository, code, documentation and outputs in English | 2026-11-29 |
 | D12 | Ethics: same rules as Project 01 (aggregates only, cells < 10 runners suppressed, no named runners, no redistribution of raw records, individual predictions never leave the pipeline) | 2026-11-29 |
-| D13 | Project 01 blinding, until Project 01 is pre-registered (its confirmatory H4 and H5 concern pacing and bunching over time on the same races): no prevalence series and no pacing metric by year or by edition; training editions (≤ 2019) reported only as aggregates by race (all training years pooled), by sex and by t20 decile; validation and test editions reported only as numbers of editions and runners and a yes/no "positive threshold reached" status (no number of positives, no prevalence, no distribution, no validity check); per-edition quantities used internally (peer medians, peer-group sizes) reported only as distributions pooled across editions. Allowed: counts of non-finishers per edition (no pacing metric of non-finishers by edition or year), and naming editions that fail a quality rule with only the rule applied (never a pace value) | 2026-11-29 |
+| D13 | Project 01 blinding, until the Project 01 analysis plan is frozen by a git tag (`p01-analysis-plan-v1`) pushed to GitHub (its confirmatory H4 and H5 concern pacing and bunching over time on the same races): no prevalence series and no pacing metric by year or by edition; training editions (≤ 2019) reported only as aggregates by race (all training years pooled), by sex and by t20 decile; validation and test editions reported only as numbers of editions and runners and a yes/no "positive threshold reached" status (no number of positives, no prevalence, no distribution, no validity check); per-edition quantities used internally (peer medians, peer-group sizes) reported only as distributions pooled across editions. Allowed: counts of non-finishers per edition (no pacing metric of non-finishers by edition or year), and naming editions that fail a quality rule with only the rule applied (never a pace value). Amended 2026-11-29: lifting condition was "until Project 01 is pre-registered" | 2026-11-29 |
+| D14 | Reuse of Project 01 (option B): P01 cleaning and pacing-usability code (P01 D10–D29) vendored unchanged in `src/wall/p01/` from P01 commit `48226a2`, rules copied verbatim to `config/p01_rules.yaml`; only I/O adapted. Parity verified in F1: keys and all 83 columns identical to P01 `results_core.parquet` (3,425,343 rows, 131 editions, 118 D16 editions) | 2026-11-29 |
+| D15 | Smyth accumulation: qualifying segments (s ≥ 0.25) are cumulated across the considered segments, not required to be contiguous, as in Smyth (2021); s = 0.25 exactly qualifies | 2026-11-29 |
+| D16 | `wall_smyth20` must equal Project 01 `sustained_slowdown` row by row on the core sample (verified in F1: 3,285,448 rows, 0 mismatches) | 2026-11-29 |
+| D17 | Mixture threshold (§4.5 step 4): one two-component Gaussian mixture on log(1 + M_i), pooled over all training editions; δ = exp(m*) − 1 where m* is the point between the two component means at which the collapse posterior equals 0.5; BIC of 2 vs 3 components reported; if no crossing exists between the means or the fit is degenerate, δ = 0.25 and the label is flagged | 2026-11-29 |
+| D18 | Peer groups (§4.5 step 1): per edition, the largest q ∈ {10, 5, 4} quantiles of t20 such that every group has ≥ 200 runners; peer medians computed on `pace_ok_full` rows. If no q ∈ {10, 5, 4} gives ≥ 200 runners per group, the edition is excluded from peer-relative labels (`wall_v2`, `wall_rel`) and named under D13 | 2026-11-29 |
+| D19 | `wall_felt` renamed `wall_felt30`: segment 30–35 or 35–40 ≥ 7.3 % slower than the mean of the other full 5 km segments (0–5 included; 40–finish excluded from both sides) | 2026-11-29 |
+| D20 | Sample scope (F1). Main analyses (training, validation, test, leave-one-race-out) use the 9 core races only. Secondary external validation on non-core editions passing D16, with: (a) a race mapping table resolving duplicate city keys; (b) the 11 non-core D16 editions with an unverified timing basis (P01 D25 class `inconclusive` or `gun_suspected`) excluded; (c) a cold-start model without age features, compared with the same no-age model on the core test set; (d) only non-core editions of the test period (2023–2026) serve as external test, other non-core editions are not used. Spain: Valencia has no test-period D16 edition; Madrid's inclusion is pending (the reason for P01 D18 was not limited to Google Trends). Editions of 2020 belong to no period and stay out of every analysis | 2026-11-29 |
 
-Pending: feasibility study; choice of sample extension; final holdout years; OSF pre-registration.
+Pending: feasibility study (F2–F15); Madrid in the external validation (D20); race mapping table (D20); final holdout years; analysis-plan freeze (tag `p06-analysis-plan-v1`).
 
 ---
 
@@ -49,7 +56,7 @@ The closest predictive precedent is on the half marathon (Johansson, Atterfors &
 
 ## 2. Research questions and hypotheses
 
-Hypotheses marked **C** are confirmatory (fixed specification, pre-registered). Those marked **E** are exploratory and reported as such.
+Hypotheses marked **C** are confirmatory (fixed specification in the frozen analysis plan). Those marked **E** are exploratory and reported as such.
 
 **RQ1.** At 20 km, how well can a late-race collapse be predicted, and are the predicted probabilities calibrated on unseen editions and races?
 **RQ2.** How much does a runner's history add to race-day information?
@@ -60,7 +67,7 @@ Hypotheses marked **C** are confirmatory (fixed specification, pre-registered). 
 | H0 | descriptive | Consistency check: in our sample, `wall_smyth20` prevalence is higher for men than for women, of the same order as published figures (28 % vs 17 %, Smyth 2021). Not a test; a discrepancy is investigated and explained before modelling |
 | H1 | C | A cold-start logistic regression (M1) achieves a higher PR-AUC than the demographic-prevalence baseline (B1) on the temporal holdout, for each primary label (`wall_smyth30`, `wall_v2`) |
 | H2 | C | Among returning runners, the model with history achieves a higher PR-AUC than the cold-start model evaluated on the same runners, for each primary label |
-| H3 | E | Gradient boosting (M2) adds little over the logistic regression (M1): ΔPR-AUC < 0.02 (threshold to be confirmed at pre-registration) |
+| H3 | E | Gradient boosting (M2) adds little over the logistic regression (M1): ΔPR-AUC < 0.02 (threshold to be confirmed at the analysis-plan freeze) |
 | H4 | E | Calibration of models trained on absolute definitions degrades on warm editions; peer-relative labels transfer more stably across races (leave-one-race-out) |
 | H5 | E | Predictability varies with the severity of the slowdown (threshold surface, §4.4); no direction specified a priori |
 | H6 | E | Including runners who stopped after 20 km changes estimated risk and model performance (sub-study B vs A, at both bounds) |
@@ -86,7 +93,7 @@ Pace Notes public release `pace-notes-marathon-half-20261113-1113` (A. Kam), Git
 |--------|------------|-----|
 | Core finisher sample | Project 01 core: 9 races, 131 editions, after row cleaning | Reference for selection checks |
 | Pacing sample (main) | Core editions passing the all-8-splits rule (Project 01 D16 + D20): 118 editions | Labels and models, sub-study A |
-| Extended pacing sample (optional) | Every split edition of the release passing the same quality rules | Leave-one-race-out with more races; decided in feasibility (F1) |
+| External validation sample | Non-core editions passing the same rules and D16, timing basis verified, test period only (D20) | Secondary external validation, cold-start model without age |
 | Non-finisher sample | Runners with a valid 20 km split and no finish time, if present in the release | Sub-study B (feasibility F2) |
 | Returning-runner sample | Pacing-sample runners with ≥ 1 earlier linked marathon in the release (high-confidence links) | Model with history |
 
@@ -121,7 +128,7 @@ The reference definition is recomputed on a grid: slowdown threshold s ∈ {0.10
 
 ### 4.5 Field-normalised wall ("wall v2")
 
-**Step 1 — field-normalised pace.** Peers of runner *i* = runners of the same edition *e* in the same decile *g* of 20 km time (pre-wall information). For every segment:
+**Step 1 — field-normalised pace.** Peers of runner *i* = runners of the same edition *e* in the same quantile group *g* of 20 km time (pre-wall information): deciles, or coarser groups when needed (D18). For every segment:
 
 r_{i,k} = p_{i,k} / median_{j ∈ (e, g)} p_{j,k}
 
@@ -135,7 +142,7 @@ r = 1 means "as fast as runners who reached 20 km at the same time, on the same 
 2. **No recovery:** D on 40–finish ≥ δ/2 (lenient, final-kilometre surges are common).
 3. **Abrupt onset:** D_{i,k*} − D_{i,k*−1} ≥ γ.
 
-**Step 4 — data-driven threshold.** δ is not set by convention. A two-component mixture model is fitted to the late excess slowdown M_i (distance-weighted mean of D over 30–35 and 35–40, on a log(1 + ·) scale) using **training editions only**: one component for normal fade, one for collapse. δ = the value where the posterior probability of the collapse component equals 0.5. γ = δ/2 by default. Both are frozen at the end of the feasibility study (D10). The posterior probability π_i is kept as a *soft label* (sensitivity analysis: models trained on π_i).
+**Step 4 — data-driven threshold.** δ is not set by convention. A two-component Gaussian mixture model (D17) is fitted to the late excess slowdown M_i (distance-weighted mean of D over 30–35 and 35–40, on a log(1 + ·) scale) using **training editions only**: one component for normal fade, one for collapse. δ = the value where the posterior probability of the collapse component equals 0.5. γ = δ/2 by default. Both are frozen at the end of the feasibility study (D10). The posterior probability π_i is kept as a *soft label* (sensitivity analysis: models trained on π_i).
 
 Sensitivity: peers additionally stratified by sex; three-component mixture; γ ∈ {δ/4, δ/2, δ}.
 
@@ -146,7 +153,7 @@ Sensitivity: peers additionally stratified by sex; three-component mixture; γ �
 | Label | Definition | Role |
 |-------|------------|------|
 | `wall_rel` | (1 + S_i) / (1 + median S of peers) − 1 ≥ 0.25, peers as in §4.5 | Simple peer-relative version of the reference definition |
-| `wall_felt` | Any 5 km segment ≥ 7.3 % slower than the mean of the other segments | Threshold associated with self-reported walls (J Athl Train, 2020); a "felt" wall rather than a collapse |
+| `wall_felt30` | Segment 30–35 or 35–40 ≥ 7.3 % slower than the mean of the other full 5 km segments (D19) | Threshold associated with self-reported walls (J Athl Train, 2020); a "felt" wall rather than a collapse |
 
 ### 4.7 Construct validity checks (training editions only)
 
@@ -247,7 +254,7 @@ No over- or under-sampling. Class weights only if needed, followed by recalibrat
 
 - PR-AUC (always shown with prevalence as floor), ROC-AUC.
 - Brier score (with calibration / refinement decomposition), log loss.
-- Calibration: reliability curve, calibration slope and intercept, by race and by edition; recalibration (Platt or isotonic) fitted on validation editions. Acceptable on the temporal test set: slope 0.8–1.2, intercept near 0 (to confirm at pre-registration).
+- Calibration: reliability curve, calibration slope and intercept, by race and by edition; recalibration (Platt or isotonic) fitted on validation editions. Acceptable on the temporal test set: slope 0.8–1.2, intercept near 0 (to confirm at the analysis-plan freeze).
 - Utility: share of walls captured in the top 10 % predicted risk; decision curve (net benefit); precision at fixed recall.
 - Uncertainty: cluster bootstrap by edition (2,000 resamples of whole editions) for every metric and for differences (M1 − B1, history − cold start, M2 − M1).
 
@@ -270,7 +277,7 @@ Goal: validate data, labels, splits and pipeline — **not** answer the research
 
 | # | Check | Pass criterion | Status |
 |---|-------|----------------|--------|
-| F1 | Data and cleaning | Project 01 cleaning reproduced (row counts, 118 all-8-splits core editions); extended-sample size reported | ⏳ |
+| F1 | Data and cleaning | Project 01 cleaning reproduced (row counts, 118 all-8-splits core editions); extended-sample size reported | ✅ |
 | F2 | Non-finishers | Presence of rows with a valid 20 km split and no finish; counts per edition; decides sub-study B design | ⏳ |
 | F3 | Labels computed | Every label of §4 computed; prevalence by edition, race, sex, t20 decile; H0 consistency check | ⏳ |
 | F4 | Peer groups | Runners per edition × t20 decile ≥ 200 (else coarser groups); stability of peer medians | ⏳ |
@@ -286,7 +293,7 @@ Goal: validate data, labels, splits and pipeline — **not** answer the research
 | F14 | Compute | LightGBM training time on the full training set on the local machine | ⏳ |
 | F15 | Zero cost | No paid service required | ⏳ |
 
-**Go criteria:** F1, F3, F8, F11, F13 pass; F2 decides between sub-study B and the bound-based fallback; any other failure is documented with an adapted design before pre-registration.
+**Go criteria:** F1, F3, F8, F11, F13 pass; F2 decides between sub-study B and the bound-based fallback; any other failure is documented with an adapted design before the analysis-plan freeze.
 
 ---
 
@@ -304,16 +311,16 @@ Goal: validate data, labels, splits and pipeline — **not** answer the research
 | Distribution shift over years | Miscalibration on recent editions | Temporal holdout; calibration by edition |
 | Label tuned on outcomes | Optimistic definitions | Label parameters fitted on training editions only; never chosen by predictive performance |
 | Pacing-usable selection | Pacing sample differs from finishers (slowest runners have more missing splits) | Project 01 selection check; reported per edition |
-| Multiple testing | False positives across labels and models | C / E labels; Holm on confirmatory tests; pre-registration |
+| Multiple testing | False positives across labels and models | C / E labels; Holm on confirmatory tests; analysis plan frozen by git tag |
 
 ---
 
 ## 12. Publication plan
 
-1. Feasibility report (internal), then OSF pre-registration (free).
+1. Feasibility report (internal), then the analysis plan frozen by a git tag (`p06-analysis-plan-v1`) pushed to GitHub; modelling starts only after the tag.
 2. Public GitHub repository: code, label definitions, aggregated results, data card; no raw personal records. Cite the Pace Notes release (CC BY 4.0).
 3. LinkedIn post with the main figures (PR curve vs baselines, calibration by race, SHAP, threshold surface).
-4. Optional preprint on SportRxiv.
+4. Optional preprint.
 
 ---
 

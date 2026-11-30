@@ -4,7 +4,7 @@
 
 At the 20 km mark of a marathon, can we estimate — with calibrated probabilities — which runners will suffer a severe pace collapse after 30 km? And do those predictions hold on races and years the model has never seen?
 
-> **Status:** protocol drafted (v0.1). Feasibility study in progress. No modelling results yet.
+> **Status:** protocol drafted (v0.1). Feasibility study in progress (F1 done). No modelling results yet.
 
 ---
 
@@ -61,7 +61,7 @@ predict-marathon-wall/
 | Stage | Content | Gate |
 |-------|---------|------|
 | 0 | Feasibility study (checks F1–F15) | Go / no-go; label parameters frozen |
-| 1 | OSF pre-registration | Protocol frozen |
+| 1 | Analysis plan frozen (git tag `p06-analysis-plan-v1` pushed to GitHub) | Protocol frozen |
 | 2 | Labels and features | Leakage tests pass |
 | 3 | Models (baselines → logistic regression → LightGBM) | Tuning on training years only |
 | 4 | Evaluation on held-out editions, calibration, robustness | Test set used once per frozen model |

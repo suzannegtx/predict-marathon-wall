@@ -1,8 +1,7 @@
 # Wall-definition parameters (research_protocol.md §4).
 # Defaults from protocol v0.1. Frozen by the user at the end of the feasibility study (D10, checkpoint 4),
 # using training editions only. Never change a value because of predictive performance.
-# Entries marked "pending D14+" record the user's positions of 2026-11-29 on points the protocol leaves open;
-# they become binding only once formalised in the decision log at the relevant checkpoint.
+# Choices on points the protocol left open are formalised in the decision log (D15-D19, 2026-11-29).
 
 frozen: false
 protocol_version: "0.1"
@@ -15,11 +14,11 @@ geometry:
 smyth:                                # §4.2, Smyth (2021)
   slowdown_threshold: 0.25            # s_{i,k} >= 0.25
   min_sustained_km: 5
-  accumulation: cumulated             # pending D14+ (point 2): summed across qualifying segments, as in Smyth 2021
+  accumulation: cumulated             # D15: summed across qualifying segments, as in Smyth 2021
   labels:
     wall_smyth30: {first_segment_km: 30}   # 30-35, 35-40, 40-finish (primary target)
     wall_smyth20: {first_segment_km: 20}   # 20-25 ... 40-finish (H0 consistency check)
-  parity_with_project01: wall_smyth20      # pending D14+ (point 3): must equal Project 01 sustained_slowdown row by row
+  parity_with_project01: wall_smyth20      # D16: equals Project 01 sustained_slowdown row by row
 
 threshold_surface:                    # §4.4
   slowdown: [0.10, 0.15, 0.20, 0.25, 0.30, 0.40]
@@ -30,9 +29,10 @@ severity:                             # §4.3: S_i = pace 30 km -> finish / b_i 
 
 peers:                                # §4.5 step 1
   reference: t20
-  quantile_options: [10, 5, 4]        # pending D14+ (point 5): largest q with every group >= min_runners_per_group
+  quantile_options: [10, 5, 4]        # D18: per edition, largest q with every group >= min_runners_per_group
   min_runners_per_group: 200          # F4 criterion
-  rows_for_medians: pace_ok_full      # pending D14+ (point 5)
+  rows_for_medians: pace_ok_full      # D18
+  no_valid_q: exclude_from_peer_labels   # D18: edition excluded from wall_v2 and wall_rel, named under D13
   sensitivity_stratify_by_sex: true
 
 wall_v2:                              # §4.5 steps 2-3
@@ -48,13 +48,13 @@ wall_v2:                              # §4.5 steps 2-3
 mixture:                              # §4.5 step 4
   fit_on: training_editions
   n_components: 2
-  family: gaussian                    # pending D14+ (point 4): one model pooled over training editions
+  family: gaussian                    # D17: one model pooled over training editions
   scale: log1p                        # fitted on log(1 + M_i); delta = exp(m*) - 1
   late_segments_km: [30, 35]          # M_i = distance-weighted mean of D over 30-35 and 35-40
   posterior_threshold: 0.5
-  crossing_rule: between_means        # pending D14+ (point 4)
-  report_bic_components: [2, 3]       # pending D14+ (point 4)
-  fallback_delta: 0.25                # pending D14+ (point 4): no crossing between means or degenerate fit -> flagged
+  crossing_rule: between_means        # D17
+  report_bic_components: [2, 3]       # D17
+  fallback_delta: 0.25                # D17: no crossing between means or degenerate fit -> flagged
   keep_soft_label: true               # posterior pi_i kept for sensitivity analysis
 
 typology:                             # §4.5, secondary multinomial
@@ -63,7 +63,7 @@ typology:                             # §4.5, secondary multinomial
 wall_rel:                             # §4.6
   threshold: 0.25
 
-wall_felt:                            # §4.6; rename to wall_felt30 pending D14+ (point 6)
+wall_felt30:                          # §4.6, D19
   threshold: 0.073                    # J Athl Train (2020)
-  candidate_segments_km: [30, 35]     # pending D14+ (point 6): 30-35 or 35-40
+  candidate_segments_km: [30, 35]     # D19: 30-35 or 35-40
   reference: mean_of_other_full_5km_segments   # 0-5 included; 40-finish excluded on both sides

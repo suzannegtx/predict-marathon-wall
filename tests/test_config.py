@@ -29,9 +29,10 @@ def test_split_years_disjoint_and_training_first():
     assert sp["train_max_year"] < min(val | test)
 
 
-def test_blinding_rule_active_until_project01_preregistered():
+def test_blinding_rule_active_until_project01_plan_frozen():
     bl = load_splits()["blinding"]
-    assert bl["project01_preregistered"] is False
+    assert bl["project01_plan_frozen"] is False
+    assert bl["project01_plan_tag"] == "p01-analysis-plan-v1"
     assert set(bl["allowed_outside_training"]) == {"n_editions", "n_runners", "positives_threshold_reached"}
 
 
