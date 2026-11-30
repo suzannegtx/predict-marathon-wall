@@ -18,7 +18,7 @@ groups have ≥ 10 rows. P01 flag rule: |median gap| > 5 min against the finishe
 
 ## Results (78 training editions)
 
-| Comparison | Editions computed | Gap min | P10 | Median | P90 | Max | KS median | KS max | |gap| > 5 min |
+| Comparison | Editions computed | Gap min | P10 | Median | P90 | Max | KS median | KS max | \|gap\| > 5 min |
 |------------|------------------:|--------:|----:|-------:|----:|----:|----------:|-------:|-------------:|
 | Pacing sample (`pace_ok_full`) vs all finishers | 78 | −1.70 | −0.77 | −0.10 | 0.03 | 0.22 | 0.002 | 0.023 | 0 |
 | `pace_ok_full` vs rows not usable | 77 | −168.9 | −74.8 | −14.6 | 0.7 | 10.6 | 0.180 | 0.731 | 60 |

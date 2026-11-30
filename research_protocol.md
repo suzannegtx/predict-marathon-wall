@@ -3,7 +3,7 @@
 
 *At 20 km, can we tell who will collapse after 30 km?*
 
-Status: draft — feasibility study in progress (F1, F2, F12 done); analysis plan not frozen; D13 lifted (D21); non-finishers dropped (D22)
+Status: draft — feasibility study in progress (F1, F2, F3, F4, F7, F12 done); analysis plan not frozen; D13 lifted (D21); non-finishers dropped (D22)
 Last update: 2026-11-29
 Language of publication: English
 
@@ -273,11 +273,11 @@ Goal: validate data, labels, splits and pipeline — **not** answer the research
 |---|-------|----------------|--------|
 | F1 | Data and cleaning | Project 01 cleaning reproduced (row counts, 118 all-8-splits core editions); extended-sample size reported | ✅ |
 | F2 | Non-finishers | Presence of rows with a valid 20 km split and no finish; counts per edition; decides sub-study B design | ❌ → D22 (conditional on finishing) |
-| F3 | Labels computed | Every label of §4 computed; prevalence by edition, race, sex, t20 decile; H0 consistency check | ⏳ |
-| F4 | Peer groups | Runners per edition × t20 decile ≥ 200 (else coarser groups); stability of peer medians | ⏳ |
+| F3 | Labels computed | Every label of §4 computed; prevalence by edition, race, sex, t20 decile; H0 consistency check | ⚠️ H0 level +8 pts (to explain) |
+| F4 | Peer groups | Runners per edition × t20 decile ≥ 200 (else coarser groups); stability of peer medians | ✅ |
 | F5 | Mixture threshold | Mixture fitted on training editions; δ, γ, diagnostics; values frozen in `config/labels.yaml` | ⏳ |
 | F6 | Construct validity | V1–V6 for every label, training editions only | ⏳ |
-| F7 | Onset and course | Onset distribution by race; hilly-segment artefacts before and after field normalisation | ⏳ |
+| F7 | Onset and course | Onset distribution by race; hilly-segment artefacts before and after field normalisation | ✅ |
 | F8 | Splits | Editions, runners and positives per split and per race; leave-one-race-out viable (≥ 100 positives per held-out race); holdout years confirmed | ⏳ |
 | F9 | History coverage | Share of runners with ≥ 1 earlier high-confidence link, by split and race | ⏳ |
 | F10 | Weather | Start-hour temperature for every pacing edition (New York 2026 known missing) | ⏳ |

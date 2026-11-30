@@ -1,0 +1,82 @@
+label,race,onset_km,n,share,provisional_delta
+wall_smyth20,Amsterdam,20.0,799,0.0315,False
+wall_smyth20,Amsterdam,25.0,5205,0.2052,False
+wall_smyth20,Amsterdam,30.0,12227,0.482,False
+wall_smyth20,Amsterdam,35.0,7134,0.2813,False
+wall_smyth20,Berlin,20.0,5445,0.0456,False
+wall_smyth20,Berlin,25.0,23208,0.1944,False
+wall_smyth20,Berlin,30.0,30993,0.2597,False
+wall_smyth20,Berlin,35.0,59707,0.5003,False
+wall_smyth20,Boston,20.0,1997,0.0602,False
+wall_smyth20,Boston,25.0,9082,0.2738,False
+wall_smyth20,Boston,30.0,14678,0.4425,False
+wall_smyth20,Boston,35.0,7410,0.2234,False
+wall_smyth20,Chicago,20.0,15707,0.0903,False
+wall_smyth20,Chicago,25.0,37195,0.2139,False
+wall_smyth20,Chicago,30.0,57844,0.3327,False
+wall_smyth20,Chicago,35.0,63131,0.3631,False
+wall_smyth20,Eindhoven,20.0,167,0.0548,False
+wall_smyth20,Eindhoven,25.0,571,0.1873,False
+wall_smyth20,Eindhoven,30.0,1348,0.4421,False
+wall_smyth20,Eindhoven,35.0,963,0.3158,False
+wall_smyth20,Hamburg,20.0,519,0.0362,False
+wall_smyth20,Hamburg,25.0,2889,0.2015,False
+wall_smyth20,Hamburg,30.0,4827,0.3367,False
+wall_smyth20,Hamburg,35.0,6100,0.4255,False
+wall_smyth20,Marine Corps,20.0,6529,0.0806,False
+wall_smyth20,Marine Corps,25.0,16962,0.2095,False
+wall_smyth20,Marine Corps,30.0,28748,0.355,False
+wall_smyth20,Marine Corps,35.0,28741,0.3549,False
+wall_smyth20,New York,20.0,24882,0.15,False
+wall_smyth20,New York,25.0,23098,0.1392,False
+wall_smyth20,New York,30.0,74688,0.4502,False
+wall_smyth20,New York,35.0,43224,0.2606,False
+wall_smyth20,Rotterdam,20.0,1534,0.0498,False
+wall_smyth20,Rotterdam,25.0,4431,0.1439,False
+wall_smyth20,Rotterdam,30.0,13256,0.4305,False
+wall_smyth20,Rotterdam,35.0,11570,0.3758,False
+wall_smyth30,Amsterdam,30.0,17698,0.7073,False
+wall_smyth30,Amsterdam,35.0,7325,0.2927,False
+wall_smyth30,Berlin,30.0,52500,0.4533,False
+wall_smyth30,Berlin,35.0,63305,0.5467,False
+wall_smyth30,Boston,30.0,23922,0.7518,False
+wall_smyth30,Boston,35.0,7899,0.2482,False
+wall_smyth30,Chicago,30.0,101397,0.6002,False
+wall_smyth30,Chicago,35.0,67535,0.3998,False
+wall_smyth30,Eindhoven,30.0,2024,0.6718,False
+wall_smyth30,Eindhoven,35.0,989,0.3282,False
+wall_smyth30,Hamburg,30.0,7545,0.5426,False
+wall_smyth30,Hamburg,35.0,6360,0.4574,False
+wall_smyth30,Marine Corps,30.0,48237,0.6103,False
+wall_smyth30,Marine Corps,35.0,30805,0.3897,False
+wall_smyth30,New York,30.0,113899,0.7138,False
+wall_smyth30,New York,35.0,45667,0.2862,False
+wall_smyth30,Rotterdam,30.0,18535,0.6092,False
+wall_smyth30,Rotterdam,35.0,11892,0.3908,False
+wall_v2,Amsterdam,25.0,907,0.2304,True
+wall_v2,Amsterdam,30.0,1464,0.372,True
+wall_v2,Amsterdam,35.0,1565,0.3976,True
+wall_v2,Berlin,25.0,3932,0.2002,True
+wall_v2,Berlin,30.0,5817,0.2962,True
+wall_v2,Berlin,35.0,9893,0.5037,True
+wall_v2,Boston,25.0,839,0.1605,True
+wall_v2,Boston,30.0,1656,0.3168,True
+wall_v2,Boston,35.0,2733,0.5228,True
+wall_v2,Chicago,25.0,4514,0.2328,True
+wall_v2,Chicago,30.0,5789,0.2986,True
+wall_v2,Chicago,35.0,9087,0.4686,True
+wall_v2,Eindhoven,25.0,73,0.1989,True
+wall_v2,Eindhoven,30.0,126,0.3433,True
+wall_v2,Eindhoven,35.0,168,0.4578,True
+wall_v2,Hamburg,25.0,554,0.222,True
+wall_v2,Hamburg,30.0,772,0.3093,True
+wall_v2,Hamburg,35.0,1170,0.4688,True
+wall_v2,Marine Corps,25.0,1929,0.2467,True
+wall_v2,Marine Corps,30.0,2736,0.3499,True
+wall_v2,Marine Corps,35.0,3155,0.4035,True
+wall_v2,New York,25.0,3513,0.2084,True
+wall_v2,New York,30.0,6492,0.3851,True
+wall_v2,New York,35.0,6855,0.4066,True
+wall_v2,Rotterdam,25.0,444,0.1586,True
+wall_v2,Rotterdam,30.0,1199,0.4284,True
+wall_v2,Rotterdam,35.0,1156,0.413,True

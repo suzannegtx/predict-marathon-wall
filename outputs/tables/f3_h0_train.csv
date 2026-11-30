@@ -1,0 +1,5 @@
+sex,label,n,positives,prevalence,provisional_delta,published_smyth2021
+F,wall_smyth20,702883,173664,0.2471,False,0.17
+F,wall_smyth30,702883,163490,0.2326,False,
+M,wall_smyth20,1295133,473132,0.3653,False,0.28
+M,wall_smyth30,1295133,464032,0.3583,False,

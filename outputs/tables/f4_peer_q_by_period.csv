@@ -1,0 +1,6 @@
+period,q,editions
+test,10,26
+train,10,75
+train,5,3
+validation,10,13
+validation,5,1
