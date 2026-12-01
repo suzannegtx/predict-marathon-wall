@@ -81,7 +81,9 @@ The highest PR-AUC values belong to the H5 cells with the highest prevalence (a 
 
 PR-AUC: area under the precision–recall curve (average precision); a model that ranks at random scores the prevalence. ROC-AUC: probability that a runner who hits the wall is ranked above one who does not. Brier: mean squared error of the probability. Log loss: mean negative log-likelihood. Calibration slope and intercept: logit-scale recalibration y ~ a + b·logit(p) (slope) and y ~ a + offset(logit(p)) (intercept); "acceptable" = slope 0.8–1.2 and |intercept| < 0.1. O/E: observed / expected walls. B2 is a raw drift ratio, not a probability: discrimination only.
 
-Stages: `raw` = model as fitted on training editions; `platt` = after Platt scaling fitted on all validation runners (for M2 and M2-H these calibration numbers are in-sample, so slope 1 and intercept 0 hold by construction); `platt_cross_edition` = each validation edition recalibrated with Platt parameters fitted on the other 13 editions, an honest estimate of the calibration after Platt on new editions (the deployed parameters remain those fitted on all 14 editions).
+Stages: `raw` = model as fitted on training editions; `platt` = after Platt scaling fitted on all validation runners (for M2 and M2-H these calibration numbers are in-sample, so slope 1 and intercept 0 hold by construction); `platt_cross_edition` = each validation edition recalibrated with Platt parameters fitted on the other 13 editions, an honest estimate of the calibration after Platt on new editions.
+
+**The cross-edition Platt stage is an additional diagnostic, not foreseen by plan v1.** It only describes how well a Platt correction carries over to an unseen edition. The official recalibration of M2 and M2-H is the one fitted on all validation editions (stage `platt`, parameters in §4); it is the one frozen in the manifest and applied to the test editions.
 
 ### `wall_smyth30`
 
@@ -179,7 +181,7 @@ Top-10 % thresholds: the risk score above which 10 % of validation runners are f
 | M1-H | wall_v2 | history | raw | 0.0738 | 0.1000 | 0.3425 | 0.1154 |
 | M2-H | wall_v2 | history | platt | 0.0721 | 0.1000 | 0.3584 | 0.1208 |
 
-Thresholds were computed on two populations: all runners, and runners with history (the population of H2, where M1 is compared with M1-H on the same runners). Which one is used for M1 in the H2 effect size is proposed as decision D31 (pending, see §9).
+Thresholds were computed on two populations: all runners, and runners with history (the population of H2, where M1 is compared with M1-H on the same runners). D31: the H2 effect size uses the `history` thresholds for both M1 and M1-H; the H1 effect size uses the `all` thresholds.
 
 ## 5. Editions outside the training temperature range
 
@@ -319,6 +321,6 @@ Environment of each run (pip freeze, CPU, RAM, Python version): `outputs/run/env
 
 ## 9. Decisions and open points
 
-- **D31 (proposed, pending approval):** in the H2 effect size "Δ share of walls captured in the top 10 % predicted risk", the thresholds of M1 and M1-H are both those fixed on validation runners with history (population `history` above), so that both models flag 10 % of the same population. Reason: plan v1 §5–§6 fixes thresholds on validation but does not say on which population for H2. The H1 effect size uses the thresholds fixed on all validation runners.
-- No leakage alarm; no deviation from plan v1 in step 2.
+- **D31 (approved 2026-11-30, recorded in the protocol decision log):** in the H2 effect size "Δ share of walls captured in the top 10 % predicted risk", the thresholds of M1 and M1-H are both those fixed on validation runners with history (population `history` above), so that both models flag 10 % of the same population. Reason: plan v1 §5–§6 fixes thresholds on validation but does not say on which population for H2. The H1 effect size uses the thresholds fixed on all validation runners.
+- No leakage alarm. Beyond plan v1, step 2 adds one diagnostic only (cross-edition Platt, §3), which changes no model, parameter or threshold.
 - SHAP values are not computed yet; they come with the test evaluation (plan v1 §7).

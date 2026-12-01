@@ -111,7 +111,11 @@ def build() -> str:
       "validation runners (for M2 and M2-H these calibration numbers are in-sample, so slope 1 and "
       "intercept 0 hold by construction); `platt_cross_edition` = each validation edition recalibrated "
       "with Platt parameters fitted on the other 13 editions, an honest estimate of the calibration after "
-      "Platt on new editions (the deployed parameters remain those fitted on all 14 editions).\n")
+      "Platt on new editions.\n")
+    a("**The cross-edition Platt stage is an additional diagnostic, not foreseen by plan v1.** It only "
+      "describes how well a Platt correction carries over to an unseen edition. The official "
+      "recalibration of M2 and M2-H is the one fitted on all validation editions (stage `platt`, "
+      "parameters in §4); it is the one frozen in the manifest and applied to the test editions.\n")
     cols = ["model", "population", "stage", "n", "prevalence", "pr_auc", "roc_auc", "brier", "log_loss",
             "calibration_slope", "calibration_intercept", "observed_expected"]
     for lab in LABELS:
@@ -163,8 +167,8 @@ def build() -> str:
       "make it flag slightly more than 10 %.\n")
     a(md_table(th, 4))
     a("\nThresholds were computed on two populations: all runners, and runners with history (the "
-      "population of H2, where M1 is compared with M1-H on the same runners). Which one is used for M1 "
-      "in the H2 effect size is proposed as decision D31 (pending, see §9).\n")
+      "population of H2, where M1 is compared with M1-H on the same runners). D31: the H2 effect size "
+      "uses the `history` thresholds for both M1 and M1-H; the H1 effect size uses the `all` thresholds.\n")
 
     a("## 5. Editions outside the training temperature range\n")
     a("Plan v1 §2: editions with a start temperature outside the training range are flagged and their "
@@ -218,12 +222,13 @@ def build() -> str:
       "and `outputs/run/env_validation_*.json` (local, not versioned).\n")
 
     a("## 9. Decisions and open points\n")
-    a("- **D31 (proposed, pending approval):** in the H2 effect size \"Δ share of walls captured in the "
+    a("- **D31 (approved 2026-11-30, recorded in the protocol decision log):** in the H2 effect size \"Δ share of walls captured in the "
       "top 10 % predicted risk\", the thresholds of M1 and M1-H are both those fixed on validation runners "
       "with history (population `history` above), so that both models flag 10 % of the same population. "
       "Reason: plan v1 §5–§6 fixes thresholds on validation but does not say on which population for "
       "H2. The H1 effect size uses the thresholds fixed on all validation runners.")
-    a("- No leakage alarm; no deviation from plan v1 in step 2.")
+    a("- No leakage alarm. Beyond plan v1, step 2 adds one diagnostic only (cross-edition Platt, §3), "
+      "which changes no model, parameter or threshold.")
     a("- SHAP values are not computed yet; they come with the test evaluation (plan v1 §7).")
     return "\n".join(L) + "\n"
 
