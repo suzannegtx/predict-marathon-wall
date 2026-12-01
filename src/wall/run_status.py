@@ -85,8 +85,8 @@ def summary(progress: dict, now: datetime | None = None) -> str:
 
 def main() -> int:
     rd = run_dir(load_run())
-    if len(sys.argv) > 1 and sys.argv[1] == "robustness":     # session 4 night chain
-        rd = rd / "robustness"
+    if len(sys.argv) > 1 and sys.argv[1] in ("robustness", "posthoc"):   # session 4 chain, D37 chain
+        rd = rd / sys.argv[1]
     p = rd / "progress.json"
     if not p.exists():
         print(f"Aucune exécution trouvée ({p} absent).")

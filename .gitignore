@@ -37,5 +37,8 @@ models/*
 !models/robustness/
 models/robustness/*
 !models/robustness/manifest.json
+!models/posthoc/
+models/posthoc/*
+!models/posthoc/manifest.json
 # run control, logs and per-task results of background jobs
 outputs/run/

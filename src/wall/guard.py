@@ -61,12 +61,44 @@ def manifest_ok(manifest: Path) -> tuple[bool, str]:
     return True, "ok"
 
 
-def assert_test_access(manifest: Path | None = None, tag_check=tag_exists) -> None:
+def git_show(tag: str, relpath: str, repo: Path | None = None) -> str | None:
+    """Content of `relpath` (POSIX, relative to the repository root) as committed at `tag`; None if absent."""
+    out = subprocess.run(["git", "show", f"{tag}:{relpath}"], cwd=repo or project_path(), capture_output=True,
+                         text=True, encoding="utf-8")
+    return out.stdout if out.returncode == 0 else None
+
+
+def manifest_matches_tag(manifest: Path, tag: str, show=git_show) -> tuple[bool, str]:
+    """True when the working manifest equals the manifest committed at `tag` (same JSON content, hence the
+    same file list and hashes). Binds the local hash check to the freeze: a manifest edited together with
+    its models after the tag no longer passes (review I3)."""
+    rel = manifest.resolve().relative_to(project_path().resolve()).as_posix()
+    committed = show(tag, rel)
+    if committed is None:
+        return False, f"{rel} not found at tag {tag}"
+    if json.loads(committed) != json.loads(manifest.read_text(encoding="utf-8")):
+        return False, f"{rel} differs from its version at tag {tag}"
+    return True, "ok"
+
+
+def _check_manifest(manifest: Path, tag: str, bind: bool, show, what: str) -> None:
+    ok, why = manifest_ok(manifest)
+    if not ok:
+        raise TestAccessError(f"{what} manifest check failed ({why}): test rows are locked")
+    if bind:
+        ok, why = manifest_matches_tag(manifest, tag, show)
+        if not ok:
+            raise TestAccessError(f"{what} manifest not bound to its freeze tag ({why}): test rows are locked")
+
+
+def assert_test_access(manifest: Path | None = None, tag_check=tag_exists, tag_show=None) -> None:
+    """Tag `p06-models-frozen`, every model hash matching the manifest, and the manifest identical to its
+    version at the tag. The tag binding is checked for the real manifest (manifest=None) or when `tag_show`
+    is given (tests)."""
     if not tag_check():
         raise TestAccessError(f"git tag {FROZEN_TAG!r} not found: test and external rows are locked")
-    ok, why = manifest_ok(manifest or project_path("models", "manifest.json"))
-    if not ok:
-        raise TestAccessError(f"model manifest check failed ({why}): test and external rows are locked")
+    _check_manifest(manifest or project_path("models", "manifest.json"), FROZEN_TAG,
+                    manifest is None or tag_show is not None, tag_show or git_show, "model")
 
 
 ROBUSTNESS_TAG = "p06-robustness-frozen"
@@ -76,15 +108,33 @@ def robustness_manifest() -> Path:
     return project_path("models", "robustness", "manifest.json")
 
 
-def assert_robustness_access(manifest: Path | None = None, tag_check=tag_exists) -> None:
+def assert_robustness_access(manifest: Path | None = None, tag_check=tag_exists, tag_show=None) -> None:
     """Session 4 (D35 k): test rows for the robustness evaluation need the main guard AND the tag
-    `p06-robustness-frozen` AND every robustness model hash matching models/robustness/manifest.json."""
-    assert_test_access(None, lambda: tag_check(FROZEN_TAG))
+    `p06-robustness-frozen` AND every robustness model hash matching models/robustness/manifest.json, that
+    manifest being identical to its version at the tag."""
+    assert_test_access(None, lambda: tag_check(FROZEN_TAG), tag_show)
     if not tag_check(ROBUSTNESS_TAG):
         raise TestAccessError(f"git tag {ROBUSTNESS_TAG!r} not found: robustness evaluation is locked")
-    ok, why = manifest_ok(manifest or robustness_manifest())
-    if not ok:
-        raise TestAccessError(f"robustness manifest check failed ({why}): robustness evaluation is locked")
+    _check_manifest(manifest or robustness_manifest(), ROBUSTNESS_TAG, manifest is None or tag_show is not None,
+                    tag_show or git_show, "robustness")
+
+
+POSTHOC_TAG = "p06-posthoc-frozen"
+
+
+def posthoc_manifest() -> Path:
+    return project_path("models", "posthoc", "manifest.json")
+
+
+def assert_posthoc_access(manifest: Path | None = None, tag_check=tag_exists, tag_show=None) -> None:
+    """D37 (checks decided after the independent review): the robustness guard (which includes the main one,
+    the R3 models being reused) AND the tag `p06-posthoc-frozen` AND models/posthoc/manifest.json intact and
+    identical to its version at that tag."""
+    assert_robustness_access(None, tag_check, tag_show)
+    if not tag_check(POSTHOC_TAG):
+        raise TestAccessError(f"git tag {POSTHOC_TAG!r} not found: post-hoc evaluation is locked")
+    _check_manifest(manifest or posthoc_manifest(), POSTHOC_TAG, manifest is None or tag_show is not None,
+                    tag_show or git_show, "post-hoc")
 
 
 def period_years(period: str, splits: dict | None = None) -> list[int] | None:

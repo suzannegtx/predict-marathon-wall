@@ -88,6 +88,31 @@ def test_real_repository_frozen_state():
         G.assert_test_access(tag_check=lambda: False)
 
 
+def test_manifest_must_match_its_version_at_the_tag(tmp_path, monkeypatch):
+    """Review I3: a manifest rewritten together with its models after the freeze passes the hash check
+    but no longer matches the manifest committed at the tag, so access is refused."""
+    monkeypatch.setattr(G, "project_path", lambda *p: tmp_path.joinpath(*p))
+    m = manifest(tmp_path)
+    frozen = m.read_text()
+    G.assert_test_access(m, tag_check=lambda: True, tag_show=lambda tag, rel: frozen)    # identical: open
+    (tmp_path / "m2.txt").write_bytes(b"refitted model")                                   # model and
+    m.write_text(json.dumps({"models": [{"file": "m2.txt", "sha256": G.sha256(tmp_path / "m2.txt")}]}))  # manifest
+    assert G.manifest_ok(m)[0]                                                          # hashes still pass
+    with pytest.raises(G.TestAccessError, match="not bound to its freeze tag"):
+        G.assert_test_access(m, tag_check=lambda: True, tag_show=lambda tag, rel: frozen)
+    with pytest.raises(G.TestAccessError, match="not found at tag"):
+        G.assert_test_access(m, tag_check=lambda: True, tag_show=lambda tag, rel: None)
+
+
+def test_real_manifests_match_their_tags():
+    """The committed manifests of the real repository equal their versions at the freeze tags."""
+    for path, tag in ((project_path("models", "manifest.json"), G.FROZEN_TAG),
+                      (G.robustness_manifest(), G.ROBUSTNESS_TAG)):
+        if path.exists() and G.tag_exists(tag):
+            ok, why = G.manifest_matches_tag(path, tag)
+            assert ok, why
+
+
 def test_test_frames_require_the_guard(monkeypatch):
     """Session 3: the test and external frame builders refuse to run when the manifest check fails."""
     from wall import test_frames as TF

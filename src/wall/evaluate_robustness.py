@@ -99,9 +99,9 @@ def _boot_chunk(rows, counts, y, ed, scores, tops):
     return out
 
 
-def evaluate_cell(cell: dict, cfg: dict, log) -> tuple[list[dict], list[dict], dict]:
+def evaluate_cell(cell: dict, cfg: dict, log, status: str = RB.STATUS) -> tuple[list[dict], list[dict], dict]:
     """cell: r, label, population, y, ed (edition codes), scores {name: p}, calibrated {name}, comparisons
-    [(family, a, b)]. Returns metric rows, comparison rows and the population record."""
+    [(family, a, b)]. Returns metric rows, comparison rows and the population record (column `status`)."""
     y, ed, scores = cell["y"], cell["ed"], cell["scores"]
     n_ed = int(ed.max()) + 1
     counts = TE.bootstrap_counts(n_ed, N_BOOT, cfg["seed"])
@@ -126,7 +126,7 @@ def evaluate_cell(cell: dict, cfg: dict, log) -> tuple[list[dict], list[dict], d
                             n_editions=n_ed, pr_auc=m["pr_auc"], pr_ci_low=lo, pr_ci_high=hi, roc_auc=m["roc_auc"],
                             calibration_slope=m.get("calibration_slope", np.nan),
                             observed_expected=m.get("observed_expected", np.nan),
-                            top10_capture=cap, capture_ci_low=clo, capture_ci_high=chi, status=RB.STATUS))
+                            top10_capture=cap, capture_ci_low=clo, capture_ci_high=chi, status=status))
     comps = []
     for family, a, b in cell["comparisons"]:
         d = boot[f"{a}|pr"] - boot[f"{b}|pr"]
@@ -139,9 +139,9 @@ def evaluate_cell(cell: dict, cfg: dict, log) -> tuple[list[dict], list[dict], d
                           pr_reference=point[b]["pr"], delta_pr=delta, delta_pr_ci_low=lo, delta_pr_ci_high=hi,
                           delta_roc=point[a]["roc"] - point[b]["roc"], cap_model=point[a]["cap"],
                           cap_reference=point[b]["cap"], delta_cap=point[a]["cap"] - point[b]["cap"],
-                          delta_cap_ci_low=clo, delta_cap_ci_high=chi, conclusion_holds=holds, status=RB.STATUS))
+                          delta_cap_ci_low=clo, delta_cap_ci_high=chi, conclusion_holds=holds, status=status))
     pop = dict(**key, editions=n_ed, runners=int(len(y)), positives=int(y.sum()), note=cell.get("note", ""),
-               status=RB.STATUS)
+               status=status)
     return metrics, comps, pop
 
 

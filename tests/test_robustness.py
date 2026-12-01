@@ -99,7 +99,7 @@ def test_model_list_and_names():
 def test_robustness_guard(tmp_path, monkeypatch):
     with pytest.raises(G.TestAccessError):
         G.assert_robustness_access(tmp_path / "manifest.json", tag_check=lambda t: True)
-    monkeypatch.setattr(G, "assert_test_access", lambda m=None, t=None: None)
+    monkeypatch.setattr(G, "assert_test_access", lambda *a, **k: None)
     with pytest.raises(G.TestAccessError, match="p06-robustness-frozen"):
         G.assert_robustness_access(tmp_path / "manifest.json", tag_check=lambda t: t != G.ROBUSTNESS_TAG)
     (tmp_path / "a.txt").write_text("x")
