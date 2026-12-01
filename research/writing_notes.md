@@ -65,9 +65,16 @@ Separate freeze (tag `p06-robustness-frozen`), single evaluation run twice with 
 - Without sex, the `wall_v2` gain drops most (0.045 → 0.036): sex carries real information for the peer-relative wall.
 - Label variants: peers stratified by sex Δ = 0.036; stricter abruptness (γ = δ) Δ = 0.014, looser (γ = δ/4) Δ = 0.063 — gains vs B1 on the same label, levels not comparable with `wall_v2`.
 - A monotone constraint on drift costs almost nothing (−0.006 / −0.001 PR-AUC) and stays above M1.
-- Subgroups (192 cells): PR-AUC / prevalence ≥ 1.4 everywhere. Weakest groups: runners 60+, Eindhoven, men, t20 decile 8 (`wall_smyth30`) and the fastest decile (`wall_v2`). Calibration by subgroup: 130 of 192 cells outside the plan's rule — breakdown pending (expected contributors: M1 is not recalibrated; `wall_smyth30` is over-predicted overall on test).
+- Subgroups (192 cells): PR-AUC / prevalence ≥ 1.4 everywhere. Weakest groups: runners 60+, Eindhoven, men, t20 decile 8 (`wall_smyth30`) and the fastest decile (`wall_v2`).
+- **Calibration by subgroup (post-hoc reading, D36).** 130 of 192 cells fall outside the plan's rule, but 120 of them on the intercept (level of risk), only 10 on the slope alone. Most of it is inherited: `wall_smyth30` is over-predicted on the whole test set (O/E 0.91–0.94) and M1 is not recalibrated. Reading each cell relative to its model's global calibration (a convention chosen after the results, approximate on the logit scale), what remains is:
+  - **no age-specific miscalibration**;
+  - women slightly over-predicted for `wall_smyth30` (residual −0.12, just beyond the 0.1 line);
+  - the fastest and slowest t20 deciles slightly under-predicted (residual 0.11–0.21);
+  - **mainly race-level shifts**, in the same direction whatever the label and model: under-predicted risk in Eindhoven, Hamburg, Amsterdam, Chicago and New York; over-predicted in Berlin, Boston and Rotterdam. Ranking holds within every race.
+  - Message: "the model ranks runners well everywhere; its percentages are reliable across ages, but the average risk level of a given race drifts from year to year, so a real tool would need recalibration on each race's recent editions". The data do not show why races drift.
+- Even M2 after Platt on `wall_v2`, the best-calibrated model overall (7 of 24 cells outside the rule), is off mainly by race (Amsterdam, Boston, Chicago, Eindhoven, Hamburg).
 - Plain message: "the result does not depend on one race, one variable or on runners the model has already seen".
-- Incident: the first evaluation pass took 8 h 48 instead of about 1 h 15 (likely a sleep period); results unaffected (deterministic, identical hashes).
+- Incident: the first evaluation pass took 8 h 48 instead of about 1 h 15. Windows log: sleep at 23:56 **on battery**, hibernation 00:42–07:29; the sleep block does not hold on battery. Results unaffected (deterministic, identical hashes). Lesson: long runs only on mains power.
 
 ## Preliminary observations (validation 2021–2022 and training-period checks)
 
@@ -94,6 +101,9 @@ Separate freeze (tag `p06-robustness-frozen`), single evaluation run twice with 
 - 3 folds instead of 5 when data are abundant.
 - Cap BLAS threads for logistic regression (≈ 4): L-BFGS on large dense matrices is memory-bound.
 - Plan an early leakage check on the first finished model.
+- Express calibration rules in percentage points rather than logit units, and plan recalibration by race on recent editions if probabilities are meant to be used as such.
+- Express the leakage alarm relative to prevalence.
+- Long runs on mains power only (Windows forces sleep on battery).
 - Actual training time: 4.4 h for 573 tasks (≈ 60 % of the estimate) on an i7-1360P laptop.
 
 ## Possible angles (to choose after the results, not before)
