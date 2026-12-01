@@ -41,7 +41,7 @@ How to say it: race-day splits clearly beat a runner's profile; history adds a s
 
 Gaps: H1-a +6.7 pts [3.7; 10.3], H1-b +14.7 pts [12.4; 16.8], H2-a +1.3 pts [0.8; 2.1], H2-b +4.8 pts [3.9; 5.9]. Plain message: "the 10 % of runners the model flags at 20 km contain about a third of the peer-relative walls — three times chance, nearly twice what the runner's profile alone gives".
 
-**H7 heat check — non-replication for peer-relative labels.** Correlation between start temperature and wall rate by edition: training vs test — `wall_smyth30` 0.45 / 0.49, `wall_smyth20` 0.44 / 0.48, `wall_felt30` 0.43 / 0.41 (replicated); **`wall_v2` 0.12 (n.s.) / 0.58 (p = 0.003)** and **`wall_rel` 0.16 / 0.50** (not replicated). So the claim "peer normalisation absorbs heat" does **not** hold on the test editions. Peer normalisation removes what affects all peers alike (course profile); a hot day may instead widen the spread of responses within peers, which a peer-relative label would still capture (hypothesis, not tested). D34 (post hoc) rules out a single-edition artefact: leave-one-edition-out ρ for `wall_v2` stays between 0.55 and 0.62 (0.61 without Berlin 2025). The non-replication stands. Between-edition association, not an effect of heat on runners. Wording: "peer normalisation neutralises hills; for heat, the training-period result did not replicate".
+**H7 heat check — non-replication for peer-relative labels.** Correlation between start temperature and wall rate by edition: training vs test — `wall_smyth30` 0.45 / 0.49, `wall_smyth20` 0.44 / 0.48, `wall_felt30` 0.43 / 0.41 (replicated); **`wall_v2` 0.12 (n.s.) / 0.58 (p = 0.003)** and **`wall_rel` 0.16 / 0.50** (not replicated). So the claim "peer normalisation absorbs heat" does **not** hold on the test editions. Peer normalisation removes what affects all peers alike (course profile); a hot day may instead widen the spread of responses within peers, which a peer-relative label would still capture (hypothesis, not tested). D34 (post hoc) rules out a single-edition artefact: leave-one-edition-out ρ for `wall_v2` stays between 0.55 and 0.62 (0.61 without Berlin 2025). The non-replication stands. Between-edition association, not an effect of heat on runners. Wording: "on the hill segments checked, peer-relative onsets are not over-represented; for heat, the training-period result did not replicate".
 
 **Hills (V2) replicated on test (D34).** Ratio of wall onsets on a hill vs flat courses (1 = no hill effect), training → test: Boston 30–35, `wall_smyth30` 1.26 → 1.44, `wall_v2` 0.98 → 1.03 (no effect in both periods); New York 20–25, `wall_smyth20` 2.90 → 3.11. The absolute definitions are pulled by hills, the peer-relative one is not.
 
@@ -71,7 +71,7 @@ Separate freeze (tag `p06-robustness-frozen`), single evaluation run twice with 
   - women slightly over-predicted for `wall_smyth30` (residual −0.12, just beyond the 0.1 line);
   - the fastest and slowest t20 deciles slightly under-predicted (residual 0.11–0.21);
   - **mainly race-level shifts**, in the same direction whatever the label and model: under-predicted risk in Eindhoven, Hamburg, Amsterdam, Chicago and New York; over-predicted in Berlin, Boston and Rotterdam. Ranking holds within every race.
-  - Message: "the model ranks runners well everywhere; its percentages are reliable across ages, but the average risk level of a given race drifts from year to year, so a real tool would need recalibration on each race's recent editions". The data do not show why races drift.
+  - Message (corrected after the independent review): "the model ranks runners well everywhere; no age group is worse calibrated than the model as a whole (post-hoc reading), but the average risk level of a given race drifts from year to year, so a real tool would need recalibration on each race's recent editions". Do **not** write "percentages are reliable across ages": under the plan's rule, 18 of 32 model × label × age cells fail, mostly because the model as a whole is miscalibrated for `wall_smyth30`. The data do not show why races drift.
 - Even M2 after Platt on `wall_v2`, the best-calibrated model overall (7 of 24 cells outside the rule), is off mainly by race (Amsterdam, Boston, Chicago, Eindhoven, Hamburg).
 - Plain message: "the result does not depend on one race, one variable or on runners the model has already seen".
 - Incident: the first evaluation pass took 8 h 48 instead of about 1 h 15. Windows log: sleep at 23:56 **on battery**, hibernation 00:42–07:29; the sleep block does not hold on battery. Results unaffected (deterministic, identical hashes). Lesson: long runs only on mains power.
@@ -105,6 +105,19 @@ Separate freeze (tag `p06-robustness-frozen`), single evaluation run twice with 
 - Express the leakage alarm relative to prevalence.
 - Long runs on mains power only (Windows forces sleep on battery).
 - Actual training time: 4.4 h for 573 tasks (≈ 60 % of the estimate) on an i7-1360P laptop.
+
+## Independent review (2026-12-01) — wording rules adopted
+
+A fresh Claude Code session reproduced the four confirmatory comparisons, their bootstrap intervals and the D33 captures from the saved predictions. The main conclusion holds. Wording rules that follow:
+
+- **Retrospective, not live.** The main models use field-context features computed on the whole field's 20 km splits, part of which arrive after the runner concerned. Present results as a retrospective analysis; the real-time-compatible estimate is R3 (without field-context features), which gives the same conclusion for H1 (0.122 / 0.043).
+- **Attribution.** H1 and H2 compare full models. Write "the information available at 20 km (splits, conditions, field)" rather than "the splits alone" unless an ablation shows it.
+- **Hills.** Write "on the hill segments checked, peer-relative wall onsets are not over-represented", not "peer normalisation eliminates the effect of hills".
+- **Heat.** The training-period neutralisation does not replicate on test (ρ = 0.58 for `wall_v2`).
+- **p-values.** Report "0 of 2,000 resamples gave a non-positive difference" rather than "p < 0.001".
+- **D33.** "Share of walls detected when 10 % of runners are flagged", always labelled post hoc; same for D34 and D36 wherever they appear.
+- **Prior use of test rows.** Feasibility built test labels and computed test prevalences (as planned, D27); model scores on test were computed only after the freeze. Disclose it plainly.
+- **Calibration claims** name the model, label and editions concerned.
 
 ## Possible angles (to choose after the results, not before)
 
