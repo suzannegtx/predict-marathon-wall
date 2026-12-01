@@ -101,6 +101,26 @@ def summary(cells: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
+RECALIBRATED = ("M2", "M2-H")
+
+
+def by_dimension(cells: pd.DataFrame) -> pd.DataFrame:
+    """Per subgroup dimension: cells, cells outside the rule, cells with an own miscalibration (all models, and
+    the Platt-recalibrated M2 / M2-H only)."""
+    rec = cells["model"].isin(RECALIBRATED)
+    g = cells.assign(own_recal=cells["own_miscalibration"] & rec, cells_recal=rec).groupby("dimension", sort=True)
+    return pd.DataFrame({"cells": g.size(), "outside_rule": g["outside_rule"].sum(),
+                         "own_miscalibration": g["own_miscalibration"].sum(), "cells_m2": g["cells_recal"].sum(),
+                         "own_miscalibration_m2": g["own_recal"].sum()}).astype(int).reset_index()
+
+
+def remaining(cells: pd.DataFrame) -> pd.DataFrame:
+    """Cells still miscalibrated once M1 (not recalibrated) and the global offset are set aside: M2 / M2-H cells
+    with an own miscalibration."""
+    r = cells[cells["model"].isin(RECALIBRATED) & cells["own_miscalibration"]]
+    return r.sort_values(["dimension", "level", "label", "model"]).reset_index(drop=True)
+
+
 def main() -> int:
     t = project_path("outputs", "tables")
     cells = breakdown(pd.read_csv(t / "test_d36_subgroups.csv"), pd.read_csv(t / "test_metrics.csv"))

@@ -505,6 +505,64 @@ Lowest lift over chance (PR-AUC / prevalence) within each dimension:
 
 130 of 192 reported cells fall outside the plan's calibration rule; 0 cells suppressed.
 
+### 6.1 Calibration by subgroup, set against the global calibration (D36 addendum, descriptive)
+
+Reading convention chosen after seeing the D36 results (approved by the user): each cell is set against the whole-population test calibration of the same model x label (M1, M1-H raw; M2, M2-H after Platt). Residual intercept = cell intercept - global intercept; slope ratio = cell slope / global slope; *own miscalibration* = |residual intercept| >= 0.1 or slope ratio outside 0.8-1.2. First-order reading on the logit scale, not a test. Code `wall.calibration_d36`.
+
+| label | model | stage | cells | outside_rule | slope_only | intercept_only | both | global_slope | global_intercept | global_observed_expected | global_outside_rule | own_miscalibration | own_slope | own_intercept |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| wall_smyth30 | M1 | raw | 24 | 21 | 2 | 13 | 6 | 0.845 | -0.130 | 0.924 | yes | 8 | 5 | 8 |
+| wall_smyth30 | M1-H | raw | 24 | 22 | 3 | 11 | 8 | 0.815 | -0.134 | 0.924 | yes | 9 | 6 | 9 |
+| wall_smyth30 | M2 | platt | 24 | 19 | 2 | 13 | 4 | 1.142 | -0.148 | 0.909 | yes | 9 | 1 | 9 |
+| wall_smyth30 | M2-H | platt | 24 | 16 | 0 | 11 | 5 | 1.127 | -0.092 | 0.942 | no | 9 | 0 | 9 |
+| wall_v2 | M1 | raw | 24 | 14 | 1 | 12 | 1 | 0.989 | 0.096 | 1.093 | no | 7 | 1 | 6 |
+| wall_v2 | M1-H | raw | 24 | 15 | 0 | 14 | 1 | 0.958 | 0.095 | 1.091 | no | 8 | 2 | 7 |
+| wall_v2 | M2 | platt | 24 | 7 | 1 | 6 | 0 | 1.016 | 0.038 | 1.036 | no | 6 | 0 | 6 |
+| wall_v2 | M2-H | platt | 24 | 16 | 1 | 14 | 1 | 1.027 | 0.117 | 1.115 | yes | 7 | 0 | 7 |
+
+| dimension | cells | outside_rule | own_miscalibration | cells_m2 | own_miscalibration_m2 |
+|---|---|---|---|---|---|
+| age_band_common | 32 | 18 | 0 | 16 | 0 |
+| race | 64 | 58 | 53 | 32 | 25 |
+| sex | 16 | 9 | 2 | 8 | 2 |
+| t20_decile | 80 | 45 | 8 | 40 | 4 |
+
+Cells still miscalibrated once M1 (not recalibrated) and the global offset are set aside (M2 / M2-H with an own miscalibration): 31, of which 25 races.
+
+| label | model | dimension | level | runners | walls | calibration_slope | calibration_intercept | observed_expected | delta_intercept | slope_ratio |
+|---|---|---|---|---|---|---|---|---|---|---|
+| wall_v2 | M2 | race | Amsterdam | 55,767 | 2,200 | 1.078 | 0.267 | 1.286 | 0.229 | 1.062 |
+| wall_v2 | M2-H | race | Amsterdam | 6,460 | 227 | 1.205 | 0.391 | 1.446 | 0.274 | 1.173 |
+| wall_smyth30 | M2 | race | Berlin | 187,985 | 42,192 | 0.927 | -0.524 | 0.724 | -0.376 | 0.811 |
+| wall_smyth30 | M2-H | race | Berlin | 73,313 | 15,644 | 1.002 | -0.468 | 0.747 | -0.376 | 0.889 |
+| wall_v2 | M2 | race | Berlin | 187,985 | 7,517 | 0.972 | -0.089 | 0.921 | -0.128 | 0.957 |
+| wall_v2 | M2-H | race | Berlin | 73,313 | 2,632 | 1.005 | -0.002 | 0.998 | -0.119 | 0.979 |
+| wall_smyth30 | M2 | race | Boston | 108,684 | 19,142 | 1.343 | -0.384 | 0.763 | -0.237 | 1.176 |
+| wall_smyth30 | M2-H | race | Boston | 43,980 | 6,985 | 1.319 | -0.335 | 0.786 | -0.243 | 1.170 |
+| wall_v2 | M2 | race | Boston | 108,684 | 3,810 | 1.027 | -0.174 | 0.851 | -0.212 | 1.011 |
+| wall_v2 | M2-H | race | Boston | 43,980 | 1,269 | 1.098 | -0.110 | 0.902 | -0.227 | 1.069 |
+| wall_smyth30 | M2 | race | Chicago | 204,156 | 58,881 | 1.363 | 0.060 | 1.039 | 0.208 | 1.193 |
+| wall_smyth30 | M2-H | race | Chicago | 72,218 | 19,101 | 1.270 | 0.203 | 1.140 | 0.295 | 1.126 |
+| wall_v2 | M2 | race | Chicago | 204,156 | 9,547 | 1.042 | 0.157 | 1.155 | 0.119 | 1.026 |
+| wall_v2 | M2-H | race | Chicago | 72,218 | 3,039 | 1.006 | 0.316 | 1.335 | 0.199 | 0.980 |
+| wall_smyth30 | M2 | race | Eindhoven | 11,876 | 3,381 | 1.244 | 0.353 | 1.271 | 0.501 | 1.089 |
+| wall_smyth30 | M2-H | race | Eindhoven | 862 | 206 | 0.952 | 0.439 | 1.367 | 0.531 | 0.844 |
+| wall_v2 | M2 | race | Eindhoven | 11,876 | 589 | 1.176 | 0.293 | 1.316 | 0.255 | 1.158 |
+| wall_v2 | M2-H | race | Eindhoven | 862 | 29 | 0.824 | 0.267 | 1.286 | 0.149 | 0.802 |
+| wall_smyth30 | M2 | race | Hamburg | 18,809 | 5,153 | 1.135 | 0.327 | 1.246 | 0.474 | 0.994 |
+| wall_smyth30 | M2-H | race | Hamburg | 6,580 | 1,750 | 1.167 | 0.345 | 1.262 | 0.437 | 1.035 |
+| wall_v2 | M2 | race | Hamburg | 18,809 | 701 | 1.012 | 0.142 | 1.142 | 0.103 | 0.996 |
+| wall_smyth30 | M2 | race | New York | 163,444 | 48,551 | 1.270 | 0.059 | 1.038 | 0.206 | 1.111 |
+| wall_smyth30 | M2-H | race | New York | 54,647 | 15,293 | 1.255 | 0.103 | 1.067 | 0.195 | 1.113 |
+| wall_smyth30 | M2 | race | Rotterdam | 33,546 | 7,381 | 1.448 | -0.281 | 0.823 | -0.134 | 1.268 |
+| wall_smyth30 | M2-H | race | Rotterdam | 3,040 | 487 | 1.276 | -0.289 | 0.808 | -0.197 | 1.131 |
+| wall_smyth30 | M2 | sex | F | 307,304 | 51,612 | 1.119 | -0.274 | 0.815 | -0.127 | 0.979 |
+| wall_smyth30 | M2-H | sex | F | 107,674 | 16,968 | 1.135 | -0.208 | 0.855 | -0.116 | 1.007 |
+| wall_smyth30 | M2 | t20_decile | 0 | 78,520 | 11,783 | 1.192 | -0.274 | 0.811 | -0.127 | 1.043 |
+| wall_v2 | M2-H | t20_decile | 0 | 30,787 | 1,283 | 0.991 | 0.250 | 1.262 | 0.133 | 0.964 |
+| wall_smyth30 | M2-H | t20_decile | 9 | 23,067 | 4,867 | 1.098 | -0.201 | 0.869 | -0.109 | 0.974 |
+| wall_v2 | M2-H | t20_decile | 9 | 23,067 | 211 | 1.164 | -0.089 | 0.916 | -0.206 | 1.133 |
+
 ## 7. Limits
 
 - Finishers only; 5 km splits; a pace-based slowdown may be an injury, a stop or deliberate easing.

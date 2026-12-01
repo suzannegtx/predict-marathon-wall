@@ -156,6 +156,10 @@ def test_d36_calibration_breakdown():
     assert m2f.intercept_outside and m2f.own_intercept and not m2f.global_outside_rule
     s = CD.summary(c).set_index("model")
     assert s.loc["M1", "both"] == 1 and s.loc["M1", "intercept_only"] == 1 and s.loc["M2", "own_miscalibration"] == 1
+    d = CD.by_dimension(c).iloc[0]
+    assert (d.cells, d.outside_rule, d.own_miscalibration, d.cells_m2, d.own_miscalibration_m2) == (3, 3, 2, 1, 1)
+    r = CD.remaining(c)
+    assert list(r.model) == ["M2"] and list(r.level) == ["F"]
 
 
 def test_report_synthesis_and_flag():

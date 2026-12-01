@@ -514,7 +514,16 @@ No single edition carries the correlation: leaving out Berlin 2025 raises ρ for
 | wall_v2 | history | M1 | M2 | 261,100 | 0.100 | 0.842 | 0.100 | 0.959 |
 | wall_v2 | history | M1-H | M2-H | 261,100 | 0.100 | 0.829 | 0.100 | 0.947 |
 
-## 5. Limits to recall with every result
+## 5. Robustness and subgroups (session 4)
+
+**Status.** Robustness R1-R9: **pre-specified** (analysis plan v1 §8; settings D35, fixed before training; 39 models frozen by the tag `p06-robustness-frozen` before their single test pass). Subgroups and their calibration reading: **added after seeing the test results** (D36 and its addendum), descriptive. No correction for multiplicity and no new confirmatory verdict: the four confirmatory results of §1 are unchanged. Full tables and the run incident (standby during the first evaluation run; both runs hash-identical): `research/modelling/robustness_report.md`.
+
+- **Robustness.** 19 of 19 comparisons keep the conclusion (Δ PR-AUC > 0, 95 % CI excluding 0). H1 gain: 0.116-0.129 for `wall_smyth30`, 0.036-0.048 for `wall_v2`; H2 gain 0.019-0.026. R5 uses the `link_robust` set (`high_elite`, `high`, `medium`, `medium_variant`). R8 (monotone drift in M2) changes PR-AUC by -0.006 (`wall_smyth30`) and -0.001 (`wall_v2`).
+- **Subgroup ranking (D36).** PR-AUC / prevalence ranges from 1.48 to 5.44 over 192 cells (sex, age band, t20 decile, race; M1, M2, M1-H, M2-H); no subgroup is ranked at chance level.
+- **Subgroup calibration (D36 addendum).** 130 of 192 cells fail the plan rule, 120 of them on the intercept (level rather than slope). Set against the global calibration of the same model, 63 keep an own miscalibration: age 0 of 32, sex 2 of 16, t20 decile 8 of 80, race 53 of 64. With M2 / M2-H only (M1 is not recalibrated), 31 cells remain, 25 of them races: level shifts by race between training and test years; outside races, women on `wall_smyth30` and the two extreme t20 deciles. The confirmatory tests rest on ranking and are not affected.
+
+
+## 6. Limits to recall with every result
 
 - Finishers only: collapses ending in a withdrawal are not observed.
 - 5 km splits: onset and abruptness are measured coarsely; a pace-based slowdown may be an injury, a stop or deliberate easing.
@@ -522,4 +531,5 @@ No single edition carries the correlation: leaving out Berlin 2025 raises ρ for
 - Nine large city marathons; the external validation covers 11 other races without age.
 - History covers only marathons present in the release.
 - M1 is not recalibrated (plan); its `wall_smyth30` probabilities are miscalibrated.
+- The average risk level shifts by race between training and test years (§5, D36): probabilities would need recalibration on recent editions of each race.
 - Prediction is not prevention: no result here shows that changing pace would change the outcome.

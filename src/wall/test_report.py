@@ -107,6 +107,56 @@ def loo_summary(loo: pd.DataFrame, hot: str = "Berlin 2025") -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def robustness_section() -> str:
+    """Section 5: summary of the session-4 robustness (plan §8, pre-specified) and D36 subgroups (post-hoc),
+    read from their aggregated tables; empty if session 4 has not run. Details: robustness_report.md."""
+    if not project_path("outputs", "tables", "rob_test_comparisons.csv").exists():
+        return ""
+    from wall import calibration_d36 as CD
+    from wall import robustness_report as RR
+    syn = RR.synthesis(t("rob_test_comparisons"), t("test_confirmatory"))
+    comp = t("rob_test_comparisons")
+    sg = t("test_d36_subgroups")
+    sg = sg[~sg["suppressed"].astype(bool)]
+    cells = t("test_d36_calibration")
+    dims = CD.by_dimension(cells).set_index("dimension")
+    rest = CD.remaining(cells)
+    r8 = comp[(comp["r"] == "R8") & (comp["reference"] == "main M2")].set_index("label")
+    hold = int((syn["conclusion holds"] == "yes").sum())
+    L = ["## 5. Robustness and subgroups (session 4)\n",
+         "**Status.** Robustness R1-R9: **pre-specified** (analysis plan v1 §8; settings D35, fixed before "
+         "training; 39 models frozen by the tag `p06-robustness-frozen` before their single test pass). Subgroups "
+         "and their calibration reading: **added after seeing the test results** (D36 and its addendum), "
+         "descriptive. No correction for multiplicity and no new confirmatory verdict: the four confirmatory results "
+         "of §1 are unchanged. Full tables and the run incident (standby during the first evaluation run; both runs "
+         "hash-identical): `research/modelling/robustness_report.md`.\n",
+         f"- **Robustness.** {hold} of {len(syn)} comparisons keep the conclusion (Δ PR-AUC > 0, 95 % CI excluding "
+         f"0). H1 gain: {syn[(syn.test == 'H1') & (syn.label == 'wall_smyth30')]['Δ PR-AUC'].min():.3f}-"
+         f"{syn[(syn.test == 'H1') & (syn.label == 'wall_smyth30')]['Δ PR-AUC'].max():.3f} for `wall_smyth30`, "
+         f"{syn[(syn.test == 'H1') & (syn.label == 'wall_v2')]['Δ PR-AUC'].min():.3f}-"
+         f"{syn[(syn.test == 'H1') & (syn.label == 'wall_v2')]['Δ PR-AUC'].max():.3f} for `wall_v2`; H2 gain "
+         f"{syn[syn.test == 'H2']['Δ PR-AUC'].min():.3f}-{syn[syn.test == 'H2']['Δ PR-AUC'].max():.3f}. R5 uses "
+         "the `link_robust` set (`high_elite`, `high`, `medium`, `medium_variant`). R8 (monotone drift in M2) "
+         f"changes PR-AUC by {r8.loc['wall_smyth30', 'delta_pr']:+.3f} (`wall_smyth30`) and "
+         f"{r8.loc['wall_v2', 'delta_pr']:+.3f} (`wall_v2`).",
+         f"- **Subgroup ranking (D36).** PR-AUC / prevalence ranges from {sg['pr_over_prevalence'].min():.2f} to "
+         f"{sg['pr_over_prevalence'].max():.2f} over {len(sg)} cells (sex, age band, t20 decile, race; M1, M2, "
+         "M1-H, M2-H); no subgroup is ranked at chance level.",
+         f"- **Subgroup calibration (D36 addendum).** {int(cells['outside_rule'].sum())} of {len(cells)} cells "
+         f"fail the plan rule, {int((cells['intercept_outside']).sum())} of them on the intercept (level rather "
+         f"than slope). Set against the global calibration of the same model, "
+         f"{int(cells['own_miscalibration'].sum())} keep an own miscalibration: age "
+         f"{dims.loc['age_band_common', 'own_miscalibration']} of {dims.loc['age_band_common', 'cells']}, sex "
+         f"{dims.loc['sex', 'own_miscalibration']} of {dims.loc['sex', 'cells']}, t20 decile "
+         f"{dims.loc['t20_decile', 'own_miscalibration']} of {dims.loc['t20_decile', 'cells']}, race "
+         f"{dims.loc['race', 'own_miscalibration']} of {dims.loc['race', 'cells']}. With M2 / M2-H only (M1 is "
+         f"not recalibrated), {len(rest)} cells remain, {int((rest['dimension'] == 'race').sum())} of them races: "
+         "level shifts by race between training and test years; outside races, women on `wall_smyth30` and the "
+         "two extreme t20 deciles. The confirmatory tests rest on ranking and are not affected.",
+         ""]
+    return "\n".join(L) + "\n"
+
+
 def build() -> str:
     conf = t("test_confirmatory")
     h3 = t("test_h3")
@@ -423,7 +473,9 @@ def build() -> str:
     a(md_table(ovl, 3))
     a("")
 
-    a("## 5. Limits to recall with every result\n")
+    a(robustness_section())
+
+    a("## 6. Limits to recall with every result\n")
     a("- Finishers only: collapses ending in a withdrawal are not observed.")
     a("- 5 km splits: onset and abruptness are measured coarsely; a pace-based slowdown may be an injury, a stop or "
       "deliberate easing.")
@@ -432,6 +484,8 @@ def build() -> str:
     a("- Nine large city marathons; the external validation covers 11 other races without age.")
     a("- History covers only marathons present in the release.")
     a("- M1 is not recalibrated (plan); its `wall_smyth30` probabilities are miscalibrated.")
+    a("- The average risk level shifts by race between training and test years (§5, D36): probabilities would "
+      "need recalibration on recent editions of each race.")
     a("- Prediction is not prevention: no result here shows that changing pace would change the outcome.")
     return "\n".join(L) + "\n"
 

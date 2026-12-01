@@ -173,6 +173,27 @@ def build() -> str:
         nf = int((s["calibration flag"] != "").sum())
         a(f"{nf} of {len(s)} reported cells fall outside the plan's calibration rule; "
           f"{int(sg['suppressed'].sum())} cells suppressed.\n")
+        cal_path = project_path("outputs", "tables", "test_d36_calibration.csv")
+        if cal_path.exists():
+            from wall import calibration_d36 as CD
+            cells = pd.read_csv(cal_path)
+            a("### 6.1 Calibration by subgroup, set against the global calibration (D36 addendum, descriptive)\n")
+            a("Reading convention chosen after seeing the D36 results (approved by the user): each cell is set "
+              "against the whole-population test calibration of the same model x label (M1, M1-H raw; M2, M2-H after "
+              "Platt). Residual intercept = cell intercept - global intercept; slope ratio = cell slope / global "
+              "slope; *own miscalibration* = |residual intercept| >= 0.1 or slope ratio outside 0.8-1.2. First-order "
+              "reading on the logit scale, not a test. Code `wall.calibration_d36`.\n")
+            a(md_table(CD.summary(cells).drop(columns="status"), 3))
+            a("")
+            a(md_table(CD.by_dimension(cells), 0))
+            a("")
+            rest = CD.remaining(cells)
+            a(f"Cells still miscalibrated once M1 (not recalibrated) and the global offset are set aside (M2 / M2-H "
+              f"with an own miscalibration): {len(rest)}, of which {int((rest['dimension'] == 'race').sum())} "
+              f"races.\n")
+            a(md_table(rest[["label", "model", "dimension", "level", "runners", "walls", "calibration_slope",
+                             "calibration_intercept", "observed_expected", "delta_intercept", "slope_ratio"]], 3))
+            a("")
 
     a("## 7. Limits\n")
     a("- Finishers only; 5 km splits; a pace-based slowdown may be an injury, a stop or deliberate easing.")

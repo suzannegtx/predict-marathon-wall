@@ -48,7 +48,8 @@ start temperature is missing). We also check the models on **18 editions of 11 o
 5. The level of risk: calibration, and what happens on days hotter than any training race.
 6. Other results, explored without a pre-set hypothesis (flexible model, other races, decision curves).
 7. What the models rely on — and why that must be read with care.
-8. Limits, conclusion and glossary.
+8. Robustness (pre-specified variations) and subgroups (added after the results, descriptive).
+9. Limits, conclusion and glossary.
 
 **How to read it.** Each section starts with what we do and why. Each table or figure is followed by a box
 *"What this shows"*: what the result means, and what it does not allow us to conclude. Technical terms are defined
@@ -59,7 +60,7 @@ single test row was read, and the test set was scored **once**, by one determini
 identical results. The study is **predictive, not causal**: a high risk for some runners does not show that
 running differently would change the outcome, and nothing here is training or pacing advice. Only aggregates are
 shown: no individual runner, groups of fewer than 10 runners hidden. The notebook only reads tables already
-computed (`outputs/tables/test_*.csv`), so it runs in seconds.
+computed (`outputs/tables/test_*.csv` and `rob_*.csv`), so it runs in seconds.
 """)
 
 md(r"""
@@ -595,9 +596,308 @@ md(r"""
 > read as "running the second 5 km slower would lower your risk".
 """)
 
-# ------------------------------------------------------------------ 8. limits, conclusion
+# ------------------------------------------------------------------ 8. robustness and subgroups
 md(r"""
-## 8. Limits
+## 8. Robustness and subgroups
+
+**Why robustness analyses?** A conclusion can depend on one particular choice made along the way: a variable
+included, a race kept in the training data, the way runners are linked across years, the exact definition of the
+wall. A **robustness analysis** changes one such choice at a time, retrains the model in the same way, and asks:
+does the conclusion still hold? If it does, the result is not an artefact of that choice.
+
+**Two parts with two different statuses.**
+- **Robustness analyses R1–R9 — pre-specified.** They were written in the analysis plan (§8) before any test
+  result was seen. Their exact settings were fixed in decision D35 before the robustness models were trained:
+  same hyperparameters as the main models (no new tuning), training and validation years only. The 39 robustness
+  models were then frozen (git tag `p06-robustness-frozen`, fingerprints in `models/robustness/manifest.json`)
+  before the test years were scored for them, once, by a program run twice with identical results.
+- **Subgroups — added after seeing the results (D36), descriptive.** We look at how the *main* models (no
+  refit) perform by sex, age band, speed at 20 km and race. These analyses were decided after the test results
+  were known: they describe, they do not test anything.
+
+There is **no correction for multiple comparisons and no new verdict**: the four pre-registered tests of section
+3 stand as they are. This section only says whether their conclusions survive each variation.
+
+*Run note.* During the first evaluation run the computer, on battery, went into standby and hibernation for
+about 7 hours; the run took 8 h 48 min instead of about 1 h 15 min. The second run was made on mains power. Both
+runs gave identical fingerprints for every table and every score file: the incident changed the run time, not a
+number.
+""")
+
+md(r"""
+### 8.1 Robustness: does the gain survive each variation? (pre-specified)
+
+**What we compare.** For each variation we recompute the pre-registered comparison: **H1**, race-day model M1
+against the profile baseline B1; **H2**, model with history M1-H against M1 on runners with history. The measure
+is the same as in section 3: **Δ PR-AUC**, the difference in PR-AUC between the two models, with its 95 %
+confidence interval from 2,000 resamples of whole test editions. The variations are:
+
+| | What changes | Why |
+|---|---|---|
+| **R1** | No sex variable (the speed rank within the race is computed for all runners together); runners with sex other than M/F or missing are added at test | the gain should not rest on sex |
+| **R2** | No start temperature; New York 2026 (no temperature) is added at test | the gain should not rest on weather data |
+| **R3** | No "field context" variables (speed rank within the race, race median drift) | the gain should not rest on comparing a runner with the rest of the field |
+| **R4** | Trained without Boston (a qualifying race with a different field), tested without Boston | the gain should not rest on one race |
+| **R5** | History built with weaker person links too (`medium` and `medium_variant`, on top of `high_elite` and `high`) | the history gain should not rest on the strictest linking |
+| **R6** | `wall_v2` with peers matched within sex | the label definition |
+| **R7** | `wall_v2` with a looser and a stricter persistence rule (γ = δ/4 and γ = δ) | the label definition |
+| **R9** | Test runners who also ran a training race are removed | the model must not just recognise runners it has already seen |
+
+R8 (a constraint on how LightGBM may use the drift) is shown separately below. R6 and R7 change the label: their
+PR-AUC level is not comparable with `wall_v2`, only their gain over B1 on the same label is.
+
+**What we expect.** If the main conclusions are solid, every Δ stays positive with an interval that excludes 0,
+and stays close to the main result.
+""")
+md("We read the robustness comparisons (written by `wall.evaluate_robustness`) and the main confirmatory results, "
+   "and draw each Δ PR-AUC with its interval next to the main result (shaded band).")
+code(r"""
+from wall.robustness_report import MAIN_REF, synthesis   # main test matching each comparison; synthesis table
+from wall.robustness import ROB_LABELS                    # labels of R6 / R7 (variants of wall_v2)
+
+comp, conf = table("rob_test_comparisons"), table("test_confirmatory")
+rob = comp[comp.family.isin(["H1", "H2"])].copy()
+rob["main_test"] = [MAIN_REF[(f, "wall_v2" if l in ROB_LABELS else l)] for f, l in zip(rob.family, rob.label)]
+SHORT = {"R1": "R1 no sex variable", "R2": "R2 no temperature (+ NY 2026)", "R3": "R3 no field-context variables",
+         "R4": "R4 trained and tested without Boston", "R5": "R5 history with medium links",
+         "R9": "R9 runners seen in training removed", "R6": "R6 label: peers within sex"}
+rob["name"] = [("R7 label: γ = δ/4" if l == "wall_v2_g00625" else "R7 label: γ = δ") if r == "R7" else SHORT[r]
+               for r, l in zip(rob.r, rob.label)]
+TITLE = {"H1-a": "H1-a  M1 vs B1 — wall_smyth30", "H1-b": "H1-b  M1 vs B1 — wall_v2",
+         "H2-a": "H2-a  M1-H vs M1 — wall_smyth30", "H2-b": "H2-b  M1-H vs M1 — wall_v2"}
+
+fig, axes = plt.subplots(2, 2, figsize=(11, 7.2))
+for ax, test in zip(axes.flat, TITLE):
+    ref = conf[conf.test == test].iloc[0]
+    d = rob[rob.main_test == test].iloc[::-1]
+    y = np.arange(len(d))
+    ax.axvspan(ref.delta_pr_ci_low, ref.delta_pr_ci_high, color=GREY, alpha=0.18, lw=0)
+    ax.axvline(ref.delta_pr, color=GREY, lw=1.2)
+    ax.axvline(0, color=INK, lw=0.8)
+    other = d.label.isin(ROB_LABELS).to_numpy()
+    for mask, face in ((~other, INK), (other, "white")):
+        ax.errorbar(d.delta_pr[mask], y[mask], xerr=[d.delta_pr[mask] - d.delta_pr_ci_low[mask],
+                    d.delta_pr_ci_high[mask] - d.delta_pr[mask]], fmt="o", color=INK, mfc=face, ms=6, lw=1.4,
+                    capsize=0)
+    ax.set_yticks(y, d.name, fontsize=8.5)
+    ax.set_xlim(left=min(0, d.delta_pr_ci_low.min()) - 0.005)
+    ax.set_xlabel("Δ PR-AUC (95 % CI)")
+    ax.set_title(f"{TITLE[test]}   (main result {ref.delta_pr:.3f})", fontsize=10, loc="left")
+fig.suptitle("Robustness R1–R9 (pre-specified): gain of each variant, test years 2023–2026\n"
+             "grey line and band: main result and its 95 % CI; open circles: R6 / R7 change the label, "
+             "compare the gain only", fontsize=10.5)
+fig.tight_layout()
+""")
+md("We list the same comparisons with the top-10 % capture and the verdict \"conclusion holds\" (Δ > 0 and the "
+   "interval excludes 0), from `synthesis()` in `src/wall/robustness_report.py`.")
+code(r"""
+syn = synthesis(comp, conf)
+syn[["R", "test", "label", "population", "comparison", "Δ PR-AUC", "95 % CI", "Δ top-10 % capture (pts)",
+     "main result (Δ PR-AUC, 95 % CI)", "conclusion holds"]]
+""")
+md(r"""
+> **What this shows.** **All 19 comparisons keep the conclusion**: every gain is positive with an interval that
+> excludes 0, and 14 of the 16 that keep a main label sit inside the band of the main result. For the Smyth wall the race-day gain stays
+> between 0.116 and 0.129 (main 0.119); for `wall_v2` between 0.036 and 0.048 (main 0.045). Removing the sex
+> variable (R1) lowers the `wall_v2` gain from 0.045 to 0.036, which remains clearly above 0. The history gain
+> (H2) stays positive in every variant (0.019–0.026), its lowest values when runners already seen in training are
+> removed (R9). The label variants R6 and R7 keep a gain over B1 on their own label (0.014 to 0.063).
+> **In plain words: the result does not depend on one race, one variable, or on runners the model has already
+> seen.** This does not make the result valid beyond these nine city marathons, finishers only and 5 km splits.
+""")
+
+md(r"""
+**R8 — a constraint on the drift.** LightGBM (M2) is free to use the drift between 5–10 km and 15–20 km in any
+shape. R8 forces it to be *monotone*: more drift can never lower the predicted risk. If M2's small edge over M1
+came from an implausible use of drift, the constrained model would lose it.
+""")
+md("We read the R8 rows of the comparison table.")
+code(r"""
+r8 = comp[comp.r == "R8"]
+r8[["label", "model", "reference", "pr_model", "pr_reference", "delta_pr", "delta_pr_ci_low", "delta_pr_ci_high"]]
+""")
+md(r"""
+> **What this shows.** The monotone constraint costs almost nothing: −0.006 in PR-AUC for `wall_smyth30` (interval
+> −0.010 to 0.001) and −0.001 for `wall_v2`. The constrained M2 stays ahead of M1 (+0.014 and +0.004). M2's edge
+> does not rest on an odd shape of the drift effect. It remains a small, exploratory edge (section 6).
+""")
+
+md(r"""
+### 8.2 Subgroups: does the model rank runners equally well everywhere? (D36, added after the results, descriptive)
+
+**What we look at.** For each subgroup we compute the PR-AUC of the main models and divide it by the subgroup's
+own prevalence. This **lift over chance** says how many times better than a random ranking the model does *inside*
+that subgroup: 1 = no better than chance. Dividing by the prevalence matters because wall rates differ between
+subgroups, and a raw PR-AUC would mostly reflect that. Subgroups: sex (as published), age band, the runner's
+speed decile at 20 km within the race (0 = fastest tenth, 9 = slowest) and race.
+
+**What we expect.** If the model works for everyone, the lift stays well above 1 in every subgroup, perhaps
+lower in some.
+""")
+md("We read the D36 subgroup table (written by `wall.subgroups`) and draw the lift of M2 after Platt, with its "
+   "interval, next to its value on all test runners (dashed line).")
+code(r"""
+sg = table("test_d36_subgroups")
+sg = sg[~sg.suppressed.astype(bool)]
+DIMS = {"sex": "Sex", "age_band_common": "Age band", "t20_decile": "Speed decile at 20 km (0 = fastest)",
+        "race": "Race"}
+ORDER = {"age_band_common": ["<40", "40-49", "50-59", "60+"]}
+mm = m[(m.model == "M2") & (m.stage == "platt") & (m.population == "all")].set_index("label")
+
+fig, axes = plt.subplots(2, 4, figsize=(13, 6.6), gridspec_kw={"width_ratios": [2, 4, 10, 8]})
+for row, lab in enumerate(["wall_smyth30", "wall_v2"]):
+    overall = mm.loc[lab, "pr_auc"] / mm.loc[lab, "prevalence"]
+    for ax, (dim, title) in zip(axes[row], DIMS.items()):
+        d = sg[(sg.model == "M2") & (sg.label == lab) & (sg.dimension == dim)].copy()
+        order = ORDER.get(dim, sorted(d.level, key=int) if dim == "t20_decile" else sorted(d.level))
+        d = d.set_index("level").loc[order]
+        x = np.arange(len(d))
+        ax.errorbar(x, d.pr_over_prevalence, yerr=[(d.pr_auc - d.pr_ci_low) / d.prevalence,
+                    (d.pr_ci_high - d.pr_auc) / d.prevalence], fmt="o", color=ORANGE, ms=5, lw=1.2)
+        ax.axhline(overall, color=GREY, ls="--", lw=1)
+        ax.axhline(1, color=INK, lw=0.8)
+        ax.set_xticks(x, d.index, rotation=45 if dim == "race" else 0, ha="right" if dim == "race" else "center",
+                      fontsize=8)
+        ax.set_ylim(0, 4.2 if lab == "wall_v2" else 3.2)
+        if row == 0:
+            ax.set_title(title, fontsize=9.5)
+    axes[row][0].set_ylabel(f"{lab}\nPR-AUC / prevalence (1 = chance)")
+fig.suptitle("Lift over chance by subgroup — M2 after Platt, all test runners (dashed: all runners; "
+             "D36, descriptive)", fontsize=11)
+fig.tight_layout()
+""")
+md("We list, for each model and dimension, the subgroup where the lift is lowest.")
+code(r"""
+low = sg.loc[sg.groupby(["label", "model", "dimension"]).pr_over_prevalence.idxmin(),
+             ["label", "model", "dimension", "level", "runners", "prevalence", "pr_auc", "pr_over_prevalence"]]
+low.pivot_table(index=["label", "model"], columns="dimension", values="pr_over_prevalence", sort=False)
+""")
+md(r"""
+> **What this shows.** The models rank runners clearly better than chance in **every** subgroup: the lowest lift is
+> 1.48 (M1, `wall_smyth30`, speed decile 8) and most subgroups lie between 1.6 and 3 times chance. The weakest
+> subgroups are the same for every model: runners aged 60 and over, men, Eindhoven, and speed decile 8 for
+> `wall_smyth30` (the fastest decile for `wall_v2`). They are weaker, not failures. Because these subgroups were chosen after seeing
+> the results and are many (192 cells), a single low cell is not evidence of a real difference.
+""")
+
+md(r"""
+### 8.3 Subgroups: is the *level* of risk right in each subgroup? (D36, descriptive)
+
+**Ranking and level, once more, with a real example.** Take Eindhoven and model M2 (after Platt) for `wall_v2`.
+Inside Eindhoven, the model ranks runners **2.6 times better than chance**: the runners it puts at the top of the
+list are much more likely to hit the wall. But it predicts 448 walls when 589 happen (O/E 1.32): the *order* is
+good, the *level* is too low. Ranking is like sorting runners from most to least at risk; the level is the
+percentage written next to each name. Multiply every percentage by 0.75 and the order, hence the PR-AUC, does not
+change at all, but every percentage is wrong.
+
+**How the level is checked.** For each subgroup cell we use the plan's rule for good calibration: **calibration
+slope** between 0.8 and 1.2 (are high and low risks spread correctly?) and **calibration intercept** below 0.1 in
+absolute value (is the average level right?). Both are on the logit scale (log of the odds).
+
+We read the calibration in three steps:
+- **(a)** which cells fail the rule, and on what (slope or intercept);
+- **(b)** how much of this is simply inherited: either from a level that is already off for all test runners,
+  or from M1, which is not recalibrated by design;
+- **(c)** what is left: a miscalibration that belongs to the subgroup itself.
+
+For (b) and (c) we set each cell against the calibration of the same model on all test runners (D36 addendum):
+**residual intercept** = cell intercept − global intercept, **slope ratio** = cell slope ÷ global slope. A cell has
+an *own miscalibration* when the residual intercept reaches 0.1 or the slope ratio leaves 0.8–1.2. This reading
+convention was chosen after seeing the results; it is descriptive and approximate on the logit scale.
+""")
+md("**(a) What fails, and why.** We read the per-model summary written by `wall.calibration_d36`.")
+code(r"""
+cs = table("test_d36_calibration_summary")
+cs[["label", "model", "stage", "cells", "outside_rule", "slope_only", "intercept_only", "both"]].rename(columns={
+    "stage": "Stage", "cells": "Cells", "outside_rule": "Outside the rule", "slope_only": "Slope only",
+    "intercept_only": "Intercept only", "both": "Both"})
+""")
+md(r"""
+> **What this shows.** 130 of the 192 cells fall outside the rule, and **120 of them fail on the intercept** (94
+> on the intercept alone, 26 on both); only 10 fail on the slope alone. What goes wrong is mostly the **average
+> level** of risk in a subgroup, not the spread between low and high risks. M2 after Platt for `wall_v2`, the
+> best-calibrated model overall, has the fewest cells outside the rule (7 of 24).
+""")
+md("**(b) What is inherited.** We put the global calibration of each model next to the count of cells with an own "
+   "miscalibration, then count by dimension (`by_dimension()` in `src/wall/calibration_d36.py`).")
+code(r"""
+from wall.calibration_d36 import by_dimension, remaining
+
+cs[["label", "model", "stage", "global_slope", "global_intercept", "global_observed_expected", "global_outside_rule",
+    "outside_rule", "own_miscalibration"]].rename(columns={
+    "global_slope": "Global slope", "global_intercept": "Global intercept", "global_observed_expected": "Global O/E",
+    "global_outside_rule": "Global outside rule", "outside_rule": "Cells outside rule",
+    "own_miscalibration": "Cells with own miscalibration"})
+""")
+code(r"""
+cc = table("test_d36_calibration")
+by_dimension(cc).rename(columns={"cells": "Cells", "outside_rule": "Outside the rule",
+                                 "own_miscalibration": "Own miscalibration (all models)",
+                                 "cells_m2": "Cells M2 / M2-H", "own_miscalibration_m2": "Own miscalibration (M2 / M2-H)"})
+""")
+md(r"""
+> **What this shows.** For `wall_smyth30`, every model already over-estimates the risk on all test runners
+> (global intercept −0.09 to −0.15, O/E 0.91–0.94: the Smyth wall was rarer in 2023–2026, section 5). A subgroup
+> cell that shows the same offset is not a problem of that subgroup: it **inherits** the global offset. The same
+> holds for M1 and M1-H, not recalibrated by design, and for M2-H on `wall_v2` (global intercept 0.117). Once the
+> global offset is removed, 63 of the 192 cells keep an own miscalibration (instead of 130). **Age shows none**
+> (0 of 32 cells: residual intercepts between −0.04 and +0.09). Race carries most of the rest (53 of 64 cells).
+""")
+md("**(c) What is left.** We keep the recalibrated models M2 and M2-H only, and draw the residual intercept of each "
+   "race (shaded: within ±0.1, the plan's threshold).")
+code(r"""
+rc = cc[cc.model.isin(["M2", "M2-H"]) & (cc.dimension == "race")]
+races = sorted(rc.level.unique())
+fig, axes = plt.subplots(1, 2, figsize=(10.5, 4.2), sharey=True)
+for ax, lab in zip(axes, ["wall_smyth30", "wall_v2"]):
+    for k, mod in enumerate(["M2", "M2-H"]):
+        d = rc[(rc.label == lab) & (rc.model == mod)].set_index("level").reindex(races)
+        ax.scatter(d.delta_intercept, np.arange(len(races)) + (0.15 if k else -0.15), color=ORANGE,
+                   marker="o" if k == 0 else "s", facecolors=ORANGE if k == 0 else "white", s=34,
+                   label=NAME[mod] + " (after Platt)")
+    ax.axvspan(-0.1, 0.1, color=GREY, alpha=0.18, lw=0); ax.axvline(0, color=INK, lw=0.8)
+    ax.set_yticks(np.arange(len(races)), races)
+    ax.set_xlabel("Residual intercept (logit; > 0: more walls than predicted)")
+    ax.set_title(LABEL_NAME[lab], fontsize=10)
+axes[0].legend(fontsize=8, loc="lower right")
+fig.suptitle("Level of risk by race once the global offset is removed (D36 addendum, descriptive)", fontsize=11)
+fig.tight_layout()
+""")
+md("We list the cells outside races that keep an own miscalibration with M2 or M2-H (`remaining()`).")
+code(r"""
+rest = remaining(cc)
+rest[rest.dimension != "race"][["label", "model", "dimension", "level", "runners", "walls", "observed_expected",
+                                "delta_intercept", "slope_ratio"]].rename(columns={
+    "observed_expected": "O/E", "delta_intercept": "Residual intercept", "slope_ratio": "Slope ratio"})
+""")
+md(r"""
+> **What this shows.** With the recalibrated models and the global offset set aside, 31 cells remain, **25 of them
+> races**. Every race is affected for at least one model and label, and in a consistent direction: more walls than
+> predicted in Eindhoven, Hamburg, Amsterdam, Chicago and New York, fewer in Berlin, Boston and Rotterdam. Their
+> slopes stay close to the global slope: within each race the ranking holds, but **each race's average risk level
+> in 2023–2026 differs from what the training years implied**. Each race has only two to four test editions, so
+> this is a shift of the race-and-year level. These data do not tell why. Outside races, only six cells remain:
+> **women on `wall_smyth30`** (residual intercept −0.12 for M2 and M2-H, just past the 0.1 threshold) and the
+> **two extreme speed deciles** (fastest and slowest tenth, residual intercepts of 0.11 to 0.21 in absolute
+> value, in both directions). **No age band** keeps an own miscalibration.
+""")
+md(r"""
+### 8.4 What the robustness and subgroup analyses add
+
+- **The pre-registered conclusions survive every pre-specified variation** (19 of 19). They do not depend on one
+  race, one variable, the strictness of the person links, the exact label definition, or on runners the model had
+  already seen.
+- **The models rank runners well everywhere**: in every sex, age band, speed decile and race, the lift over
+  chance stays between about 1.5 and 5.4.
+- **The percentages are reliable across ages, but each race's average risk level drifts between years.** A real
+  tool would need to **recalibrate on recent editions of each race** before quoting percentages.
+- **The confirmatory tests are not affected**: they rest on ranking (PR-AUC), not on the level of risk.
+- Subgroups were chosen after the results and are descriptive: no verdict, no correction for multiplicity.
+""")
+
+# ------------------------------------------------------------------ 9. limits, conclusion
+md(r"""
+## 9. Limits
 
 - **Finishers only.** Runners whose collapse ended in a withdrawal are not in the data; the models predict the
   wall among finishers.
@@ -610,6 +910,8 @@ md(r"""
 - **History** covers only marathons present in the release (one test runner in three; fewer in Dutch races).
 - **Heat.** No model can be trusted beyond the temperatures of its training races (section 5.1).
 - **M1 is not recalibrated** (plan): its `wall_smyth30` risks are too high on the test years.
+- **The level of risk shifts by race** in the test years (section 8.3): percentages need recalibration on recent
+  editions of each race; subgroup results were chosen after the results and are descriptive.
 - **Prediction is not prevention.** Observational data: nothing here shows that changing pace, training or
   anything else would change the outcome.
 """)
@@ -628,7 +930,9 @@ md(r"""
   no single edition carries this. The hill check did replicate: `wall_v2` is not fooled by climbs.
 - **Two equally good models flag mostly the same runners (82–84 % of their top 10 % in common) but explain them
   differently**; feature importance is not an explanation of the wall.
-- Robustness analyses (pre-registered variations of the sample and of the models) come next.
+- **Robust, with one caveat on the level (section 8).** The conclusions survive all 19 pre-specified variations.
+  The models rank runners well everywhere; percentages are reliable across ages, but each race's average risk
+  level drifts between years, so a real tool would need recalibration on recent editions of each race.
 """)
 md(r"""
 ## Glossary
@@ -662,9 +966,17 @@ md(r"""
 | **Net benefit / decision curve** | Walls correctly flagged minus false alarms weighted by their cost, across thresholds. |
 | **SHAP** | A method that splits a prediction into contributions of each variable. |
 | **Exploratory** | Analysed without a pre-set hypothesis or correction: describes, does not prove. |
+| **Robustness analysis** | The same comparison redone after changing one choice (a variable, a race, a definition) to see whether the conclusion depends on it. |
+| **R1–R9, D35** | The pre-specified robustness variations of the analysis plan (§8); D35 fixed their exact settings before training. |
+| **Monotone constraint** | A rule forcing a model's risk to only rise (never fall) when one variable rises. |
+| **D36** | Subgroup analyses (sex, age band, speed decile, race) decided after seeing the results; descriptive. |
+| **Lift over chance** | PR-AUC divided by the prevalence: how many times better than a random ranking (1 = chance). |
+| **Residual intercept / slope ratio** | A subgroup's calibration intercept minus, and slope divided by, the model's values on all test runners (D36 addendum). |
 
 *Source of every table: `outputs/tables/test_*.csv` (written by `python -m wall.evaluate_test` and
-`python -m wall.evaluate_d33` and `python -m wall.evaluate_d34`; report `research/modelling/test_report.md`). Data: Pace Notes release, A. Kam,
+`python -m wall.evaluate_d33` and `python -m wall.evaluate_d34`; report `research/modelling/test_report.md`);
+robustness and subgroups: `outputs/tables/rob_*.csv` and `test_d36_*.csv` (`python -m wall.evaluate_robustness`,
+`wall.subgroups`, `wall.calibration_d36`; report `research/modelling/robustness_report.md`). Data: Pace Notes release, A. Kam,
 CC BY 4.0, DOI 10.6084/m9.figshare.34858428.v3. Smyth, B. (2021), PLOS ONE 16(5): e0251513.*
 """)
 
