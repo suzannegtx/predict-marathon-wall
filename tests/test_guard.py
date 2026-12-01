@@ -5,6 +5,7 @@ import pandas as pd
 import pytest
 
 from wall import guard as G
+from wall.config import project_path
 
 
 def labels_file(tmp_path):
@@ -72,8 +73,16 @@ def test_base_loader_filters_test_years(tmp_path):
                          tag_check=lambda: False)
 
 
-def test_frozen_tag_does_not_exist_yet():
-    """The real repository has no p06-models-frozen tag during session 2."""
-    assert not G.tag_exists()
+def test_real_repository_frozen_state():
+    """Since the tag p06-models-frozen (end of session 2), the real repository opens test rows only
+    with that tag and an intact manifest; without the tag it stays locked."""
+    if not G.tag_exists():
+        with pytest.raises(G.TestAccessError):
+            G.assert_test_access()
+        return
+    manifest = project_path("models", "manifest.json")
+    if manifest.exists() and all((manifest.parent / r["file"]).exists()
+                                 for r in json.loads(manifest.read_text(encoding="utf-8"))["models"]):
+        G.assert_test_access()          # tag + intact manifest: open
     with pytest.raises(G.TestAccessError):
-        G.assert_test_access()
+        G.assert_test_access(tag_check=lambda: False)
