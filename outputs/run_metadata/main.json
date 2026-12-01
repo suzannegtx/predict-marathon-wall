@@ -1,0 +1,718 @@
+{
+ "computation": "main models (session 2) and their single test evaluation (session 3)",
+ "status": "pre-specified (analysis plan v1, tag p06-analysis-plan-v1)",
+ "git": {
+  "tag": "p06-models-frozen",
+  "commit": "e11fb50",
+  "tag_date": "2026-11-30T18:41:56-06:00",
+  "manifest": "models/manifest.json",
+  "manifest_sha256_at_tag": "15f144fbc8af39b8de2b6e5236ec17884a41d95d18e399d7c149b36ba0aebb33",
+  "code_commit_in_manifest": "d38b8df1834af55b89903f8b18b0e880f1ad47a1",
+  "evaluation_code_commit": "83e688e (recorded in wall.test_report)",
+  "manifest_files": 44
+ },
+ "inputs": {
+  "release": "pace-notes-marathon-half-20261113-1113",
+  "doi": "10.6084/m9.figshare.34858428.v3",
+  "licence": "CC BY 4.0 (A. Kam)",
+  "note": "hashes computed when this metadata was written (2026-12-01) from the read-only release copy; the runs did not record input hashes. Intermediate files under data/ are not listed (row level, gitignored).",
+  "files": [
+   {
+    "file": "core/race_records.parquet",
+    "sha256": "d56d8e4b850ae64659c9efe8768135bf29d8d4af6a5e489221cd57de25541678",
+    "matches_release_SHA256SUMS": true
+   },
+   {
+    "file": "core/edition_meta.parquet",
+    "sha256": "bc6583569e2b62810f6dc2dc17ce426d92c5d79127b65c47f4e965e04b5cbad7",
+    "matches_release_SHA256SUMS": true
+   },
+   {
+    "file": "core/race_conditions.parquet",
+    "sha256": "98c46d81c54a9d3496e3f0e0997d74f48f34fa8bf0354d04854799a60cbc7f4f",
+    "matches_release_SHA256SUMS": true
+   },
+   {
+    "file": "core/qa_row_flags.parquet",
+    "sha256": "62bfffcd4ebc9cc01754dd377a0e2900dbc58619305ebab27c5f85bc2f8919c6",
+    "matches_release_SHA256SUMS": true
+   },
+   {
+    "file": "core/record_flags.parquet",
+    "sha256": "a462bc8d77cd201b1d61cb960981de831ca0a7a387a6b415200d6347d7ee799f",
+    "matches_release_SHA256SUMS": true
+   },
+   {
+    "file": "core/pending_review_flags.parquet",
+    "sha256": "0aa038c3b1dc2947d4249df6f6d0cf9f0a2e746eee8f9922bdfd9ccbb845d71b",
+    "matches_release_SHA256SUMS": true
+   },
+   {
+    "file": "core/EDITION-TIERS.csv",
+    "sha256": "f3a8f5ed2f696f3c0945fcaf83d324a2592c7f14731ace73da19610016e949bd",
+    "matches_release_SHA256SUMS": true
+   },
+   {
+    "file": "core/RELEASE-ROW-EXCLUSIONS.parquet",
+    "sha256": "b1752d7d6723a15118aaddd17931a0312e799dcac6c87fb04a6454a0ae4af77f",
+    "matches_release_SHA256SUMS": true
+   },
+   {
+    "file": "core/course_segments.parquet",
+    "sha256": "42cc28ae06f2041901b466e75c30aa442ecdab5500984144abda06d49c336e16",
+    "matches_release_SHA256SUMS": true
+   },
+   {
+    "file": "person_ids/person-ids-v5.1-race_results_linked.parquet",
+    "sha256": "60d528ee5f47360a6222674ea684af0e3631fd9ed1a696d825c88babe9f3a593",
+    "matches_release_SHA256SUMS": "not listed"
+   },
+   {
+    "file": "person_ids/person-ids-v5.1-persons.parquet",
+    "sha256": "f94e63aceb446f18cefda9f0b39f585ad80f9dac5fc99abc62d1d6904abdb89a",
+    "matches_release_SHA256SUMS": "not listed"
+   }
+  ]
+ },
+ "environment": {
+  "training": {
+   "recorded_at": "2026-11-30T13:42:11-06:00",
+   "python": "3.13.7 (tags/v3.13.7:bcee1c3, Aug 14 2025, 14:15:11) [MSC v.1944 64 bit (AMD64)]",
+   "platform": "Windows-11-10.0.26200-SP0",
+   "processor": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+   "cpu_physical": 12,
+   "cpu_logical": 16,
+   "ram_total_gb": 31.7,
+   "threads_used": 10,
+   "seed": 20261129,
+   "packages": {
+    "cloudpickle": "3.1.3",
+    "colorama": "0.4.6",
+    "contourpy": "1.4.0",
+    "cycler": "0.12.1",
+    "duckdb": "2.0.1",
+    "fonttools": "4.69.1",
+    "formulaic": "1.2.2",
+    "iniconfig": "2.3.1",
+    "interface_meta": "2.0.1",
+    "joblib": "1.6.0",
+    "kiwisolver": "1.5.1",
+    "lightgbm": "4.7.0",
+    "matplotlib": "3.11.2",
+    "narwhals": "2.29.0",
+    "numpy": "2.5.5",
+    "packaging": "26.4",
+    "pandas": "3.1.1",
+    "patsy": "1.0.3",
+    "pillow": "13.0.0",
+    "pluggy": "1.7.0",
+    "psutil": "7.2.2",
+    "pyarrow": "26.0.1",
+    "Pygments": "2.21.0",
+    "pyparsing": "3.3.3",
+    "pytest": "9.2.0",
+    "python-dateutil": "4.0.0",
+    "PyYAML": "6.0.4",
+    "scikit-learn": "1.9.1",
+    "scipy": "1.18.1",
+    "shap": "0.54.1",
+    "slicer": "0.0.8",
+    "statsmodels": "0.15.0",
+    "threadpoolctl": "3.8.0",
+    "tqdm": "4.70.1",
+    "typing_extensions": "4.16.0",
+    "tzdata": "2026.6",
+    "wrapt": "2.5.2"
+   }
+  },
+  "validation": {
+   "recorded_at": "2026-11-30T18:32:15-06:00",
+   "python": "3.13.7 (tags/v3.13.7:bcee1c3, Aug 14 2025, 14:15:11) [MSC v.1944 64 bit (AMD64)]",
+   "platform": "Windows-11-10.0.26200-SP0",
+   "processor": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+   "cpu_physical": 12,
+   "cpu_logical": 16,
+   "ram_total_gb": 31.7,
+   "threads_used": 10,
+   "seed": 20261129,
+   "packages": {
+    "asttokens": "3.0.2",
+    "attrs": "26.1.0",
+    "cloudpickle": "3.1.3",
+    "colorama": "0.4.6",
+    "comm": "0.2.3",
+    "contourpy": "1.4.0",
+    "cycler": "0.12.1",
+    "debugpy": "1.8.22",
+    "duckdb": "2.0.1",
+    "executing": "2.3.0",
+    "fastjsonschema": "2.22.3",
+    "fonttools": "4.69.1",
+    "formulaic": "1.2.2",
+    "iniconfig": "2.3.1",
+    "interface_meta": "2.0.1",
+    "ipykernel": "7.4.0",
+    "ipython": "9.19.1",
+    "ipython_pygments_lexers": "1.1.1",
+    "jedi": "0.20.1",
+    "joblib": "1.6.0",
+    "jsonschema": "4.26.0",
+    "jsonschema-specifications": "2025.9.1",
+    "jupyter_client": "8.10.0",
+    "jupyter_core": "5.9.1",
+    "kiwisolver": "1.5.1",
+    "lightgbm": "4.7.0",
+    "matplotlib": "3.11.2",
+    "matplotlib-inline": "0.2.2",
+    "narwhals": "2.29.0",
+    "nbclient": "0.11.0",
+    "nbformat": "5.11.1",
+    "nest-asyncio2": "1.7.4",
+    "numpy": "2.5.5",
+    "packaging": "26.4",
+    "pandas": "3.1.1",
+    "parso": "0.8.7",
+    "patsy": "1.0.3",
+    "pillow": "13.0.0",
+    "platformdirs": "4.14.9",
+    "pluggy": "1.7.0",
+    "prompt_toolkit": "3.0.53",
+    "psutil": "7.2.2",
+    "pure_eval": "0.2.4",
+    "pyarrow": "26.0.1",
+    "Pygments": "2.21.0",
+    "pyparsing": "3.3.3",
+    "pytest": "9.2.0",
+    "python-dateutil": "4.0.0",
+    "PyYAML": "6.0.4",
+    "pyzmq": "27.3.0",
+    "referencing": "0.37.0",
+    "rpds-py": "2026.9.1",
+    "scikit-learn": "1.9.1",
+    "scipy": "1.18.1",
+    "shap": "0.54.1",
+    "slicer": "0.0.8",
+    "stack-data": "0.6.3",
+    "statsmodels": "0.15.0",
+    "threadpoolctl": "3.8.0",
+    "tornado": "6.6.1",
+    "tqdm": "4.70.1",
+    "traitlets": "5.16.1",
+    "typing_extensions": "4.16.0",
+    "tzdata": "2026.6",
+    "wcwidth": "0.9.5",
+    "wrapt": "2.5.2"
+   }
+  },
+  "evaluation_run1": {
+   "recorded_at": "2026-11-30T19:00:16-06:00",
+   "python": "3.13.7 (tags/v3.13.7:bcee1c3, Aug 14 2025, 14:15:11) [MSC v.1944 64 bit (AMD64)]",
+   "platform": "Windows-11-10.0.26200-SP0",
+   "processor": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+   "cpu_physical": 12,
+   "cpu_logical": 16,
+   "ram_total_gb": 31.7,
+   "threads_used": 10,
+   "seed": 20261129,
+   "packages": {
+    "asttokens": "3.0.2",
+    "attrs": "26.1.0",
+    "cloudpickle": "3.1.3",
+    "colorama": "0.4.6",
+    "comm": "0.2.3",
+    "contourpy": "1.4.0",
+    "cycler": "0.12.1",
+    "debugpy": "1.8.22",
+    "duckdb": "2.0.1",
+    "executing": "2.3.0",
+    "fastjsonschema": "2.22.3",
+    "fonttools": "4.69.1",
+    "formulaic": "1.2.2",
+    "iniconfig": "2.3.1",
+    "interface_meta": "2.0.1",
+    "ipykernel": "7.4.0",
+    "ipython": "9.19.1",
+    "ipython_pygments_lexers": "1.1.1",
+    "jedi": "0.20.1",
+    "joblib": "1.6.0",
+    "jsonschema": "4.26.0",
+    "jsonschema-specifications": "2025.9.1",
+    "jupyter_client": "8.10.0",
+    "jupyter_core": "5.9.1",
+    "kiwisolver": "1.5.1",
+    "lightgbm": "4.7.0",
+    "matplotlib": "3.11.2",
+    "matplotlib-inline": "0.2.2",
+    "narwhals": "2.29.0",
+    "nbclient": "0.11.0",
+    "nbformat": "5.11.1",
+    "nest-asyncio2": "1.7.4",
+    "numpy": "2.5.5",
+    "packaging": "26.4",
+    "pandas": "3.1.1",
+    "parso": "0.8.7",
+    "patsy": "1.0.3",
+    "pillow": "13.0.0",
+    "platformdirs": "4.14.9",
+    "pluggy": "1.7.0",
+    "prompt_toolkit": "3.0.53",
+    "psutil": "7.2.2",
+    "pure_eval": "0.2.4",
+    "pyarrow": "26.0.1",
+    "Pygments": "2.21.0",
+    "pyparsing": "3.3.3",
+    "pytest": "9.2.0",
+    "python-dateutil": "4.0.0",
+    "PyYAML": "6.0.4",
+    "pyzmq": "27.3.0",
+    "referencing": "0.37.0",
+    "rpds-py": "2026.9.1",
+    "scikit-learn": "1.9.1",
+    "scipy": "1.18.1",
+    "shap": "0.54.1",
+    "slicer": "0.0.8",
+    "stack-data": "0.6.3",
+    "statsmodels": "0.15.0",
+    "threadpoolctl": "3.8.0",
+    "tornado": "6.6.1",
+    "tqdm": "4.70.1",
+    "traitlets": "5.16.1",
+    "typing_extensions": "4.16.0",
+    "tzdata": "2026.6",
+    "wcwidth": "0.9.5",
+    "wrapt": "2.5.2"
+   }
+  },
+  "evaluation_run2": {
+   "recorded_at": "2026-11-30T19:37:44-06:00",
+   "python": "3.13.7 (tags/v3.13.7:bcee1c3, Aug 14 2025, 14:15:11) [MSC v.1944 64 bit (AMD64)]",
+   "platform": "Windows-11-10.0.26200-SP0",
+   "processor": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+   "cpu_physical": 12,
+   "cpu_logical": 16,
+   "ram_total_gb": 31.7,
+   "threads_used": 10,
+   "seed": 20261129,
+   "packages": {
+    "asttokens": "3.0.2",
+    "attrs": "26.1.0",
+    "cloudpickle": "3.1.3",
+    "colorama": "0.4.6",
+    "comm": "0.2.3",
+    "contourpy": "1.4.0",
+    "cycler": "0.12.1",
+    "debugpy": "1.8.22",
+    "duckdb": "2.0.1",
+    "executing": "2.3.0",
+    "fastjsonschema": "2.22.3",
+    "fonttools": "4.69.1",
+    "formulaic": "1.2.2",
+    "iniconfig": "2.3.1",
+    "interface_meta": "2.0.1",
+    "ipykernel": "7.4.0",
+    "ipython": "9.19.1",
+    "ipython_pygments_lexers": "1.1.1",
+    "jedi": "0.20.1",
+    "joblib": "1.6.0",
+    "jsonschema": "4.26.0",
+    "jsonschema-specifications": "2025.9.1",
+    "jupyter_client": "8.10.0",
+    "jupyter_core": "5.9.1",
+    "kiwisolver": "1.5.1",
+    "lightgbm": "4.7.0",
+    "matplotlib": "3.11.2",
+    "matplotlib-inline": "0.2.2",
+    "narwhals": "2.29.0",
+    "nbclient": "0.11.0",
+    "nbformat": "5.11.1",
+    "nest-asyncio2": "1.7.4",
+    "numpy": "2.5.5",
+    "packaging": "26.4",
+    "pandas": "3.1.1",
+    "parso": "0.8.7",
+    "patsy": "1.0.3",
+    "pillow": "13.0.0",
+    "platformdirs": "4.14.9",
+    "pluggy": "1.7.0",
+    "prompt_toolkit": "3.0.53",
+    "psutil": "7.2.2",
+    "pure_eval": "0.2.4",
+    "pyarrow": "26.0.1",
+    "Pygments": "2.21.0",
+    "pyparsing": "3.3.3",
+    "pytest": "9.2.0",
+    "python-dateutil": "4.0.0",
+    "PyYAML": "6.0.4",
+    "pyzmq": "27.3.0",
+    "referencing": "0.37.0",
+    "rpds-py": "2026.9.1",
+    "scikit-learn": "1.9.1",
+    "scipy": "1.18.1",
+    "shap": "0.54.1",
+    "slicer": "0.0.8",
+    "stack-data": "0.6.3",
+    "statsmodels": "0.15.0",
+    "threadpoolctl": "3.8.0",
+    "tornado": "6.6.1",
+    "tqdm": "4.70.1",
+    "traitlets": "5.16.1",
+    "typing_extensions": "4.16.0",
+    "tzdata": "2026.6",
+    "wcwidth": "0.9.5",
+    "wrapt": "2.5.2"
+   }
+  },
+  "package_differences": {
+   "asttokens": [
+    "absent",
+    "3.0.2",
+    "3.0.2",
+    "3.0.2"
+   ],
+   "attrs": [
+    "absent",
+    "26.1.0",
+    "26.1.0",
+    "26.1.0"
+   ],
+   "comm": [
+    "absent",
+    "0.2.3",
+    "0.2.3",
+    "0.2.3"
+   ],
+   "debugpy": [
+    "absent",
+    "1.8.22",
+    "1.8.22",
+    "1.8.22"
+   ],
+   "executing": [
+    "absent",
+    "2.3.0",
+    "2.3.0",
+    "2.3.0"
+   ],
+   "fastjsonschema": [
+    "absent",
+    "2.22.3",
+    "2.22.3",
+    "2.22.3"
+   ],
+   "ipykernel": [
+    "absent",
+    "7.4.0",
+    "7.4.0",
+    "7.4.0"
+   ],
+   "ipython": [
+    "absent",
+    "9.19.1",
+    "9.19.1",
+    "9.19.1"
+   ],
+   "ipython_pygments_lexers": [
+    "absent",
+    "1.1.1",
+    "1.1.1",
+    "1.1.1"
+   ],
+   "jedi": [
+    "absent",
+    "0.20.1",
+    "0.20.1",
+    "0.20.1"
+   ],
+   "jsonschema": [
+    "absent",
+    "4.26.0",
+    "4.26.0",
+    "4.26.0"
+   ],
+   "jsonschema-specifications": [
+    "absent",
+    "2025.9.1",
+    "2025.9.1",
+    "2025.9.1"
+   ],
+   "jupyter_client": [
+    "absent",
+    "8.10.0",
+    "8.10.0",
+    "8.10.0"
+   ],
+   "jupyter_core": [
+    "absent",
+    "5.9.1",
+    "5.9.1",
+    "5.9.1"
+   ],
+   "matplotlib-inline": [
+    "absent",
+    "0.2.2",
+    "0.2.2",
+    "0.2.2"
+   ],
+   "nbclient": [
+    "absent",
+    "0.11.0",
+    "0.11.0",
+    "0.11.0"
+   ],
+   "nbformat": [
+    "absent",
+    "5.11.1",
+    "5.11.1",
+    "5.11.1"
+   ],
+   "nest-asyncio2": [
+    "absent",
+    "1.7.4",
+    "1.7.4",
+    "1.7.4"
+   ],
+   "parso": [
+    "absent",
+    "0.8.7",
+    "0.8.7",
+    "0.8.7"
+   ],
+   "platformdirs": [
+    "absent",
+    "4.14.9",
+    "4.14.9",
+    "4.14.9"
+   ],
+   "prompt_toolkit": [
+    "absent",
+    "3.0.53",
+    "3.0.53",
+    "3.0.53"
+   ],
+   "pure_eval": [
+    "absent",
+    "0.2.4",
+    "0.2.4",
+    "0.2.4"
+   ],
+   "pyzmq": [
+    "absent",
+    "27.3.0",
+    "27.3.0",
+    "27.3.0"
+   ],
+   "referencing": [
+    "absent",
+    "0.37.0",
+    "0.37.0",
+    "0.37.0"
+   ],
+   "rpds-py": [
+    "absent",
+    "2026.9.1",
+    "2026.9.1",
+    "2026.9.1"
+   ],
+   "stack-data": [
+    "absent",
+    "0.6.3",
+    "0.6.3",
+    "0.6.3"
+   ],
+   "tornado": [
+    "absent",
+    "6.6.1",
+    "6.6.1",
+    "6.6.1"
+   ],
+   "traitlets": [
+    "absent",
+    "5.16.1",
+    "5.16.1",
+    "5.16.1"
+   ],
+   "wcwidth": [
+    "absent",
+    "0.9.5",
+    "0.9.5",
+    "0.9.5"
+   ]
+  }
+ },
+ "timeline": {
+  "time_zone": "Chicago time (UTC-06:00 on these dates), as written by the run logs",
+  "training_start": "2026-11-30T13:42:12-06:00",
+  "training_end": "2026-11-30T18:06:29-06:00",
+  "validation_start": "2026-11-30T18:26:30-06:00",
+  "validation_end": "2026-11-30T18:33:18-06:00",
+  "freeze_tag": "2026-11-30T18:41:56-06:00",
+  "evaluation_run1_start": "2026-11-30T19:00:16-06:00",
+  "evaluation_run1_end": "2026-11-30T19:37:36-06:00",
+  "evaluation_run2_start": "2026-11-30T19:37:44-06:00",
+  "evaluation_run2_end": "2026-11-30T20:29:02-06:00"
+ },
+ "outputs": {
+  "determinism": "outputs/tables/test_determinism.json",
+  "tables": [
+   {
+    "table": "outputs/tables/test_b2_drift_bands.csv",
+    "sha256": "73120dcd927f2ebe59ff01392d832341aa0657dc60e97232ca09f4be6f03aafe",
+    "identical_in_both_runs": true,
+    "committed_table_matches": true
+   },
+   {
+    "table": "outputs/tables/test_bootstrap_resamples.csv",
+    "sha256": "f1da04c9ef39370ca219c878ba43bea01d4880eceb85a382d97a29e8e46e577e",
+    "identical_in_both_runs": true,
+    "committed_table_matches": true
+   },
+   {
+    "table": "outputs/tables/test_calibration_bins.csv",
+    "sha256": "ad049b9a9145680d0f14ed1f44323ca6d4d20eae436cc189f7e6c259e0be16b7",
+    "identical_in_both_runs": true,
+    "committed_table_matches": true
+   },
+   {
+    "table": "outputs/tables/test_confirmatory.csv",
+    "sha256": "b5a1428f381b522f27ab88fbb087759180873eea3bee11fe7f87937a156ada19",
+    "identical_in_both_runs": true,
+    "committed_table_matches": true
+   },
+   {
+    "table": "outputs/tables/test_curves.csv",
+    "sha256": "761d332a9e010b1d862d6917f5674c5f6c2bbfdf3b180f5e3d18397777f0680e",
+    "identical_in_both_runs": true,
+    "committed_table_matches": true
+   },
+   {
+    "table": "outputs/tables/test_decision_curves.csv",
+    "sha256": "09f988a5474753e87995bffe4447c7263e80db548c11ff1ad7547280f6f6c1a0",
+    "identical_in_both_runs": true,
+    "committed_table_matches": true
+   },
+   {
+    "table": "outputs/tables/test_external.csv",
+    "sha256": "d7710d15e203226daf9aa22c42eabcdde6ac902272de288eb1b2f8761c0f4628",
+    "identical_in_both_runs": true,
+    "committed_table_matches": true
+   },
+   {
+    "table": "outputs/tables/test_external_by_edition.csv",
+    "sha256": "c5d34b468283056beb849927e6dd11be9b0de42990fc23419a0f54cd451ca1d6",
+    "identical_in_both_runs": true,
+    "committed_table_matches": true
+   },
+   {
+    "table": "outputs/tables/test_h3.csv",
+    "sha256": "a9178c5cf19e9e99bb73640d15d3c80d5c6070076bd1e8400135cd08829bbe0f",
+    "identical_in_both_runs": true,
+    "committed_table_matches": true
+   },
+   {
+    "table": "outputs/tables/test_h4a_editions.csv",
+    "sha256": "edf4743ef7fefdcff2ac5d3fc94c1812db82b3ae6dc682deba7e24584610139d",
+    "identical_in_both_runs": true,
+    "committed_table_matches": true
+   },
+   {
+    "table": "outputs/tables/test_h4a_spearman.csv",
+    "sha256": "7866f1a5836b2fbd3c86394233c4fad07fd0ca2d994920d154c74f485902ceab",
+    "identical_in_both_runs": true,
+    "committed_table_matches": true
+   },
+   {
+    "table": "outputs/tables/test_h5.csv",
+    "sha256": "de8a569d10c6199f28e0c506fbbaf5d145a332589cbf206a2218d6c54e7b7354",
+    "identical_in_both_runs": true,
+    "committed_table_matches": true
+   },
+   {
+    "table": "outputs/tables/test_h7_v2_course.csv",
+    "sha256": "5b5c92f831aed64292427a880e99ca5d17cf43f1cab8bdf6e0caf96a8610edc7",
+    "identical_in_both_runs": true,
+    "committed_table_matches": true
+   },
+   {
+    "table": "outputs/tables/test_h7_v2_exceedance.csv",
+    "sha256": "f849c0f9527da3fd106b00f6f6e9811a318c5446fd0150501592ecb58a06568e",
+    "identical_in_both_runs": true,
+    "committed_table_matches": true
+   },
+   {
+    "table": "outputs/tables/test_h7_v3_heat_bands.csv",
+    "sha256": "8ef5632c3a2d1a14b7dcf7e01155af734f60a591db6f40354f85d1a4587e9a27",
+    "identical_in_both_runs": true,
+    "committed_table_matches": true
+   },
+   {
+    "table": "outputs/tables/test_h7_v3_heat_edition_rho.csv",
+    "sha256": "d8f985f76e63161c89d087b044a1d5dddefe7b048bda7d7a8d07309f056e880e",
+    "identical_in_both_runs": true,
+    "committed_table_matches": true
+   },
+   {
+    "table": "outputs/tables/test_h7_v4_repeatability.csv",
+    "sha256": "c415a4a6ea74c6549bf13388afeaaec5ab71057dfc5b7931ad424afebe1d6d13",
+    "identical_in_both_runs": true,
+    "committed_table_matches": true
+   },
+   {
+    "table": "outputs/tables/test_interpretation_agreement.csv",
+    "sha256": "eec6ab717361dfaa121ebf14e0e4af5786803184e49fc57c72848267965a3902",
+    "identical_in_both_runs": true,
+    "committed_table_matches": true
+   },
+   {
+    "table": "outputs/tables/test_interpretation_blocks.csv",
+    "sha256": "0588cbfa8d527388ed2bb9c87cfff94666ccf92918824405819a5f1d76c254c1",
+    "identical_in_both_runs": true,
+    "committed_table_matches": true
+   },
+   {
+    "table": "outputs/tables/test_interpretation_features.csv",
+    "sha256": "a199bdf29adf826fb7c3a10bbcbf7028142fb7e58d8bac8de94de7a67907207a",
+    "identical_in_both_runs": true,
+    "committed_table_matches": true
+   },
+   {
+    "table": "outputs/tables/test_interpretation_signs.csv",
+    "sha256": "4f6385ab8fd2f67aa18fc81c8d79c91413f307816f880127d9393c3fcaa77d90",
+    "identical_in_both_runs": true,
+    "committed_table_matches": true
+   },
+   {
+    "table": "outputs/tables/test_m1_marginal_effects.csv",
+    "sha256": "5413c94f4fb82a4d31af245374c084a900765c7eaede5d3778e52bafefd3a3a0",
+    "identical_in_both_runs": true,
+    "committed_table_matches": true
+   },
+   {
+    "table": "outputs/tables/test_m3_exceedance.csv",
+    "sha256": "c8de070a8583a4178a1e45db6ede39bbd36af926513b20035d16b077879aae2e",
+    "identical_in_both_runs": true,
+    "committed_table_matches": true
+   },
+   {
+    "table": "outputs/tables/test_m3_quantiles.csv",
+    "sha256": "fd097fb3108c6e51c625de8f4499ec3ebe1af6ddd401e64378ae044165d67c72",
+    "identical_in_both_runs": true,
+    "committed_table_matches": true
+   },
+   {
+    "table": "outputs/tables/test_metrics.csv",
+    "sha256": "25894efc83cbbd4a8b6b5d35d14dc1ff9a6ad43cd743485e70640e7013c66587",
+    "identical_in_both_runs": true,
+    "committed_table_matches": true
+   },
+   {
+    "table": "outputs/tables/test_metrics_by_race.csv",
+    "sha256": "80ed6742fa595d30d6710023c9f28a577c073eb48f332c0934eba8c3393d4b5c",
+    "identical_in_both_runs": true,
+    "committed_table_matches": true
+   }
+  ]
+ },
+ "notes": [
+  "Post-hoc test analyses D33 and D34 were computed afterwards from the saved predictions (no model used); they are not part of this frozen computation."
+ ]
+}

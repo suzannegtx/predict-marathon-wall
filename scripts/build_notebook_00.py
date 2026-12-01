@@ -122,8 +122,12 @@ md(r"""
 ### The three periods: train, validate, test
 
 **What we do.** We split the editions by **year**, never by runner: models learn on editions up to 2019
-(*training*), are tuned and recalibrated on 2021–2022 (*validation*; 2020 had no usable edition), and are judged
-once on 2023–2026 (*test*).
+(*training*); their settings (the penalty C of the logistic models, the configurations of the tree models) are
+chosen inside these training years, by cross-validation over groups of editions (*GroupKFold*: each group of
+editions is predicted by a model fitted on the others). The 2021–2022 editions (*validation*; 2020 had no usable
+edition) serve only to recalibrate the tree models (Platt scaling), to set the "top 10 %" thresholds and to run
+the leakage alarm. The models are then judged on 2023–2026 (*test*), in one frozen evaluation replayed once for
+determinism.
 
 **Why by year and not at random.** A random split would put runners of the same race day in both the learning and
 the judging sets. The model would then partly "recognise" the day (its weather, its course) instead of predicting
@@ -662,7 +666,7 @@ md(r"""
 | **Peers / peer normalisation** | Runners of the same edition who reached 20 km at about the same time; dividing by their median pace removes, by construction, a slowdown they all share in the same proportion. |
 | **Prevalence** | The share of runners who hit the wall. |
 | **Decile** | One tenth of a group, ordered (here by 20 km time, 0 = fastest). |
-| **Training / validation / test** | Years used to fit the models (≤ 2019), to recalibrate and check them (2021–2022), and to judge them once (2023–2026). |
+| **Training / validation / test** | Years used to fit and tune the models (≤ 2019, tuning by GroupKFold over editions), to recalibrate them, set thresholds and check for leakage (2021–2022), and to judge them in one frozen evaluation (2023–2026). |
 | **Leave-one-race-out** | Train on eight races and evaluate on the ninth, to see whether predictions transfer to an unseen course. |
 | **Mixture model** | A model describing a distribution as a sum of bell curves, one per supposed sub-population. |
 | **BIC** | Bayesian Information Criterion: a score that balances fit and complexity; lower is better. |

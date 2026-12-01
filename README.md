@@ -156,6 +156,14 @@ retrain (steps above) and freeze in your own copy: the published manifests let y
 identity of retrained model files across machines is not guaranteed. Expected outputs: the tables of
 `outputs/tables/` (compare the CSVs; the determinism JSON files list their SHA-256).
 
+**Run metadata of the frozen computations.** `outputs/run_metadata/main.json`, `robustness.json` and
+`posthoc_d37.json` (written by `python -m wall.run_metadata` from the run logs) record, for the main models, the
+robustness models and the D37 checks: freeze tag, commit and date, SHA-256 of the manifest at its tag, code
+commits; SHA-256 of the release files read (checked against the release's `SHA256SUMS.txt`); Python, platform,
+CPU, threads, RAM and package versions of each run; start and end of training, freeze and each evaluation run
+(Chicago time); SHA-256 of every table of the determinism check. Values the runs did not record are written
+"not recorded".
+
 **Git side effects.** The robustness and post-hoc chains commit the manifest and tables, create the freeze tag
 and push both. For a local run, set `WALL_NO_PUSH=1` before launching (commits and tags stay local), or run the
 chains in your own fork. `python -m wall.run_robustness --smoke DIR` checks the code path on 3 % of the training

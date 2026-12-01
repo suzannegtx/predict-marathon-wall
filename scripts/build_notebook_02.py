@@ -1020,7 +1020,7 @@ md(r"""
 | Term | Meaning |
 |---|---|
 | **Edition** | One race in one year (e.g. Berlin 2025). |
-| **Training / validation / test** | Years used to fit the models (≤ 2019), to recalibrate and check them (2021–2022), and to judge them once (2023–2026). |
+| **Training / validation / test** | Years used to fit and tune the models (≤ 2019, tuning by GroupKFold over editions), to recalibrate them, set thresholds and check for leakage (2021–2022), and to judge them in one frozen evaluation, replayed once for determinism (2023–2026). |
 | **Frozen model** | A model whose files and settings were fixed and fingerprinted before the test years were opened. |
 | **Prevalence** | Share of runners who hit the wall. |
 | **`wall_smyth30`** | At least one 5 km segment after 30 km run ≥ 25 % slower than the 5–20 km pace (Smyth, 2021). |

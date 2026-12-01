@@ -106,7 +106,7 @@ md(r"""
 ## 1. How the data are split, and why
 
 **Three periods.** A model is only useful if it works on races that have not happened yet. So we split by
-**time**: the models learn from editions up to 2019 (*training*), are checked and adjusted on 2021–2022
+**time**: the models learn from editions up to 2019 (*training*, where their settings are also chosen), are checked and recalibrated on 2021–2022
 (*validation*), and will be judged on 2023–2026 (*test*) in one frozen evaluation, replayed once for determinism. 2020 had almost no mass races.
 
 **Why not a random split?** In a random split, runners of the same race would sit on both sides: the model
@@ -608,7 +608,7 @@ md(r"""
 | Term | Meaning |
 |---|---|
 | **Edition** | One race in one year (e.g. Chicago 2021). The unit used to split the data. |
-| **Training / validation / test** | Years used to fit the models (≤ 2019), to recalibrate and check them (2021–2022), and to judge them in one frozen evaluation, replayed once for determinism (2023–2026). |
+| **Training / validation / test** | Years used to fit and tune the models (≤ 2019, tuning by GroupKFold over editions), to recalibrate them, set thresholds and check for leakage (2021–2022), and to judge them in one frozen evaluation, replayed once for determinism (2023–2026). |
 | **GroupKFold** | Cross-validation where whole editions are held out together, so a model is never scored on an edition it learnt from. |
 | **Data leakage** | Using, by mistake, information not available at prediction time (here, anything after 20 km). |
 | **Prevalence** | Share of runners who hit the wall. |
