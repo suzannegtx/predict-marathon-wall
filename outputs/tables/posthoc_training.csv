@@ -1,0 +1,7 @@
+p,model,label,status,n_rows,positives,prevalence,n_editions,C,C_from,n_iter,converged,fit_seconds,seconds
+P2a,M1-H,wall_smyth30,"post-hoc check decided after the independent review (D37), not pre-specified",488091,141312,0.28951978217176716,78,0.1,main M1-H wall_smyth30,208,True,14.7,19.2
+P2a,M1-H,wall_v2,"post-hoc check decided after the independent review (D37), not pre-specified",488091,16495,0.033794927585224885,78,10.0,main M1-H wall_v2,84,True,8.3,13.2
+P2b,M1-H,wall_smyth30,"post-hoc check decided after the independent review (D37), not pre-specified",488091,141312,0.28951978217176716,78,0.1,main M1-H wall_smyth30,211,True,28.5,28.6
+P2b,M1-H,wall_v2,"post-hoc check decided after the independent review (D37), not pre-specified",488091,16495,0.033794927585224885,78,10.0,main M1-H wall_v2,92,True,12.3,12.4
+P2c,M1,wall_smyth30,"post-hoc check decided after the independent review (D37), not pre-specified",1997862,627483,0.31407724857873065,78,10.0,main M1 wall_smyth30,145,True,53.5,53.5
+P2c,M1,wall_v2,"post-hoc check decided after the independent review (D37), not pre-specified",1997862,78528,0.039306018133384586,78,10.0,main M1 wall_v2,86,True,38.9,38.9
