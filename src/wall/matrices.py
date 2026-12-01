@@ -56,10 +56,15 @@ def _labels(periods) -> pd.DataFrame:
     return load_labelled_rows(periods, cols)
 
 
-def build_frames(periods=OPEN, uses_age: bool = True) -> dict[str, pd.DataFrame]:
+def build_frames(periods=OPEN, uses_age: bool = True, include_test: bool = False) -> dict[str, pd.DataFrame]:
+    """Model frames of `periods`. With `include_test` (session 3, behind the guard: tag and manifest),
+    `periods` may be ("test",): the history universe then covers the whole release (D26, strictly
+    earlier results only) and the walls of earlier editions come from every labelled period."""
     lab_cfg = load_labels()
-    lab = _labels(periods)
-    base = load_base_rows("core", BASE_COLS)
+    label_periods = list(dict.fromkeys([*periods, *(("train", "validation") if include_test else ())]))
+    lab_all = _labels(label_periods)
+    lab = lab_all[lab_all["period"].isin(periods)].reset_index(drop=True)
+    base = load_base_rows("core", BASE_COLS, include_test=include_test)
     df = lab.merge(base.drop(columns="year"), on=KEYS, how="left", validate="one_to_one")
     df = df[main_rows(df, uses_age=uses_age)].reset_index(drop=True)
     # delta grid of wall_v2 (H5, D25), gamma = gamma_factor * delta
@@ -67,10 +72,12 @@ def build_frames(periods=OPEN, uses_age: bool = True) -> dict[str, pd.DataFrame]
     w = lab_cfg["wall_v2"]
     grid = {delta_name(dl): L.wall_v2(d, dl, w["gamma_factor"] * dl, lab_cfg)["wall_v2"]
             for dl in w["delta_grid"]}
-    # history universe (D26): release marathons up to the end of validation; walls of labelled editions
-    uni = load_base_rows("extended", [*KEYS, "person_id", "link_main", "race_date", "finish_s"])
+    # history universe (D26): release marathons (up to the end of validation, or the whole release with
+    # include_test); walls of labelled editions
+    uni = load_base_rows("extended", [*KEYS, "person_id", "link_main", "race_date", "finish_s"],
+                         include_test=include_test)
     uni = uni[uni["link_main"].astype(bool) & uni["person_id"].notna()]
-    uni = uni.merge(lab[[*KEYS, *PRIMARY]], on=KEYS, how="left")
+    uni = uni.merge(lab_all[[*KEYS, *PRIMARY]], on=KEYS, how="left")
     feats = []
     for _, g in df.groupby("period", sort=False):      # field context per edition; editions sit in one period
         feats.append(pd.concat([FT.build_cold_start(g), FT.history_features(g, uni)], axis=1))
@@ -83,15 +90,19 @@ def build_frames(periods=OPEN, uses_age: bool = True) -> dict[str, pd.DataFrame]
     return {p: out[out["period"] == p].drop(columns="period").reset_index(drop=True) for p in periods}
 
 
-def finalise(frames: dict[str, pd.DataFrame], dtype: str = "float32") -> dict[str, pd.DataFrame]:
-    """Numeric features to float32; categoricals with categories fixed on training rows."""
-    tr = frames["train"]
+def finalise(frames: dict[str, pd.DataFrame], dtype: str = "float32",
+             train: pd.DataFrame | None = None) -> dict[str, pd.DataFrame]:
+    """Numeric features to float32; categoricals with categories fixed on training rows (`train`, or
+    frames["train"] when the training frame is built in the same call)."""
+    tr = frames["train"] if train is None else train
     cats = {c: sorted(tr[c].dropna().astype(str).unique()) for c in CATEGORICAL}
     reg = FT.registry()
     out = {}
     for p, f in frames.items():
         f = f.copy()
         for c in FT.history_names():
+            if c not in f:                      # e.g. external frame: no history features
+                continue
             if reg[c].kind == "num":
                 f[c] = f[c].astype(dtype)
             else:

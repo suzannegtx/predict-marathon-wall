@@ -86,3 +86,14 @@ def test_real_repository_frozen_state():
         G.assert_test_access()          # tag + intact manifest: open
     with pytest.raises(G.TestAccessError):
         G.assert_test_access(tag_check=lambda: False)
+
+
+def test_test_frames_require_the_guard(monkeypatch):
+    """Session 3: the test and external frame builders refuse to run when the manifest check fails."""
+    from wall import test_frames as TF
+    monkeypatch.setattr(G, "manifest_ok", lambda *a, **k: (False, "simulated mismatch"))
+    for fn in (TF.build_test_frame, TF.build_external_frame):
+        with pytest.raises(G.TestAccessError):
+            fn()
+    with pytest.raises(G.TestAccessError):
+        TF.load_test_frame("test")
