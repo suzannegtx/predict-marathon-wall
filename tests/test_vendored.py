@@ -28,6 +28,7 @@ def test_p01_rules_has_origin_header_and_sections():
     assert rules["sample"]["expected_core_editions"] == 131
 
 
+@pytest.mark.needs_data
 @pytest.mark.skipif(not (P01_REPO / ".git").exists(), reason="Project 01 repository not available")
 def test_p01_rules_identical_to_project01_commit():
     shown = subprocess.run(["git", "-C", str(P01_REPO), "show", f"{P01_COMMIT}:config/study_config.yaml"],

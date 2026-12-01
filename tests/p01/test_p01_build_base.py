@@ -287,6 +287,7 @@ def test_sex_flag_flags_large_slow_missing_group():
     assert f.sex_missing_share == 0.03 and f.sex_missing_gap_min == 100.0 and bool(f.sex_specific_flag)
 
 
+@pytest.mark.needs_data
 @pytest.mark.skipif(not (project_path("data", "base", "results_core.parquet")).exists(),
                     reason="base layer not built")
 def test_strict_equals_full_in_this_release_d22():

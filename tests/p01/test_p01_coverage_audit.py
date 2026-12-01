@@ -46,6 +46,7 @@ def test_inclusion_rule_on_synthetic_data(monkeypatch, tmp_path):
     assert got == {("Chicago", 2010): True, ("Chicago", 2007): False, ("Berlin", 2005): False}
 
 
+@pytest.mark.needs_data
 @pytest.mark.skipif(
     not tiers_path(load_config()).is_file(), reason="release not available"  # P06 I/O
 )

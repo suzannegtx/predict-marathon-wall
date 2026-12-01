@@ -46,11 +46,12 @@ def _p01_base() -> Path | None:
     return p if p.is_file() else None
 
 
-needs_data = pytest.mark.skipif(not data.base_path("core").is_file() or _p01_base() is None,
+needs_base = pytest.mark.skipif(not data.base_path("core").is_file() or _p01_base() is None,
                                 reason="core base layer or Project 01 base layer not available")
 
 
-@needs_data
+@pytest.mark.needs_data
+@needs_base
 def test_f1_key_parity_with_project01():
     ours = data.load_base("core", ["source_db", "id"])
     p01 = pd.read_parquet(_p01_base(), columns=["source_db", "id"])
@@ -59,7 +60,8 @@ def test_f1_key_parity_with_project01():
     assert (m["_merge"] == "both").all()
 
 
-@needs_data
+@pytest.mark.needs_data
+@needs_base
 def test_f1_edition_counts():
     cfg = data.load_rules()
     kept = data.load_base("core", ["race", "year", "pace_ok_full"])
@@ -68,7 +70,8 @@ def test_f1_edition_counts():
     assert int(ed["d16_pass"].sum()) == 118
 
 
-@needs_data
+@pytest.mark.needs_data
+@needs_base
 def test_f1_wall_smyth20_equals_project01_sustained_slowdown():
     from wall.labels import smyth_wall
     from wall.p01.kpis import sustained_slowdown

@@ -14,3 +14,7 @@ where = ["src"]
 [tool.pytest.ini_options]
 pythonpath = ["src"]
 testpaths = ["tests"]
+addopts = "--strict-markers"
+markers = [
+    "needs_data: reads the local Pace Notes release or local intermediate files; skipped when they are absent",
+]

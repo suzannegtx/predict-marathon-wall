@@ -1,10 +1,12 @@
 # Can we predict hitting the marathon wall?
 
+[![tests](https://github.com/suzannegtx/predict-marathon-wall/actions/workflows/tests.yml/badge.svg)](https://github.com/suzannegtx/predict-marathon-wall/actions/workflows/tests.yml)
+
 **Beyond the Numbers — Project 06**
 
 At the 20 km mark of a marathon, can we estimate — with calibrated probabilities — which runners will suffer a severe pace collapse after 30 km? And do those predictions hold on races and years the model has never seen?
 
-> **Status:** protocol v1.0; feasibility study complete (GO); wall definitions frozen; analysis plan v1 written ([`research/analysis_plan_v1.md`](research/analysis_plan_v1.md)). No modelling results yet. Data: see [`DATA_CARD.md`](DATA_CARD.md).
+> **Status:** analysis plan frozen ([`research/analysis_plan_v1.md`](research/analysis_plan_v1.md)); models frozen and evaluated once on the test years ([`research/modelling/test_report.md`](research/modelling/test_report.md)); robustness and subgroup analyses done ([`research/modelling/robustness_report.md`](research/modelling/robustness_report.md)); results notebook [`notebooks/02_results.ipynb`](notebooks/02_results.ipynb). What the models are for, and not for: **[`MODEL_CARD.md`](MODEL_CARD.md)**. Data: see [`DATA_CARD.md`](DATA_CARD.md).
 
 ---
 
@@ -30,6 +32,8 @@ Ethics: outputs are aggregates only; cells with fewer than 10 runners are suppre
 ```
 predict-marathon-wall/
 ├── README.md
+├── MODEL_CARD.md              # intended use, results, limits of the models
+├── DATA_CARD.md               # data source, samples, what the repository contains
 ├── research_protocol.md       # design, hypotheses, decision log
 ├── CLAUDE.md                  # standing instructions for Claude Code
 ├── config/
@@ -97,6 +101,13 @@ python scripts/build_notebook_02.py --execute    # notebooks/02_results.ipynb
 
 Without `--execute` the scripts write the cells only. With it, they run the notebook in place and check the saved
 outputs for row-level content (`wall.nb.check_notebook`); the script exits with an error if anything is found.
+
+## Continuous integration
+
+GitHub Actions (`.github/workflows/tests.yml`) installs `requirements.lock.txt` and runs `pytest` on every push
+and pull request. The data is never in the repository, so tests that read the local release or local
+intermediate files are marked `@pytest.mark.needs_data` and skipped automatically when `config/paths.yaml` or
+`data/` is missing (`tests/conftest.py`); every other test runs.
 
 ## Commit messages
 
