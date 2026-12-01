@@ -34,5 +34,8 @@ Thumbs.db
 # modelling phase: fitted models stay local; only the manifest is committed (session 2, rule 5)
 models/*
 !models/manifest.json
+!models/robustness/
+models/robustness/*
+!models/robustness/manifest.json
 # run control, logs and per-task results of background jobs
 outputs/run/

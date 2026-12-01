@@ -31,6 +31,7 @@ class Feature:
     kind: str                 # "num" or "cat"
     cold_start: bool = True   # also part of the history model unless history_only
     model_feature: bool = True  # False: registered for traceability, never a model input (D28)
+    variant: bool = False       # True: robustness-model input only (D35), never in the main feature lists
 
 
 F = Feature
@@ -60,6 +61,8 @@ REGISTRY: tuple[Feature, ...] = (
     F("hist_prev_wall_smyth30", "history", 0, "cat", cold_start=False),
     F("hist_prev_wall_v2", "history", 0, "cat", cold_start=False),
     F("hist_over_ambition", "over_ambition", 20, "num", cold_start=False),
+    # robustness only (D35 b-prime): t20 percentile rank within edition, all sexes
+    F("t20_pct_rank_edition", "level_20", 20, "num", variant=True),
 )
 
 # Known post-20 km or outcome-derived columns (protocol §6, non-exhaustive): rejected by name.
@@ -102,12 +105,12 @@ def check_columns(cols, reg: tuple[Feature, ...] = REGISTRY, max_km: float = MAX
 
 def cold_start_names(reg: tuple[Feature, ...] = REGISTRY) -> list[str]:
     """Cold-start model features (plan v1 §4)."""
-    return [f.name for f in reg if f.cold_start and f.model_feature]
+    return [f.name for f in reg if f.cold_start and f.model_feature and not f.variant]
 
 
 def history_names(reg: tuple[Feature, ...] = REGISTRY) -> list[str]:
     """History-model features: cold start + history (plan v1 §4)."""
-    return [f.name for f in reg if f.model_feature]
+    return [f.name for f in reg if f.model_feature and not f.variant]
 
 
 def goal_gap_min(t20_s: pd.Series) -> pd.Series:

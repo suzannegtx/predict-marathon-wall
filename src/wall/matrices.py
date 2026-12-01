@@ -30,7 +30,7 @@ from wall import labels as L
 from wall.config import load_labels, load_run, project_path
 from wall.data import KEYS
 from wall.guard import load_base_rows, load_labelled_rows
-from wall.samples import main_rows
+from wall.samples import complete_cold_start, main_rows
 
 PRIMARY = ["wall_smyth30", "wall_v2"]
 SURFACE = [f"surf_s{int(round(s * 100)):02d}_l{l}" for s in (0.10, 0.15, 0.20, 0.25, 0.30, 0.40) for l in (5, 10)]
@@ -56,17 +56,20 @@ def _labels(periods) -> pd.DataFrame:
     return load_labelled_rows(periods, cols)
 
 
-def build_frames(periods=OPEN, uses_age: bool = True, include_test: bool = False) -> dict[str, pd.DataFrame]:
+def build_frames(periods=OPEN, uses_age: bool = True, include_test: bool = False,
+                 apply_sex_rule: bool = True) -> dict[str, pd.DataFrame]:
     """Model frames of `periods`. With `include_test` (session 3, behind the guard: tag and manifest),
     `periods` may be ("test",): the history universe then covers the whole release (D26, strictly
-    earlier results only) and the walls of earlier editions come from every labelled period."""
+    earlier results only) and the walls of earlier editions come from every labelled period.
+    `apply_sex_rule=False` keeps rows without published sex M/F (robustness R1, D35 b-prime)."""
     lab_cfg = load_labels()
     label_periods = list(dict.fromkeys([*periods, *(("train", "validation") if include_test else ())]))
     lab_all = _labels(label_periods)
     lab = lab_all[lab_all["period"].isin(periods)].reset_index(drop=True)
     base = load_base_rows("core", BASE_COLS, include_test=include_test)
     df = lab.merge(base.drop(columns="year"), on=KEYS, how="left", validate="one_to_one")
-    df = df[main_rows(df, uses_age=uses_age)].reset_index(drop=True)
+    keep = main_rows(df, uses_age=uses_age) if apply_sex_rule else complete_cold_start(df, uses_age=uses_age)
+    df = df[keep].reset_index(drop=True)
     # delta grid of wall_v2 (H5, D25), gamma = gamma_factor * delta
     d = df[D_COLS]
     w = lab_cfg["wall_v2"]

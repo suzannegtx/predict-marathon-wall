@@ -16,17 +16,21 @@ from wall.guard import sha256
 PREDICTIONS = ("test_core.parquet", "test_external.parquet")
 
 
-def compare(tables_a: Path, tables_b: Path, pred_a: Path, pred_b: Path) -> dict:
-    """Compare two runs: table hashes (file by file) and prediction frames (exact equality)."""
-    files = sorted(p.name for p in tables_a.glob("test_*.csv"))
+def compare(tables_a: Path, tables_b: Path, pred_a: Path, pred_b: Path, pattern: str = "test_*.csv",
+            predictions: tuple[str, ...] | None = PREDICTIONS) -> dict:
+    """Compare two runs: table hashes (file by file, tables matching `pattern`) and prediction frames
+    (exact equality; `predictions=None` compares every parquet file found in either folder)."""
+    files = sorted(p.name for p in tables_a.glob(pattern))
     rows = []
     for f in files:
         ha = sha256(tables_a / f)
         hb = sha256(tables_b / f) if (tables_b / f).exists() else None
         rows.append(dict(file=f, sha256=ha, identical=ha == hb))
-    extra = sorted({p.name for p in tables_b.glob("test_*.csv")} - set(files))
+    extra = sorted({p.name for p in tables_b.glob(pattern)} - set(files))
+    if predictions is None:
+        predictions = tuple(sorted({p.name for d in (pred_a, pred_b) if d.exists() for p in d.glob("*.parquet")}))
     pred = {}
-    for name in PREDICTIONS:
+    for name in predictions:
         if (pred_a / name).exists() or (pred_b / name).exists():
             pred[name] = bool((pred_a / name).exists() and (pred_b / name).exists()
                               and pd.read_parquet(pred_a / name).equals(pd.read_parquet(pred_b / name)))

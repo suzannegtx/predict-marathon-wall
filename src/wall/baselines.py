@@ -76,5 +76,59 @@ class B1:
         return pd.concat([a, b], ignore_index=True)
 
 
+class B1Var:
+    """B1 with configurable cells (robustness, D35): `keys` and `fallback` among sex, t20_decile and
+    age_band_common; the t20 decile is within edition (B1 rule) or, with `fixed=True`, cut at the deciles of
+    t20 over all training rows (R3, no field context). Saved as JSON (aggregates of cells >= 100 runners)."""
+
+    def __init__(self, keys=("sex", "t20_decile", "age_band_common"), fallback=("sex", "t20_decile"),
+                 fixed: bool = False):
+        self.keys, self.fallback, self.fixed = list(keys), list(fallback), bool(fixed)
+        self.cuts_: list[float] | None = None
+
+    def _frame(self, frame: pd.DataFrame) -> pd.DataFrame:
+        if self.fixed:
+            dec = np.searchsorted(np.asarray(self.cuts_), frame["t20_s"].to_numpy("float64"), side="right")
+        else:
+            dec = edition_decile(frame).to_numpy()
+        out = pd.DataFrame({"t20_decile": dec.astype(int)})
+        for c in ("sex", "age_band_common"):
+            if c in self.keys or c in self.fallback:
+                out[c] = frame[c].astype(str).to_numpy()
+        return out
+
+    def fit(self, frame: pd.DataFrame, y):
+        if self.fixed:
+            self.cuts_ = [float(v) for v in np.quantile(frame["t20_s"].to_numpy("float64"), np.arange(1, 10) / 10)]
+        k = self._frame(frame).assign(y=np.asarray(y, dtype="float64"))
+        self.prevalence_ = float(k["y"].mean())
+        full = k.groupby(self.keys)["y"].agg(["mean", "size"]).reset_index()
+        self.full_ = full[full["size"] >= MIN_CELL_B1].reset_index(drop=True)
+        self.fallback_ = k.groupby(self.fallback)["y"].agg(["mean", "size"]).reset_index()
+        return self
+
+    def predict(self, frame: pd.DataFrame) -> np.ndarray:
+        k = self._frame(frame)
+        p = k.merge(self.full_[[*self.keys, "mean"]], on=self.keys, how="left")["mean"]
+        fb = k.merge(self.fallback_[[*self.fallback, "mean"]], on=self.fallback, how="left")["mean"]
+        return p.fillna(fb).fillna(self.prevalence_).to_numpy()
+
+    def to_json(self) -> dict:
+        return dict(keys=self.keys, fallback=self.fallback, fixed=self.fixed, cuts=self.cuts_,
+                    prevalence=self.prevalence_, full=self.full_.to_dict("records"),
+                    fallback_cells=self.fallback_.to_dict("records"))
+
+    @classmethod
+    def from_json(cls, d: dict) -> "B1Var":
+        b = cls(d["keys"], d["fallback"], d["fixed"])
+        b.cuts_, b.prevalence_ = d["cuts"], float(d["prevalence"])
+        b.full_ = pd.DataFrame(d["full"], columns=[*b.keys, "mean", "size"])
+        b.fallback_ = pd.DataFrame(d["fallback_cells"], columns=[*b.fallback, "mean", "size"])
+        for t, cols in ((b.full_, b.keys), (b.fallback_, b.fallback)):
+            for c in cols:
+                t[c] = t[c].astype(int) if c == "t20_decile" else t[c].astype(str)
+        return b
+
+
 def b2_score(frame: pd.DataFrame) -> np.ndarray:
     return frame["drift_15_20_vs_5_10"].to_numpy(dtype="float64")

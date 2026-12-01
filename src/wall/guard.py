@@ -69,6 +69,24 @@ def assert_test_access(manifest: Path | None = None, tag_check=tag_exists) -> No
         raise TestAccessError(f"model manifest check failed ({why}): test and external rows are locked")
 
 
+ROBUSTNESS_TAG = "p06-robustness-frozen"
+
+
+def robustness_manifest() -> Path:
+    return project_path("models", "robustness", "manifest.json")
+
+
+def assert_robustness_access(manifest: Path | None = None, tag_check=tag_exists) -> None:
+    """Session 4 (D35 k): test rows for the robustness evaluation need the main guard AND the tag
+    `p06-robustness-frozen` AND every robustness model hash matching models/robustness/manifest.json."""
+    assert_test_access(None, lambda: tag_check(FROZEN_TAG))
+    if not tag_check(ROBUSTNESS_TAG):
+        raise TestAccessError(f"git tag {ROBUSTNESS_TAG!r} not found: robustness evaluation is locked")
+    ok, why = manifest_ok(manifest or robustness_manifest())
+    if not ok:
+        raise TestAccessError(f"robustness manifest check failed ({why}): robustness evaluation is locked")
+
+
 def period_years(period: str, splits: dict | None = None) -> list[int] | None:
     t = (splits or load_splits())["temporal"]
     if period == "train":

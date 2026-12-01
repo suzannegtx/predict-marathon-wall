@@ -51,6 +51,14 @@ def weighted_scores(y, p, w) -> tuple[float, float]:
             float(roc_auc_score(y, p, sample_weight=w)))
 
 
+def weighted_pr(y, p, w) -> float:
+    """PR-AUC (sklearn average precision, D32 a-prime) with sample weights; rows of weight 0 dropped first."""
+    w = np.asarray(w, dtype="float64")
+    k = w > 0
+    return float(average_precision_score(np.asarray(y)[k].astype(int), np.asarray(p, dtype="float64")[k],
+                                         sample_weight=w[k]))
+
+
 def weighted_capture(y, p, threshold: float, w) -> float:
     """Share of (weighted) walls among runners with score >= threshold."""
     y, w = np.asarray(y, dtype="float64"), np.asarray(w, dtype="float64")

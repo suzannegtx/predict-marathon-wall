@@ -78,16 +78,18 @@ def summary(progress: dict, now: datetime | None = None) -> str:
     lines.append("Par étape : " + " ; ".join(f"{g} {v['done']}/{v['total']}" for g, v in groups.items()))
     fails = [t["id"] for t in tasks if t["status"] == "failed"]
     if fails:
-        lines.append("Échecs (voir training.log) : " + ", ".join(fails))
+        lines.append("Échecs (voir le journal .log du dossier) : " + ", ".join(fails))
     lines.append(f"Mis à jour : {progress.get('updated')}")
     return "\n".join(lines)
 
 
 def main() -> int:
     rd = run_dir(load_run())
+    if len(sys.argv) > 1 and sys.argv[1] == "robustness":     # session 4 night chain
+        rd = rd / "robustness"
     p = rd / "progress.json"
     if not p.exists():
-        print("Aucune exécution trouvée (outputs/run/progress.json absent).")
+        print(f"Aucune exécution trouvée ({p} absent).")
         return 1
     print(summary(json.loads(p.read_text(encoding="utf-8"))))
     for f, msg in [("PAUSE", "Fichier PAUSE présent : le calcul attend."),
