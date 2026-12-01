@@ -54,6 +54,21 @@ class B1:
         fb = k.merge(self.fallback_[["sex", "t20_decile", "mean"]], on=["sex", "t20_decile"], how="left")["mean"]
         return p.fillna(fb).fillna(self.prevalence_).to_numpy()
 
+    @classmethod
+    def from_table(cls, table: pd.DataFrame, prevalence: float) -> "B1":
+        """Rebuilds a fitted B1 from its saved lookup table (models/b1_<label>.csv) and the B0
+        prevalence, so that validation and test scores come from the frozen files."""
+        b = cls()
+        b.prevalence_ = float(prevalence)
+        t = table.copy()
+        t["t20_decile"] = t["t20_decile"].astype(int)
+        for c in ("sex", "age_band_common"):
+            t[c] = t[c].astype(str)
+        b.full_ = t[t["level"] == "sex_decile_age"].drop(columns="level").reset_index(drop=True)
+        b.fallback_ = (t[t["level"] == "sex_decile"].drop(columns=["level", "age_band_common"])
+                       .reset_index(drop=True))
+        return b
+
     def table(self) -> pd.DataFrame:
         """Lookup table (cells >= 100 runners only, plus the fallback level): aggregates only."""
         a = self.full_.assign(level="sex_decile_age")

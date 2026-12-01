@@ -21,6 +21,16 @@ def test_edition_decile_within_edition():
     assert (g == 10).all()
 
 
+def test_b1_from_saved_table(tmp_path):
+    f = field()
+    y = (f["t20_s"] > 6200).astype(int).to_numpy()
+    b1 = BL.B1().fit(f, y)
+    b1.table().to_csv(tmp_path / "b1.csv", index=False)
+    b2 = BL.B1.from_table(pd.read_csv(tmp_path / "b1.csv"), b1.prevalence_)
+    g = field(seed=1)
+    assert np.allclose(b1.predict(g), b2.predict(g))
+
+
 def test_b1_cells_and_fallback():
     f = field()
     y = (f["sex"] == "M").astype(int).to_numpy()
