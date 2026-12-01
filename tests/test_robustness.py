@@ -138,6 +138,26 @@ def test_subgroup_cell_stats_and_suppression():
     assert SG.cell_stats(y2, np.linspace(0, 1, 105), np.zeros(105, int), 10, 1)["suppressed"]
 
 
+def test_d36_calibration_breakdown():
+    from wall import calibration_d36 as CD
+    metrics = pd.DataFrame(dict(model=["M1", "M1", "M2"], stage=["raw", "raw", "platt"],
+                                population=["all", "history", "all"], label=["wall_v2"] * 3, n=[100, 50, 100],
+                                calibration_slope=[1.0, 0.5, 1.0], calibration_intercept=[-0.15, 0.0, 0.0],
+                                observed_expected=[0.9, 1.0, 1.0]))
+    sub = pd.DataFrame(dict(label="wall_v2", model=["M1", "M1", "M2", "M2"], population="all", dimension="sex",
+                            level=["F", "M", "F", "M"], runners=50, walls=10, prevalence=0.2,
+                            suppressed=[False, False, False, True], calibration_slope=[1.0, 0.7, 1.0, 1.0],
+                            calibration_intercept=[-0.16, -0.15, 0.12, 0.0], observed_expected=1.0))
+    c = CD.breakdown(sub, metrics)
+    assert len(c) == 3                                           # suppressed cell dropped
+    m1f, m1m, m2f = c.iloc[0], c.iloc[1], c.iloc[2]
+    assert m1f.outside_rule and m1f.intercept_outside and not m1f.own_miscalibration   # inherits the global offset
+    assert m1m.slope_outside and m1m.own_slope and not m1m.own_intercept
+    assert m2f.intercept_outside and m2f.own_intercept and not m2f.global_outside_rule
+    s = CD.summary(c).set_index("model")
+    assert s.loc["M1", "both"] == 1 and s.loc["M1", "intercept_only"] == 1 and s.loc["M2", "own_miscalibration"] == 1
+
+
 def test_report_synthesis_and_flag():
     conf = pd.DataFrame(dict(test=["H1-a", "H1-b", "H2-a", "H2-b"], delta_pr=[0.1, 0.04, 0.03, 0.02],
                              delta_pr_ci_low=[0.05] * 4, delta_pr_ci_high=[0.2] * 4))

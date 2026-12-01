@@ -8,6 +8,8 @@
 
 **Determinism.** Two runs of `python -m wall.evaluate_robustness`: 3 of 3 tables with identical SHA-256; per-runner score files identical: yes (9 files). Hashes: `outputs/tables/rob_determinism.json`.
 
+**Run incident (no effect on the results).** The first evaluation run took 8 h 48 min (31,708 s) instead of about 1 h 15 min: the computer went into standby at 23:56 on 2026-11-30 (idle timeout, on battery), then into hibernation at 00:42, and resumed at 07:29 on 2026-12-01 (Windows system log, Kernel-Power events). All the time was lost in the last cell (R7, gamma = delta: 27,010 s against 168 s in the second run). The chain was then stopped cleanly on request after that task and resumed at 11:03 (finished tasks skipped, main manifest re-checked). The second run took 1 h 52 min (6,705 s) on mains power, slowed by other work on the computer at below-normal priority. Both runs gave identical SHA-256 hashes for every table and every per-runner score file (see Determinism): the incident changed the run time only, not a number.
+
 **How to read.** Δ PR-AUC = PR-AUC of the model minus PR-AUC of its reference, with a 95 % confidence interval from 2,000 bootstrap resamples of whole test editions (seed 20261129). "Conclusion holds" = the difference keeps the sign of the main result (positive) and its interval excludes 0. Top-10 % capture = share of the walls found among the 10 % of runners with the highest score (D33 rule). Predictive associations among finishers only; nothing here is causal or advice on training or pacing.
 
 ## 1. Synthesis: do the confirmatory conclusions survive each variation? (pre-specified)

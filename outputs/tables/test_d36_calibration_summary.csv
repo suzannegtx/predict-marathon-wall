@@ -1,0 +1,9 @@
+label,model,stage,cells,outside_rule,slope_only,intercept_only,both,global_slope,global_intercept,global_observed_expected,global_outside_rule,own_miscalibration,own_slope,own_intercept,status
+wall_smyth30,M1,raw,24,21,2,13,6,0.8447482797850727,-0.13022376547138098,0.9240826783501387,True,8,5,8,"subgroup analysis added after seeing the test results (D36), descriptive"
+wall_smyth30,M1-H,raw,24,22,3,11,8,0.8147373219284264,-0.13446972385982156,0.9235510886679068,True,9,6,9,"subgroup analysis added after seeing the test results (D36), descriptive"
+wall_smyth30,M2,platt,24,19,2,13,4,1.1423787543466208,-0.14750643702369998,0.9090206490689453,True,9,1,9,"subgroup analysis added after seeing the test results (D36), descriptive"
+wall_smyth30,M2-H,platt,24,16,0,11,5,1.1274921864176244,-0.09204963933987283,0.9422334001891528,False,9,0,9,"subgroup analysis added after seeing the test results (D36), descriptive"
+wall_v2,M1,raw,24,14,1,12,1,0.9890874050704317,0.09622271469551866,1.0932220854435737,False,7,1,6,"subgroup analysis added after seeing the test results (D36), descriptive"
+wall_v2,M1-H,raw,24,15,0,14,1,0.9584917885616699,0.09518563717579477,1.0914066871211479,False,8,2,7,"subgroup analysis added after seeing the test results (D36), descriptive"
+wall_v2,M2,platt,24,7,1,6,0,1.0156705323040705,0.038470426400572307,1.036233304188514,False,6,0,6,"subgroup analysis added after seeing the test results (D36), descriptive"
+wall_v2,M2-H,platt,24,16,1,14,1,1.0272235743522178,0.1173431704191609,1.1146075855019564,True,7,0,7,"subgroup analysis added after seeing the test results (D36), descriptive"
