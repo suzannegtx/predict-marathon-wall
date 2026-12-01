@@ -1,0 +1,3 @@
+#!/bin/sh
+# Strip a UTF-8 byte-order mark (bytes EF BB BF) from the start of the commit message: UTF-8 without BOM.
+sed -i '1s/^\xEF\xBB\xBF//' "$1"

@@ -94,6 +94,19 @@ def heat_replication(test: pd.DataFrame, train: pd.DataFrame, alpha: float = 0.0
               "spearman_rho_test", "p_value_test", "replicated"]]
 
 
+def loo_summary(loo: pd.DataFrame, hot: str = "Berlin 2025") -> pd.DataFrame:
+    """D34a: rho with all editions, without the hot edition, and the leave-one-out range, per label."""
+    rows = []
+    for lab, g in loo.groupby("label", sort=False):
+        one = g[g.left_out != "none"]
+        lo, hi = one.spearman_rho.idxmin(), one.spearman_rho.idxmax()
+        rows.append({"label": lab, "rho all editions": g.loc[g.left_out == "none", "spearman_rho"].iloc[0],
+                     f"rho without {hot}": one.loc[one.left_out == hot, "spearman_rho"].iloc[0],
+                     "lowest rho (left out)": f"{one.spearman_rho[lo]:.3f} ({one.left_out[lo]})",
+                     "highest rho (left out)": f"{one.spearman_rho[hi]:.3f} ({one.left_out[hi]})"})
+    return pd.DataFrame(rows)
+
+
 def build() -> str:
     conf = t("test_confirmatory")
     h3 = t("test_h3")
@@ -121,6 +134,9 @@ def build() -> str:
     v4_train = t("f6_v4_repeatability_train")
     d33 = t("test_d33_top10_capture")
     d33c = t("test_d33_comparisons")
+    loo = t("test_d34_heat_loo")
+    course = t("test_d34_course")
+    ovl = t("test_d34_top10_overlap")
     det = json.loads(project_path("outputs", "tables", "test_determinism.json").read_text(encoding="utf-8"))
 
     n_all = int(conf.loc[conf.test == "H1-a", "n"].iloc[0])
@@ -384,7 +400,27 @@ def build() -> str:
     a("- **D33 (approved 2026-11-30, after seeing the results):** same-size top-10 % capture, descriptive (§1). "
       "Computed by `python -m wall.evaluate_d33` from the saved predictions of the single pass (no model "
       "used or refitted); run twice with identical tables. The frozen-threshold captures stay the pre-specified "
-      "result.")
+      "result. Tie rule (fractional counting at the boundary) approved by the user.")
+    a("- **D34 (approved 2026-11-30, after seeing the results):** descriptive follow-ups on heat, hills and the "
+      "agreement between models (§4.1), computed by `python -m wall.evaluate_d34` (no model used or refitted).")
+    a("")
+
+    a("### 4.1 D34 — descriptive follow-ups (post-hoc)\n")
+    a("**(a) Heat (H7 V3): is the edition-level correlation carried by one or two hot editions?** Spearman ρ between "
+      "start temperature and wall rate per test edition, with all 25 editions, without Berlin 2025, and when each "
+      "edition is left out in turn. Per-edition rates: `test_d34_heat_editions.csv`.\n")
+    a(md_table(loo_summary(loo), 3))
+    a("")
+    a("No single edition carries the correlation: leaving out Berlin 2025 raises ρ for `wall_v2` and `wall_rel`, and "
+      "the lowest leave-one-out ρ stays close to the value with all editions. The non-replication of §2.12 stands. "
+      "This is an association between editions, not an effect of heat on runners.\n")
+    a("**(b) Hills (H7 V2): test ratio next to training (F6).** Replicated = both ratios on the same side of 1; "
+      "\"not applicable\" = the label cannot start on that segment. Marine Corps has no test edition.\n")
+    a(md_table(course, 3))
+    a("")
+    a("**(c) Agreement between models.** Share of the runners in model 1's top 10 % who are also in model 2's top "
+      "10 % (chance = 10 %), and rank correlation of the two scores, from the saved predictions.\n")
+    a(md_table(ovl, 3))
     a("")
 
     a("## 5. Limits to recall with every result\n")

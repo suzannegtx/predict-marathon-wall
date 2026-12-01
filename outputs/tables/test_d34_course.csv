@@ -1,0 +1,17 @@
+label,race,segment,ratio_train,ratio_test,replicated
+wall_smyth30,Boston,25_30,,,not applicable
+wall_smyth30,Boston,30_35,1.2634,1.4394,yes
+wall_smyth30,New York,20_25,,,not applicable
+wall_smyth30,New York,35_40,0.7067,0.6184,yes
+wall_smyth20,Boston,25_30,1.3659,1.2927,yes
+wall_smyth20,Boston,30_35,1.194,1.4936,yes
+wall_smyth20,New York,20_25,2.9019,3.111,yes
+wall_smyth20,New York,35_40,0.6908,0.6108,yes
+wall_v2,Boston,25_30,0.74,0.7852,yes
+wall_v2,Boston,30_35,0.9781,1.0335,no
+wall_v2,New York,20_25,,,not applicable
+wall_v2,New York,35_40,0.8852,0.8221,yes
+wall_felt30,Boston,25_30,,,not applicable
+wall_felt30,Boston,30_35,1.322,1.5044,yes
+wall_felt30,New York,20_25,,,not applicable
+wall_felt30,New York,35_40,0.5798,0.5987,yes

@@ -58,3 +58,11 @@ def test_heat_replication_flags_non_replication():
     test = pd.DataFrame(dict(label=["a", "b"], editions=[25, 25], spearman_rho=[0.49, 0.58], p_value=[0.01, 0.003]))
     r = TR.heat_replication(test, train).set_index("label")
     assert bool(r.loc["a", "replicated"]) and not bool(r.loc["b", "replicated"])
+
+
+def test_loo_summary():
+    loo = pd.DataFrame(dict(label=["a"] * 4, left_out=["none", "X 1", "Berlin 2025", "Y 2"],
+                            spearman_rho=[0.5, 0.4, 0.6, 0.55]))
+    s = TR.loo_summary(loo).iloc[0]
+    assert s["rho all editions"] == 0.5 and s["rho without Berlin 2025"] == 0.6
+    assert s["lowest rho (left out)"] == "0.400 (X 1)" and s["highest rho (left out)"] == "0.600 (Berlin 2025)"

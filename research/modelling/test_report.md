@@ -467,7 +467,52 @@ V2 — course: share of walls starting in hilly segments vs mean of flat segment
 
 ## 4. Decisions taken after the pass
 
-- **D33 (approved 2026-11-30, after seeing the results):** same-size top-10 % capture, descriptive (§1). Computed by `python -m wall.evaluate_d33` from the saved predictions of the single pass (no model used or refitted); run twice with identical tables. The frozen-threshold captures stay the pre-specified result.
+- **D33 (approved 2026-11-30, after seeing the results):** same-size top-10 % capture, descriptive (§1). Computed by `python -m wall.evaluate_d33` from the saved predictions of the single pass (no model used or refitted); run twice with identical tables. The frozen-threshold captures stay the pre-specified result. Tie rule (fractional counting at the boundary) approved by the user.
+- **D34 (approved 2026-11-30, after seeing the results):** descriptive follow-ups on heat, hills and the agreement between models (§4.1), computed by `python -m wall.evaluate_d34` (no model used or refitted).
+
+### 4.1 D34 — descriptive follow-ups (post-hoc)
+
+**(a) Heat (H7 V3): is the edition-level correlation carried by one or two hot editions?** Spearman ρ between start temperature and wall rate per test edition, with all 25 editions, without Berlin 2025, and when each edition is left out in turn. Per-edition rates: `test_d34_heat_editions.csv`.
+
+| label | rho all editions | rho without Berlin 2025 | lowest rho (left out) | highest rho (left out) |
+|---|---|---|---|---|
+| wall_v2 | 0.578 | 0.612 | 0.547 (Boston 2026) | 0.620 (Hamburg 2024) |
+| wall_rel | 0.502 | 0.577 | 0.460 (Eindhoven 2023) | 0.577 (Berlin 2025) |
+| wall_smyth30 | 0.486 | 0.505 | 0.451 (Amsterdam 2023) | 0.599 (New York 2025) |
+
+No single edition carries the correlation: leaving out Berlin 2025 raises ρ for `wall_v2` and `wall_rel`, and the lowest leave-one-out ρ stays close to the value with all editions. The non-replication of §2.12 stands. This is an association between editions, not an effect of heat on runners.
+
+**(b) Hills (H7 V2): test ratio next to training (F6).** Replicated = both ratios on the same side of 1; "not applicable" = the label cannot start on that segment. Marine Corps has no test edition.
+
+| label | race | segment | ratio_train | ratio_test | replicated |
+|---|---|---|---|---|---|
+| wall_smyth30 | Boston | 25_30 | — | — | not applicable |
+| wall_smyth30 | Boston | 30_35 | 1.263 | 1.439 | yes |
+| wall_smyth30 | New York | 20_25 | — | — | not applicable |
+| wall_smyth30 | New York | 35_40 | 0.707 | 0.618 | yes |
+| wall_smyth20 | Boston | 25_30 | 1.366 | 1.293 | yes |
+| wall_smyth20 | Boston | 30_35 | 1.194 | 1.494 | yes |
+| wall_smyth20 | New York | 20_25 | 2.902 | 3.111 | yes |
+| wall_smyth20 | New York | 35_40 | 0.691 | 0.611 | yes |
+| wall_v2 | Boston | 25_30 | 0.740 | 0.785 | yes |
+| wall_v2 | Boston | 30_35 | 0.978 | 1.034 | no |
+| wall_v2 | New York | 20_25 | — | — | not applicable |
+| wall_v2 | New York | 35_40 | 0.885 | 0.822 | yes |
+| wall_felt30 | Boston | 25_30 | — | — | not applicable |
+| wall_felt30 | Boston | 30_35 | 1.322 | 1.504 | yes |
+| wall_felt30 | New York | 20_25 | — | — | not applicable |
+| wall_felt30 | New York | 35_40 | 0.580 | 0.599 | yes |
+
+**(c) Agreement between models.** Share of the runners in model 1's top 10 % who are also in model 2's top 10 % (chance = 10 %), and rank correlation of the two scores, from the saved predictions.
+
+| label | population | model_1 | model_2 | runners | top_share | common_share | chance | spearman_scores |
+|---|---|---|---|---|---|---|---|---|
+| wall_smyth30 | all | M1 | M2 | 784,267 | 0.100 | 0.820 | 0.100 | 0.955 |
+| wall_smyth30 | history | M1 | M2 | 261,100 | 0.100 | 0.823 | 0.100 | 0.960 |
+| wall_smyth30 | history | M1-H | M2-H | 261,100 | 0.100 | 0.819 | 0.100 | 0.956 |
+| wall_v2 | all | M1 | M2 | 784,267 | 0.100 | 0.844 | 0.100 | 0.959 |
+| wall_v2 | history | M1 | M2 | 261,100 | 0.100 | 0.842 | 0.100 | 0.959 |
+| wall_v2 | history | M1-H | M2-H | 261,100 | 0.100 | 0.829 | 0.100 | 0.947 |
 
 ## 5. Limits to recall with every result
 

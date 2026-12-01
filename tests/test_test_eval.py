@@ -121,3 +121,27 @@ def test_m1_ame_signs():
     drift = a[a.feature == "drift_15_20_vs_5_10"]["ame"].iloc[0]
     assert drift > 0.05
     assert {"sex", "age_band_common", "race"} <= set(a.feature)
+
+
+def test_top_overlap():
+    p = np.arange(100, dtype=float)
+    assert TE.top_overlap(p, p) == 1.0
+    assert TE.top_overlap(p, -p) == 0.0
+    q = p.copy(); q[99], q[0] = q[0], q[99]          # one runner swapped out of the top 10
+    assert TE.top_overlap(p, q) == pytest.approx(0.9)
+
+
+def test_edition_rates_and_loo():
+    t = pd.DataFrame(dict(race=list("AABBCCDD"), year=[1] * 8, temp_c=[5, 5, 10, 10, 15, 15, 20, 20],
+                          w=[0, 0, 0, 1, 1, 0, 1, 1]))
+    eds = TE.edition_rates(t, ["w"])
+    assert list(eds.w) == [0, 0.5, 0.5, 1.0] and list(eds.runners) == [2, 2, 2, 2]
+    loo = TE.rho_leave_one_out(eds, "w")
+    assert len(loo) == 5 and loo.left_out.iloc[0] == "none" and loo.spearman_rho.iloc[0] > 0.9
+
+
+def test_course_replication():
+    tr = pd.DataFrame(dict(label=["a", "a", "a"], race=["B", "B", "N"], segment=["1", "2", "3"], ratio=[1.3, np.nan, 0.7]))
+    te = pd.DataFrame(dict(label=["a", "a", "a"], race=["B", "B", "N"], segment=["1", "2", "3"], ratio=[1.4, np.nan, 1.1]))
+    r = TE.course_replication(te, tr)
+    assert list(r.replicated) == ["yes", "not applicable", "no"]

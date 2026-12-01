@@ -90,6 +90,45 @@ class TopShare:
         return float((y_above + frac * y_blk) / cy[-1])
 
 
+def top_overlap(p1, p2, share: float = 0.1) -> float:
+    """D34c: share of the runners in model 1's top `share` who are also in model 2's top `share`
+    (top k = round(share x n) runners by score, stable order). Chance level = share."""
+    p1, p2 = np.asarray(p1, dtype="float64"), np.asarray(p2, dtype="float64")
+    k = int(round(share * len(p1)))
+    a = np.argsort(-p1, kind="stable")[:k]
+    b = np.argsort(-p2, kind="stable")[:k]
+    return float(len(np.intersect1d(a, b, assume_unique=True)) / k)
+
+
+def edition_rates(t: pd.DataFrame, labels: list[str], edition_cols=("race", "year")) -> pd.DataFrame:
+    """D34a: per edition, start temperature, number of runners and wall rate of each label."""
+    g = t.groupby(list(edition_cols))
+    out = g.agg(temp_c=("temp_c", "first"), runners=("temp_c", "size"), **{l: (l, "mean") for l in labels})
+    return out.reset_index().dropna(subset=["temp_c"])
+
+
+def rho_leave_one_out(eds: pd.DataFrame, label: str) -> pd.DataFrame:
+    """D34a: Spearman rho (temperature vs wall rate) on all editions, then without each edition in turn."""
+    from scipy.stats import spearmanr
+    rows = [dict(left_out="none", spearman_rho=spearmanr(eds["temp_c"], eds[label])[0])]
+    for i in range(len(eds)):
+        e = eds.drop(index=eds.index[i])
+        rows.append(dict(left_out=f"{eds['race'].iloc[i]} {eds['year'].iloc[i]}",
+                         spearman_rho=spearmanr(e["temp_c"], e[label])[0]))
+    return pd.DataFrame(rows).assign(label=label)
+
+
+def course_replication(test: pd.DataFrame, train: pd.DataFrame) -> pd.DataFrame:
+    """D34b: V2 ratio (share of onsets on a climb / mean share on the same segment in flat races), test vs
+    training. Replicated = both ratios on the same side of 1; not applicable when no onset is possible
+    on that segment for the label (ratio undefined in both periods)."""
+    k = ["label", "race", "segment"]
+    m = train.dropna(subset=["race"]).merge(test.dropna(subset=["race"]), on=k, suffixes=("_train", "_test"))
+    ok = m.ratio_train.notna() & m.ratio_test.notna()
+    m["replicated"] = np.where(ok, np.where((m.ratio_train > 1) == (m.ratio_test > 1), "yes", "no"), "not applicable")
+    return m[[*k, "ratio_train", "ratio_test", "replicated"]]
+
+
 def p_value(deltas) -> float:
     """D32a: 2 x share of resamples with delta <= 0, capped at 1."""
     d = np.asarray(deltas, dtype="float64")
