@@ -47,6 +47,25 @@ def _texts(cell: dict) -> list[str]:
     return out
 
 
+def write_notebook(cells: list, out: Path, execute: bool = False, timeout: int = 600) -> list[str]:
+    """Writes a notebook built by scripts/build_notebook_*.py; with `execute`, runs it in place (below-normal
+    priority, few BLAS threads) and returns the problems found by `check_notebook` (empty list = clean)."""
+    import os
+    import nbformat as nbf
+    nb = nbf.v4.new_notebook(cells=cells, metadata={
+        "kernelspec": {"name": "python3", "display_name": "Python 3", "language": "python"},
+        "language_info": {"name": "python"}})
+    if execute:
+        from nbclient import NotebookClient
+        from wall.runctl import set_low_priority
+        os.environ.update(OMP_NUM_THREADS="2", OPENBLAS_NUM_THREADS="2", MKL_NUM_THREADS="2")
+        set_low_priority()
+        NotebookClient(nb, timeout=timeout, kernel_name="python3",
+                       resources={"metadata": {"path": str(Path(out).parent)}}).execute()
+    nbf.write(nb, out)
+    return check_notebook(out) if execute else []
+
+
 def check_notebook(path: Path | str) -> list[str]:
     """Problems found in the saved outputs (empty list = clean)."""
     nb = json.loads(Path(path).read_text(encoding="utf-8"))

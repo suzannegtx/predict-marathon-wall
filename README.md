@@ -85,6 +85,28 @@ pytest
 pip install -r requirements.lock.txt && pip install -e .
 ```
 
+## Regenerating the notebooks
+
+Notebooks 01 and 02 are built from scripts and only read aggregated tables of `outputs/tables/`, so they run in
+seconds. From the repository root, with the package installed:
+
+```bash
+python scripts/build_notebook_01.py --execute    # notebooks/01_validation.ipynb
+python scripts/build_notebook_02.py --execute    # notebooks/02_results.ipynb
+```
+
+Without `--execute` the scripts write the cells only. With it, they run the notebook in place and check the saved
+outputs for row-level content (`wall.nb.check_notebook`); the script exits with an error if anything is found.
+
+## Commit messages
+
+Commit messages are UTF-8 without BOM. A versioned hook strips a BOM if one slips in (some Windows tools add
+one); enable it once per clone:
+
+```bash
+git config core.hooksPath .githooks
+```
+
 ## Leakage policy (short version)
 
 A feature is allowed only if it was knowable at 20 km or before the start. Every feature declares `available_at_km`; `tests/test_no_leakage.py` fails if any feature exceeds 20. Preprocessing and calibration are fitted inside training folds; test editions are evaluated once.
