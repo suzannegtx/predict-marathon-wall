@@ -1,0 +1,142 @@
+{
+ "tables": 26,
+ "identical_tables": 26,
+ "files_only_in_rerun": [],
+ "predictions_identical": {
+  "test_core.parquet": true,
+  "test_external.parquet": true
+ },
+ "all_identical": true,
+ "files": [
+  {
+   "file": "test_b2_drift_bands.csv",
+   "sha256": "73120dcd927f2ebe59ff01392d832341aa0657dc60e97232ca09f4be6f03aafe",
+   "identical": true
+  },
+  {
+   "file": "test_bootstrap_resamples.csv",
+   "sha256": "f1da04c9ef39370ca219c878ba43bea01d4880eceb85a382d97a29e8e46e577e",
+   "identical": true
+  },
+  {
+   "file": "test_calibration_bins.csv",
+   "sha256": "ad049b9a9145680d0f14ed1f44323ca6d4d20eae436cc189f7e6c259e0be16b7",
+   "identical": true
+  },
+  {
+   "file": "test_confirmatory.csv",
+   "sha256": "b5a1428f381b522f27ab88fbb087759180873eea3bee11fe7f87937a156ada19",
+   "identical": true
+  },
+  {
+   "file": "test_curves.csv",
+   "sha256": "761d332a9e010b1d862d6917f5674c5f6c2bbfdf3b180f5e3d18397777f0680e",
+   "identical": true
+  },
+  {
+   "file": "test_decision_curves.csv",
+   "sha256": "09f988a5474753e87995bffe4447c7263e80db548c11ff1ad7547280f6f6c1a0",
+   "identical": true
+  },
+  {
+   "file": "test_external.csv",
+   "sha256": "d7710d15e203226daf9aa22c42eabcdde6ac902272de288eb1b2f8761c0f4628",
+   "identical": true
+  },
+  {
+   "file": "test_external_by_edition.csv",
+   "sha256": "c5d34b468283056beb849927e6dd11be9b0de42990fc23419a0f54cd451ca1d6",
+   "identical": true
+  },
+  {
+   "file": "test_h3.csv",
+   "sha256": "a9178c5cf19e9e99bb73640d15d3c80d5c6070076bd1e8400135cd08829bbe0f",
+   "identical": true
+  },
+  {
+   "file": "test_h4a_editions.csv",
+   "sha256": "edf4743ef7fefdcff2ac5d3fc94c1812db82b3ae6dc682deba7e24584610139d",
+   "identical": true
+  },
+  {
+   "file": "test_h4a_spearman.csv",
+   "sha256": "7866f1a5836b2fbd3c86394233c4fad07fd0ca2d994920d154c74f485902ceab",
+   "identical": true
+  },
+  {
+   "file": "test_h5.csv",
+   "sha256": "de8a569d10c6199f28e0c506fbbaf5d145a332589cbf206a2218d6c54e7b7354",
+   "identical": true
+  },
+  {
+   "file": "test_h7_v2_course.csv",
+   "sha256": "5b5c92f831aed64292427a880e99ca5d17cf43f1cab8bdf6e0caf96a8610edc7",
+   "identical": true
+  },
+  {
+   "file": "test_h7_v2_exceedance.csv",
+   "sha256": "f849c0f9527da3fd106b00f6f6e9811a318c5446fd0150501592ecb58a06568e",
+   "identical": true
+  },
+  {
+   "file": "test_h7_v3_heat_bands.csv",
+   "sha256": "8ef5632c3a2d1a14b7dcf7e01155af734f60a591db6f40354f85d1a4587e9a27",
+   "identical": true
+  },
+  {
+   "file": "test_h7_v3_heat_edition_rho.csv",
+   "sha256": "d8f985f76e63161c89d087b044a1d5dddefe7b048bda7d7a8d07309f056e880e",
+   "identical": true
+  },
+  {
+   "file": "test_h7_v4_repeatability.csv",
+   "sha256": "c415a4a6ea74c6549bf13388afeaaec5ab71057dfc5b7931ad424afebe1d6d13",
+   "identical": true
+  },
+  {
+   "file": "test_interpretation_agreement.csv",
+   "sha256": "eec6ab717361dfaa121ebf14e0e4af5786803184e49fc57c72848267965a3902",
+   "identical": true
+  },
+  {
+   "file": "test_interpretation_blocks.csv",
+   "sha256": "0588cbfa8d527388ed2bb9c87cfff94666ccf92918824405819a5f1d76c254c1",
+   "identical": true
+  },
+  {
+   "file": "test_interpretation_features.csv",
+   "sha256": "a199bdf29adf826fb7c3a10bbcbf7028142fb7e58d8bac8de94de7a67907207a",
+   "identical": true
+  },
+  {
+   "file": "test_interpretation_signs.csv",
+   "sha256": "4f6385ab8fd2f67aa18fc81c8d79c91413f307816f880127d9393c3fcaa77d90",
+   "identical": true
+  },
+  {
+   "file": "test_m1_marginal_effects.csv",
+   "sha256": "5413c94f4fb82a4d31af245374c084a900765c7eaede5d3778e52bafefd3a3a0",
+   "identical": true
+  },
+  {
+   "file": "test_m3_exceedance.csv",
+   "sha256": "c8de070a8583a4178a1e45db6ede39bbd36af926513b20035d16b077879aae2e",
+   "identical": true
+  },
+  {
+   "file": "test_m3_quantiles.csv",
+   "sha256": "fd097fb3108c6e51c625de8f4499ec3ebe1af6ddd401e64378ae044165d67c72",
+   "identical": true
+  },
+  {
+   "file": "test_metrics.csv",
+   "sha256": "25894efc83cbbd4a8b6b5d35d14dc1ff9a6ad43cd743485e70640e7013c66587",
+   "identical": true
+  },
+  {
+   "file": "test_metrics_by_race.csv",
+   "sha256": "80ed6742fa595d30d6710023c9f28a577c073eb48f332c0934eba8c3393d4b5c",
+   "identical": true
+  }
+ ]
+}

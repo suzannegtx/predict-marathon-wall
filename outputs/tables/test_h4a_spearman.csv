@@ -1,0 +1,29 @@
+model,label,population,editions,n_editions,spearman_rho,p_value
+B0,wall_smyth30,all,all editions,25,0.48556058581609823,0.01387155357898791
+B0,wall_smyth30,all,without editions outside the range,24,0.5045716101415265,0.011921437186147
+B1,wall_smyth30,all,all editions,25,0.3946864396998419,0.050878710644345244
+B1,wall_smyth30,all,without editions outside the range,24,0.4018288146338473,0.05160661692581327
+M1,wall_smyth30,all,all editions,25,-0.00308047952936462,0.9883402624654444
+M1,wall_smyth30,all,without editions outside the range,24,0.12712244189933197,0.5538946469845568
+M2 (raw),wall_smyth30,all,all editions,25,-0.00154023976468231,0.994169986013374
+M2 (raw),wall_smyth30,all,without editions outside the range,24,0.12886384521302144,0.5484322895732964
+M2 (Platt),wall_smyth30,all,all editions,25,0.15479409635057217,0.46001815544806157
+M2 (Platt),wall_smyth30,all,without editions outside the range,24,0.29255575669983247,0.16535427506806352
+M1-H,wall_smyth30,history,all editions,25,-0.010011558470435014,0.9621178847102687
+M1-H,wall_smyth30,history,without editions outside the range,24,0.10883770710559244,0.6126895490472638
+M2-H (Platt),wall_smyth30,history,all editions,25,0.25953040034896924,0.2102718458312115
+M2-H (Platt),wall_smyth30,history,without editions outside the range,24,0.39573390303593414,0.05559729325697412
+B0,wall_v2,all,all editions,25,0.5906819497556659,0.0018783467782415328
+B0,wall_v2,all,without editions outside the range,24,0.6260344912713678,0.001066573881136153
+B1,wall_v2,all,all editions,25,0.3292262497008438,0.10804898643964168
+B1,wall_v2,all,without editions outside the range,24,0.3313019804294234,0.11377823221784948
+M1,wall_v2,all,all editions,25,0.05506357158739258,0.7937680745583291
+M1,wall_v2,all,without editions outside the range,24,0.17979989213843872,0.40051792216831666
+M2 (raw),wall_v2,all,all editions,25,0.10011558470435014,0.633967849495903
+M2 (raw),wall_v2,all,without editions outside the range,24,0.23073593906385598,0.27803318647545194
+M2 (Platt),wall_v2,all,all editions,25,0.11128232299829689,0.5964065793000357
+M2 (Platt),wall_v2,all,without editions outside the range,24,0.2433611130881047,0.2518334931771986
+M1-H,wall_v2,history,all editions,25,0.01232191811745848,0.9533842750633603
+M1-H,wall_v2,history,without editions outside the range,24,0.13147595018355568,0.5402854621957862
+M2-H (Platt),wall_v2,history,all editions,25,-0.04697731282281045,0.8235479613898512
+M2-H (Platt),wall_v2,history,without editions outside the range,24,0.06356122094966599,0.7679476062467461

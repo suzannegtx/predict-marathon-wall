@@ -1,0 +1,6 @@
+label,editions,spearman_rho,p_value
+wall_smyth30,25,0.4856,0.0139
+wall_smyth20,25,0.4775,0.0158
+wall_v2,25,0.5784,0.0025
+wall_rel,25,0.5021,0.0105
+wall_felt30,25,0.4143,0.0395
