@@ -58,6 +58,38 @@ def weighted_capture(y, p, threshold: float, w) -> float:
     return float((w * y * f).sum() / (w * y).sum())
 
 
+class TopShare:
+    """D33: share of walls captured by the top `share` of (weighted) runners ranked by score.
+
+    The score order is computed once; each call with new weights (bootstrap draws) costs two cumulative
+    sums. Ties at the boundary are included fractionally, so exactly `share` of the weighted runners
+    is flagged: this is the expected capture under random tie-breaking (B1 has few distinct values)."""
+
+    def __init__(self, y, p, ed, share: float = 0.1):
+        order = np.argsort(-np.asarray(p, dtype="float64"), kind="stable")
+        s = np.asarray(p, dtype="float64")[order]
+        self.y = np.asarray(y, dtype="float64")[order]
+        self.ed = np.asarray(ed)[order]
+        self.share = share
+        new = np.r_[True, s[1:] != s[:-1]]
+        starts = np.flatnonzero(new)
+        ends = np.r_[starts[1:] - 1, len(s) - 1]
+        block = np.cumsum(new) - 1
+        self.start, self.end = starts[block], ends[block]
+
+    def capture(self, w_edition=None) -> float:
+        w = np.ones(len(self.y)) if w_edition is None else np.asarray(w_edition, dtype="float64")[self.ed]
+        cw, cy = np.cumsum(w), np.cumsum(w * self.y)
+        target = self.share * cw[-1]
+        k = min(int(np.searchsorted(cw, target)), len(cw) - 1)
+        a, b = self.start[k], self.end[k]
+        w_above = cw[a - 1] if a > 0 else 0.0
+        y_above = cy[a - 1] if a > 0 else 0.0
+        w_blk, y_blk = cw[b] - w_above, cy[b] - y_above
+        frac = (target - w_above) / w_blk if w_blk > 0 else 0.0
+        return float((y_above + frac * y_blk) / cy[-1])
+
+
 def p_value(deltas) -> float:
     """D32a: 2 x share of resamples with delta <= 0, capped at 1."""
     d = np.asarray(deltas, dtype="float64")

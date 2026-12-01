@@ -84,6 +84,16 @@ def decision_summary(dc: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(out).astype({"points_above_reference": "Int64"})
 
 
+def heat_replication(test: pd.DataFrame, train: pd.DataFrame, alpha: float = 0.05) -> pd.DataFrame:
+    """H7 V3: edition-level Spearman rho (temperature vs wall rate), test vs training (F6), per label.
+    Replicated = same sign and same side of alpha in both periods."""
+    m = train.merge(test, on="label", suffixes=("_train", "_test"))
+    m["replicated"] = ((np.sign(m.spearman_rho_train) == np.sign(m.spearman_rho_test))
+                       & ((m.p_value_train < alpha) == (m.p_value_test < alpha)))
+    return m[["label", "editions_train", "spearman_rho_train", "p_value_train", "editions_test",
+              "spearman_rho_test", "p_value_test", "replicated"]]
+
+
 def build() -> str:
     conf = t("test_confirmatory")
     h3 = t("test_h3")
@@ -107,6 +117,10 @@ def build() -> str:
     v3b = t("test_h7_v3_heat_bands")
     v3r = t("test_h7_v3_heat_edition_rho")
     v4 = t("test_h7_v4_repeatability")
+    v3r_train = t("f6_v3_heat_edition_rho_train")
+    v4_train = t("f6_v4_repeatability_train")
+    d33 = t("test_d33_top10_capture")
+    d33c = t("test_d33_comparisons")
     det = json.loads(project_path("outputs", "tables", "test_determinism.json").read_text(encoding="utf-8"))
 
     n_all = int(conf.loc[conf.test == "H1-a", "n"].iloc[0])
@@ -175,7 +189,24 @@ def build() -> str:
       "thresholds flag far fewer than 10 % of test runners for M1 and M1-H, while B1 flags about 12 % "
       f"(prevalence of `wall_smyth30`: {pct(t_prev)} in test vs {pct(v_prev)} in validation, where the "
       "thresholds were set). The Δ captured of H1-a therefore compares groups of very different sizes and is "
-      "not a like-for-like comparison of the top 10 %. See §4 (proposed D33).\n")
+      "not a like-for-like comparison of the top 10 %. D33 below adds the same-size comparison.\n")
+
+    a("**Same-size comparison: the 10 % of test runners with the highest score (D33, post-hoc).** Decided on "
+      "2026-11-30 after seeing the results above, descriptive, no p-value. For each model, the 10 % of test runners "
+      "with the highest score are flagged (ties at the boundary counted fractionally); 95 % CI from the same 2,000 "
+      "edition resamples, the top 10 % being recomputed in each resample. Chance = 10 % of the walls.\n")
+    dt = d33.assign(ci=[f"[{pct(lo)}, {pct(hi)}]" for lo, hi in zip(d33.ci_low, d33.ci_high)],
+                    captured=[pct(v) for v in d33.walls_captured])
+    a(md_table(dt[["model", "label", "population", "n", "walls", "captured", "ci"]].rename(
+        columns={"captured": "walls captured by the top 10 %", "ci": "95 % CI"}), 3))
+    a("")
+    ct = d33c.assign(comparison=d33c.model + " vs " + d33c.reference,
+                     cm=[pct(v) for v in d33c.captured_model], cr=[pct(v) for v in d33c.captured_reference],
+                     d=[pp(v) for v in d33c.delta],
+                     ci=[f"[{pp(lo)}, {pp(hi)}]" for lo, hi in zip(d33c.ci_low, d33c.ci_high)])
+    a(md_table(ct[["family", "test", "label", "population", "comparison", "cm", "cr", "d", "ci"]].rename(
+        columns={"cm": "model", "cr": "reference", "d": "Δ captured", "ci": "95 % CI"}), 3))
+    a("")
 
     # ------------------------------------------------------------------ exploratory
     a("## 2. Exploratory analyses (plan v1 §7, no correction for multiplicity)\n")
@@ -300,11 +331,27 @@ def build() -> str:
       "wall rate:\n")
     a(md_table(v3b, 3))
     a("")
-    a(md_table(v3r, 3))
+    hr = heat_replication(v3r, v3r_train)
+    a("Edition-level ρ on test editions next to the same statistic on training editions (F6). \"Replicated\" = same "
+      "sign and same side of p = 0.05 in both periods.\n")
+    a(md_table(hr, 3))
     a("")
+    nr = hr[~hr.replicated]
+    if len(nr):
+        a("**Non-replication.** " + "; ".join(
+            f"`{r.label}`: ρ = {r.spearman_rho_test:.2f} on {int(r.editions_test)} test editions vs "
+            f"{r.spearman_rho_train:.2f} on {int(r.editions_train)} training editions"
+            for r in nr.itertuples()) +
+            ". On training editions the peer-relative labels looked almost insensitive to heat, unlike the absolute "
+            "labels; on test editions they are as heat-related as the absolute labels. With 25 editions (and a wall "
+            "rate per temperature band that does not rise steadily for `wall_v2`), this is reported as a "
+            "non-replication of the training pattern, not as a new finding.\n")
     a("V4 — repeatability: probability of a wall at the next test edition given a wall (or none) at the previous "
       "one, same runner:\n")
     a(md_table(v4, 3))
+    a("")
+    a("Same statistic on training editions (F6):\n")
+    a(md_table(v4_train, 3))
     a("")
     a("V2 — course: share of walls starting in hilly segments vs mean of flat segments (Boston, New York):\n")
     a(md_table(v2c, 3))
@@ -316,7 +363,8 @@ def build() -> str:
     a("## 3. Deviations and incidents\n")
     a("- **No model modified, one pass.** No code change after the pass; the two runs are identical (above). "
       "Run times: 2,239 s and 3,082 s (bootstrap ≈ 1,400 s each).")
-    a("- **B1 decile on runners with history (minor, found before the pass on validation data).** The validation "
+    a("- **Known deviation, identified before the pass (recorded in the protocol decision log): B1 decile on runners "
+      "with history.** No effect on the confirmatory tests. The validation "
       "report computed the t20 decile of B1 among runners with history only; the test pass computes it on the whole "
       "edition field, which is B1's definition. B1-history test numbers therefore differ in definition from the "
       "B1-history validation numbers, and the frozen B1-history threshold (validation definition) is applied to "
@@ -324,16 +372,19 @@ def build() -> str:
       "runners with history.")
     a("- **Frozen thresholds do not flag 10 % of test runners for `wall_smyth30`.** Not a deviation (D32 b "
       "applies the validation thresholds), but it changes the meaning of the plan's \"top 10 %\" effect size; "
-      "see §4.")
+      "hence D33 (§1), decided after seeing the results.")
     a("- Berlin 2025 (19.8 °C) is the only main test edition outside the training temperature range; it is "
       "included in every result and shown separately (§2.1, §2.3).")
+    a("- **Erratum (typo) in earlier outputs.** The validation report, notebook 01 and the stop-3 summary called "
+      "the two hot validation editions *under*-predicted (O/E 0.68, 0.84); O/E < 1 means fewer walls observed than "
+      "predicted, i.e. *over*-predicted. Wording corrected; recorded in the protocol decision log.")
     a("")
 
-    a("## 4. Open point proposed to the user\n")
-    a("- **Proposed D33 (not applied, nothing computed):** in addition to the frozen-threshold captures (kept as the "
-      "pre-specified result), report descriptively the share of walls captured by the 10 % of test runners with "
-      "the highest score of each model (threshold set on the test scores themselves), so that the plan's "
-      "\"top 10 %\" effect size compares groups of equal size. Stated as decided after seeing the results.")
+    a("## 4. Decisions taken after the pass\n")
+    a("- **D33 (approved 2026-11-30, after seeing the results):** same-size top-10 % capture, descriptive (§1). "
+      "Computed by `python -m wall.evaluate_d33` from the saved predictions of the single pass (no model "
+      "used or refitted); run twice with identical tables. The frozen-threshold captures stay the pre-specified "
+      "result.")
     a("")
 
     a("## 5. Limits to recall with every result\n")

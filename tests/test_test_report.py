@@ -51,3 +51,10 @@ def test_determinism_compare(tmp_path):
     (b / "test_x.csv").write_text("x\n1\n", encoding="utf-8")
     f.assign(p=f.p + 1e-12).to_parquet(pb / "test_core.parquet")
     assert not DT.compare(a, b, pa, pb)["all_identical"]
+
+
+def test_heat_replication_flags_non_replication():
+    train = pd.DataFrame(dict(label=["a", "b"], editions=[78, 78], spearman_rho=[0.45, 0.12], p_value=[0.0, 0.30]))
+    test = pd.DataFrame(dict(label=["a", "b"], editions=[25, 25], spearman_rho=[0.49, 0.58], p_value=[0.01, 0.003]))
+    r = TR.heat_replication(test, train).set_index("label")
+    assert bool(r.loc["a", "replicated"]) and not bool(r.loc["b", "replicated"])

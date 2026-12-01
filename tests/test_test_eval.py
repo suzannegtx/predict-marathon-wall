@@ -42,6 +42,20 @@ def test_weighted_capture():
     assert TE.weighted_capture(y, p, 0.5, np.array([1, 2, 1, 0])) == pytest.approx(1 / 3)
 
 
+def test_top_share_capture():
+    y = np.array([1, 0, 1, 0, 1, 0, 0, 0, 0, 1])
+    p = np.arange(10, 0, -1) / 10                        # strictly decreasing
+    ts = TE.TopShare(y, p, np.zeros(10, int), share=0.2)
+    assert ts.capture() == pytest.approx(1 / 4)          # top 2 runners hold 1 of 4 walls
+    ts = TE.TopShare(y, np.r_[0.9, 0.9, 0.9, 0.9, np.zeros(6)], np.zeros(10, int), share=0.2)
+    assert ts.capture() == pytest.approx(0.5 * 2 / 4)    # tie block of 4 (2 walls), half of it flagged
+    ed = np.r_[np.zeros(5, int), np.ones(5, int)]
+    ts = TE.TopShare(y, p, ed, share=0.2)
+    rep = np.r_[np.arange(5), np.arange(5), np.arange(5, 10)]   # edition 0 drawn twice
+    ref = TE.TopShare(y[rep], p[rep], np.zeros(15, int), share=0.2).capture()
+    assert ts.capture(np.array([2, 1])) == pytest.approx(ref)
+
+
 def test_p_value_ci_holm():
     assert TE.p_value([0.1, 0.2, -0.1, 0.0]) == 1.0
     assert TE.p_value([0.1, 0.2, 0.3, -0.1]) == 0.5

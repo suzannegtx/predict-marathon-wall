@@ -30,7 +30,43 @@ Family of four tests, Holm correction, α = 0.05. Uncertainty: cluster bootstrap
 | H2-a | 0.016 | [0.011, 0.020] | 2.8 % | 7.6 % | 63.7 % | 2.7 % | 6.9 % | 58.9 % | +0.7 pts | [-0.1 pts, +1.7 pts] |
 | H2-b | 0.026 | [0.022, 0.032] | 8.7 % | 32.1 % | 13.1 % | 9.5 % | 29.1 % | 10.8 % | +3.0 pts | [+0.6 pts, +5.3 pts] |
 
-"Walls captured" = share of all walls of the population that occur among flagged runners; "precision" = share of flagged runners who hit the wall; Δ in percentage points (pts). For `wall_smyth30`, the frozen thresholds flag far fewer than 10 % of test runners for M1 and M1-H, while B1 flags about 12 % (prevalence of `wall_smyth30`: 24.7 % in test vs 31.8 % in validation, where the thresholds were set). The Δ captured of H1-a therefore compares groups of very different sizes and is not a like-for-like comparison of the top 10 %. See §4 (proposed D33).
+"Walls captured" = share of all walls of the population that occur among flagged runners; "precision" = share of flagged runners who hit the wall; Δ in percentage points (pts). For `wall_smyth30`, the frozen thresholds flag far fewer than 10 % of test runners for M1 and M1-H, while B1 flags about 12 % (prevalence of `wall_smyth30`: 24.7 % in test vs 31.8 % in validation, where the thresholds were set). The Δ captured of H1-a therefore compares groups of very different sizes and is not a like-for-like comparison of the top 10 %. D33 below adds the same-size comparison.
+
+**Same-size comparison: the 10 % of test runners with the highest score (D33, post-hoc).** Decided on 2026-11-30 after seeing the results above, descriptive, no p-value. For each model, the 10 % of test runners with the highest score are flagged (ties at the boundary counted fractionally); 95 % CI from the same 2,000 edition resamples, the top 10 % being recomputed in each resample. Chance = 10 % of the walls.
+
+| model | label | population | n | walls | walls captured by the top 10 % | 95 % CI |
+|---|---|---|---|---|---|---|
+| B1 | wall_smyth30 | all | 784,267 | 193,919 | 16.3 % | [15.3 %, 17.3 %] |
+| B2 | wall_smyth30 | all | 784,267 | 193,919 | 19.6 % | [17.8 %, 21.8 %] |
+| M1 | wall_smyth30 | all | 784,267 | 193,919 | 23.0 % | [19.9 %, 26.7 %] |
+| M2 | wall_smyth30 | all | 784,267 | 193,919 | 24.1 % | [21.7 %, 27.1 %] |
+| B1 | wall_smyth30 | history | 261,100 | 60,430 | 17.9 % | [16.8 %, 19.0 %] |
+| B2 | wall_smyth30 | history | 261,100 | 60,430 | 19.9 % | [17.8 %, 22.3 %] |
+| M1 | wall_smyth30 | history | 261,100 | 60,430 | 23.4 % | [20.2 %, 27.7 %] |
+| M2 | wall_smyth30 | history | 261,100 | 60,430 | 24.6 % | [21.9 %, 28.1 %] |
+| M1-H | wall_smyth30 | history | 261,100 | 60,430 | 24.7 % | [21.3 %, 29.6 %] |
+| M2-H | wall_smyth30 | history | 261,100 | 60,430 | 26.6 % | [23.9 %, 30.1 %] |
+| B1 | wall_v2 | all | 784,267 | 31,368 | 17.0 % | [15.7 %, 18.1 %] |
+| B2 | wall_v2 | all | 784,267 | 31,368 | 13.7 % | [12.3 %, 15.7 %] |
+| M1 | wall_v2 | all | 784,267 | 31,368 | 31.7 % | [29.8 %, 33.2 %] |
+| M2 | wall_v2 | all | 784,267 | 31,368 | 32.2 % | [30.2 %, 33.8 %] |
+| B1 | wall_v2 | history | 261,100 | 9,265 | 16.4 % | [15.5 %, 17.1 %] |
+| B2 | wall_v2 | history | 261,100 | 9,265 | 13.1 % | [11.5 %, 15.2 %] |
+| M1 | wall_v2 | history | 261,100 | 9,265 | 30.3 % | [28.3 %, 32.3 %] |
+| M2 | wall_v2 | history | 261,100 | 9,265 | 31.4 % | [29.1 %, 33.2 %] |
+| M1-H | wall_v2 | history | 261,100 | 9,265 | 35.1 % | [33.1 %, 37.2 %] |
+| M2-H | wall_v2 | history | 261,100 | 9,265 | 36.2 % | [34.1 %, 38.0 %] |
+
+| family | test | label | population | comparison | model | reference | Δ captured | 95 % CI |
+|---|---|---|---|---|---|---|---|---|
+| confirmatory | H1-a | wall_smyth30 | all | M1 vs B1 | 23.0 % | 16.3 % | +6.7 pts | [+3.7 pts, +10.3 pts] |
+| confirmatory | H1-b | wall_v2 | all | M1 vs B1 | 31.7 % | 17.0 % | +14.7 pts | [+12.4 pts, +16.8 pts] |
+| confirmatory | H2-a | wall_smyth30 | history | M1-H vs M1 | 24.7 % | 23.4 % | +1.3 pts | [+0.8 pts, +2.1 pts] |
+| confirmatory | H2-b | wall_v2 | history | M1-H vs M1 | 35.1 % | 30.3 % | +4.8 pts | [+3.9 pts, +5.9 pts] |
+| H3 | H3 | wall_smyth30 | all | M2 vs M1 | 24.1 % | 23.0 % | +1.1 pts | [+0.1 pts, +2.1 pts] |
+| H3 | H3 | wall_v2 | all | M2 vs M1 | 32.2 % | 31.7 % | +0.5 pts | [+0.1 pts, +0.9 pts] |
+| H3 | H3-H | wall_smyth30 | history | M2-H vs M1-H | 26.6 % | 24.7 % | +1.9 pts | [+0.3 pts, +3.0 pts] |
+| H3 | H3-H | wall_v2 | history | M2-H vs M1-H | 36.2 % | 35.1 % | +1.1 pts | [+0.4 pts, +1.5 pts] |
 
 ## 2. Exploratory analyses (plan v1 §7, no correction for multiplicity)
 
@@ -356,13 +392,17 @@ V3 — wall rate by start-temperature band, and Spearman ρ across editions betw
 | 15-20 | 0.261 | 0.281 | 0.039 | 0.048 | 0.680 | 50,713 | 2 |
 | <10 | 0.218 | 0.228 | 0.036 | 0.046 | 0.592 | 412,925 | 12 |
 
-| label | editions | spearman_rho | p_value |
-|---|---|---|---|
-| wall_smyth30 | 25 | 0.486 | 0.014 |
-| wall_smyth20 | 25 | 0.477 | 0.016 |
-| wall_v2 | 25 | 0.578 | 0.003 |
-| wall_rel | 25 | 0.502 | 0.011 |
-| wall_felt30 | 25 | 0.414 | 0.040 |
+Edition-level ρ on test editions next to the same statistic on training editions (F6). "Replicated" = same sign and same side of p = 0.05 in both periods.
+
+| label | editions_train | spearman_rho_train | p_value_train | editions_test | spearman_rho_test | p_value_test | replicated |
+|---|---|---|---|---|---|---|---|
+| wall_smyth30 | 78 | 0.447 | 0.000 | 25 | 0.486 | 0.014 | yes |
+| wall_smyth20 | 78 | 0.439 | 0.000 | 25 | 0.477 | 0.016 | yes |
+| wall_v2 | 78 | 0.118 | 0.304 | 25 | 0.578 | 0.003 | no |
+| wall_rel | 78 | 0.160 | 0.161 | 25 | 0.502 | 0.011 | no |
+| wall_felt30 | 78 | 0.430 | 0.000 | 25 | 0.414 | 0.040 | yes |
+
+**Non-replication.** `wall_v2`: ρ = 0.58 on 25 test editions vs 0.12 on 78 training editions; `wall_rel`: ρ = 0.50 on 25 test editions vs 0.16 on 78 training editions. On training editions the peer-relative labels looked almost insensitive to heat, unlike the absolute labels; on test editions they are as heat-related as the absolute labels. With 25 editions (and a wall rate per temperature band that does not rise steadily for `wall_v2`), this is reported as a non-replication of the training pattern, not as a new finding.
 
 V4 — repeatability: probability of a wall at the next test edition given a wall (or none) at the previous one, same runner:
 
@@ -373,6 +413,16 @@ V4 — repeatability: probability of a wall at the next test edition given a wal
 | wall_v2 | 157,880 | 0.160 | 0.030 | 6.040 | 5.571 | 6.550 |
 | wall_rel | 157,880 | 0.197 | 0.037 | 6.321 | 5.909 | 6.762 |
 | wall_felt30 | 157,880 | 0.731 | 0.467 | 3.097 | 3.032 | 3.163 |
+
+Same statistic on training editions (F6):
+
+| label | pairs | p_next_given_wall | p_next_given_no_wall | odds_ratio | or_ci_low | or_ci_high |
+|---|---|---|---|---|---|---|
+| wall_smyth30 | 419,505 | 0.486 | 0.211 | 3.535 | 3.485 | 3.587 |
+| wall_smyth20 | 419,505 | 0.498 | 0.216 | 3.586 | 3.535 | 3.637 |
+| wall_v2 | 419,505 | 0.150 | 0.030 | 5.764 | 5.478 | 6.065 |
+| wall_rel | 419,505 | 0.187 | 0.037 | 6.070 | 5.821 | 6.329 |
+| wall_felt30 | 419,505 | 0.779 | 0.522 | 3.225 | 3.180 | 3.270 |
 
 V2 — course: share of walls starting in hilly segments vs mean of flat segments (Boston, New York):
 
@@ -410,13 +460,14 @@ V2 — course: share of walls starting in hilly segments vs mean of flat segment
 ## 3. Deviations and incidents
 
 - **No model modified, one pass.** No code change after the pass; the two runs are identical (above). Run times: 2,239 s and 3,082 s (bootstrap ≈ 1,400 s each).
-- **B1 decile on runners with history (minor, found before the pass on validation data).** The validation report computed the t20 decile of B1 among runners with history only; the test pass computes it on the whole edition field, which is B1's definition. B1-history test numbers therefore differ in definition from the B1-history validation numbers, and the frozen B1-history threshold (validation definition) is applied to the field-based score. Only descriptive B1-history results are affected; no confirmatory test uses B1 on runners with history.
-- **Frozen thresholds do not flag 10 % of test runners for `wall_smyth30`.** Not a deviation (D32 b applies the validation thresholds), but it changes the meaning of the plan's "top 10 %" effect size; see §4.
+- **Known deviation, identified before the pass (recorded in the protocol decision log): B1 decile on runners with history.** No effect on the confirmatory tests. The validation report computed the t20 decile of B1 among runners with history only; the test pass computes it on the whole edition field, which is B1's definition. B1-history test numbers therefore differ in definition from the B1-history validation numbers, and the frozen B1-history threshold (validation definition) is applied to the field-based score. Only descriptive B1-history results are affected; no confirmatory test uses B1 on runners with history.
+- **Frozen thresholds do not flag 10 % of test runners for `wall_smyth30`.** Not a deviation (D32 b applies the validation thresholds), but it changes the meaning of the plan's "top 10 %" effect size; hence D33 (§1), decided after seeing the results.
 - Berlin 2025 (19.8 °C) is the only main test edition outside the training temperature range; it is included in every result and shown separately (§2.1, §2.3).
+- **Erratum (typo) in earlier outputs.** The validation report, notebook 01 and the stop-3 summary called the two hot validation editions *under*-predicted (O/E 0.68, 0.84); O/E < 1 means fewer walls observed than predicted, i.e. *over*-predicted. Wording corrected; recorded in the protocol decision log.
 
-## 4. Open point proposed to the user
+## 4. Decisions taken after the pass
 
-- **Proposed D33 (not applied, nothing computed):** in addition to the frozen-threshold captures (kept as the pre-specified result), report descriptively the share of walls captured by the 10 % of test runners with the highest score of each model (threshold set on the test scores themselves), so that the plan's "top 10 %" effect size compares groups of equal size. Stated as decided after seeing the results.
+- **D33 (approved 2026-11-30, after seeing the results):** same-size top-10 % capture, descriptive (§1). Computed by `python -m wall.evaluate_d33` from the saved predictions of the single pass (no model used or refitted); run twice with identical tables. The frozen-threshold captures stay the pre-specified result.
 
 ## 5. Limits to recall with every result
 
