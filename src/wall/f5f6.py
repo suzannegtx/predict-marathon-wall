@@ -174,9 +174,12 @@ def v1_onset(train: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows).round(4)
 
 
-def v2_course(train: pd.DataFrame) -> pd.DataFrame:
+def v2_course(train: pd.DataFrame, hilly=None, flat=None) -> pd.DataFrame:
     """Share of positives whose onset is on a known climb, vs the mean share on the same segment in
-    flat races (ratio 1 = no course artefact)."""
+    flat races (ratio 1 = no course artefact). `hilly` / `flat` default to the F6 lists (H7 on test
+    editions passes the lists restricted to the races present, D32k)."""
+    hilly = HILLY_SEGMENTS if hilly is None else hilly
+    flat = FLAT_RACES if flat is None else flat
     rows = []
     for lab in F6_LABELS:
         pos = train[train[lab].fillna(False).astype(bool)].copy()
@@ -185,27 +188,29 @@ def v2_course(train: pd.DataFrame) -> pd.DataFrame:
             rows.append(dict(label=lab, note="no onset by construction"))
             continue
         share = pos.groupby("race")["onset"].value_counts(normalize=True)
-        for race, seg in HILLY_SEGMENTS:
+        for race, seg in hilly:
             h = share.get((race, seg), 0.0)
-            flat = np.mean([share.get((r, seg), 0.0) for r in FLAT_RACES])
-            rows.append(dict(label=lab, race=race, segment=seg, share_hilly=h, share_flat_mean=flat,
-                             ratio=h / flat if flat > 0 else np.nan))
+            fm = np.mean([share.get((r, seg), 0.0) for r in flat])
+            rows.append(dict(label=lab, race=race, segment=seg, share_hilly=h, share_flat_mean=fm,
+                             ratio=h / fm if fm > 0 else np.nan))
     return pd.DataFrame(rows).round(4)
 
 
-def v2_exceedance(train: pd.DataFrame, delta: float, labels: dict) -> pd.DataFrame:
+def v2_exceedance(train: pd.DataFrame, delta: float, labels: dict, hilly=None, flat=None) -> pd.DataFrame:
     """Segment-level V2 complement (works for every segment, including 40-finish where no wall can
     start): share of runners above the label's per-segment threshold on a climb vs the mean share on
     the same segment in flat races. Absolute: s >= Smyth threshold; field-normalised: D >= delta."""
     thr = labels["smyth"]["slowdown_threshold"]
+    hilly = HILLY_SEGMENTS if hilly is None else hilly
+    flat = FLAT_RACES if flat is None else flat
     rows = []
     for measure, prefix, cut in [("absolute s >= 0.25", "s", thr), ("field-normalised D >= delta", "D", delta)]:
-        for race, seg in HILLY_SEGMENTS:
+        for race, seg in hilly:
             x = train[f"{prefix}_{seg}"] >= cut - L.TIE_EPS
             share = x.groupby(train["race"]).mean()
-            flat = share[FLAT_RACES].mean()
+            fm = share[flat].mean()
             rows.append(dict(measure=measure, race=race, segment=seg, share_hilly=share[race],
-                             share_flat_mean=flat, ratio=share[race] / flat))
+                             share_flat_mean=fm, ratio=share[race] / fm))
     return pd.DataFrame(rows).round(4)
 
 
