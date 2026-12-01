@@ -56,6 +56,19 @@ Gaps: H1-a +6.7 pts [3.7; 10.3], H1-b +14.7 pts [12.4; 16.8], H2-a +1.3 pts [0.8
 - Decision curves: M1 and M2 beat "flag everyone / no one" and B1 across the whole threshold grid.
 - Interpretation: for `wall_v2`, logistic regression and LightGBM broadly agree on which feature blocks matter (ρ = 0.70); for `wall_smyth30` they do not (ρ = 0.20; demographics on top for M1, pacing for M2), and six continuous features change sign between models. **The models agree on who is at risk (82–84 % overlap of their top 10 %, D34) but not on why**: do not present feature importance as an explanation of the wall.
 
+## Robustness (plan §8, pre-specified) and subgroups (D36, post hoc) — session 4, 2026-12-01
+
+Separate freeze (tag `p06-robustness-frozen`), single evaluation run twice with identical hashes.
+
+- **All 19 robustness comparisons hold** (same sign, 95 % CI excluding 0). H1-a stays between 0.116 and 0.129 (main 0.119), H1-b between 0.036 and 0.048 (main 0.045) without sex, without temperature (New York 2026 included), without field-context features, without Boston, and without runners already seen in training.
+- History gain (H2) stays positive: 0.019–0.026 (main 0.024–0.028); lowest when runners seen in training are removed (R9). R5 history includes `medium` and `medium_variant` links.
+- Without sex, the `wall_v2` gain drops most (0.045 → 0.036): sex carries real information for the peer-relative wall.
+- Label variants: peers stratified by sex Δ = 0.036; stricter abruptness (γ = δ) Δ = 0.014, looser (γ = δ/4) Δ = 0.063 — gains vs B1 on the same label, levels not comparable with `wall_v2`.
+- A monotone constraint on drift costs almost nothing (−0.006 / −0.001 PR-AUC) and stays above M1.
+- Subgroups (192 cells): PR-AUC / prevalence ≥ 1.4 everywhere. Weakest groups: runners 60+, Eindhoven, men, t20 decile 8 (`wall_smyth30`) and the fastest decile (`wall_v2`). Calibration by subgroup: 130 of 192 cells outside the plan's rule — breakdown pending (expected contributors: M1 is not recalibrated; `wall_smyth30` is over-predicted overall on test).
+- Plain message: "the result does not depend on one race, one variable or on runners the model has already seen".
+- Incident: the first evaluation pass took 8 h 48 instead of about 1 h 15 (likely a sleep period); results unaffected (deterministic, identical hashes).
+
 ## Preliminary observations (validation 2021–2022 and training-period checks)
 
 - No leakage alarm. Validation PR-AUC: `wall_smyth30` 0.55–0.58 (prevalence 0.32); `wall_v2` ≈ 0.105 (prevalence 0.039).
