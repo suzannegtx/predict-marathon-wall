@@ -29,6 +29,24 @@ How to say it: race-day splits clearly beat a runner's profile; history adds a s
 
 **Caveat on the pre-specified "top 10 %" effect sizes for `wall_smyth30`.** Thresholds frozen on validation (prevalence 31.8 %) flag only 2.6 % of test runners (prevalence 24.7 %), so the "capture" comparison with B1 compares groups of very different sizes. A same-size comparison (top 10 % of test scores) is added as a post-hoc descriptive analysis (D33); both are reported.
 
+**D33 (post hoc, descriptive): share of walls among the 10 % of test runners with the highest score** (chance = 10 %).
+
+| Model | `wall_smyth30` | `wall_v2` |
+|---|---|---|
+| B1 (profile table) | 16.3 % | 17.0 % |
+| M1 | 23.0 % [19.9; 26.7] | 31.7 % [29.8; 33.2] |
+| M2 | 24.1 % | 32.2 % |
+| M1-H (with history) | 24.7 % | 35.1 % |
+| M2-H (with history) | 26.6 % | 36.2 % |
+
+Gaps: H1-a +6.7 pts [3.7; 10.3], H1-b +14.7 pts [12.4; 16.8], H2-a +1.3 pts [0.8; 2.1], H2-b +4.8 pts [3.9; 5.9]. Plain message: "the 10 % of runners the model flags at 20 km contain about a third of the peer-relative walls — three times chance, nearly twice what the runner's profile alone gives".
+
+**H7 heat check — non-replication for peer-relative labels.** Correlation between start temperature and wall rate by edition: training vs test — `wall_smyth30` 0.45 / 0.49, `wall_smyth20` 0.44 / 0.48, `wall_felt30` 0.43 / 0.41 (replicated); **`wall_v2` 0.12 (n.s.) / 0.58 (p = 0.003)** and **`wall_rel` 0.16 / 0.50** (not replicated). So the claim "peer normalisation absorbs heat" does **not** hold on the test editions. Peer normalisation removes what affects all peers alike (course profile); a hot day may instead widen the spread of responses within peers, which a peer-relative label would still capture (hypothesis, not tested). D34 (post hoc) rules out a single-edition artefact: leave-one-edition-out ρ for `wall_v2` stays between 0.55 and 0.62 (0.61 without Berlin 2025). The non-replication stands. Between-edition association, not an effect of heat on runners. Wording: "peer normalisation neutralises hills; for heat, the training-period result did not replicate".
+
+**Hills (V2) replicated on test (D34).** Ratio of wall onsets on a hill vs flat courses (1 = no hill effect), training → test: Boston 30–35, `wall_smyth30` 1.26 → 1.44, `wall_v2` 0.98 → 1.03 (no effect in both periods); New York 20–25, `wall_smyth20` 2.90 → 3.11. The absolute definitions are pulled by hills, the peer-relative one is not.
+
+**Model agreement measured (D34).** M1 and M2 share 82–84 % of their top-10 % flagged runners (chance 10 %); rank correlation of scores 0.95–0.96. Message: "the models largely agree on who is at risk, but not on why".
+
 **Exploratory (no correction).**
 - H3: LightGBM gains +0.021 PR-AUC over logistic regression for `wall_smyth30` (just above the 0.02 "little gain" line), +0.005 for `wall_v2`.
 - Calibration: `wall_v2` well calibrated over time (M2 after Platt: slope 1.02, O/E 1.04). `wall_smyth30` over-predicted on test (O/E ≈ 0.91–0.92), consistent with its lower test prevalence: the peer-relative label is the more stable one.
@@ -36,7 +54,7 @@ How to say it: race-day splits clearly beat a runner's profile; history adds a s
 - External validation (18 editions, 11 other races, no age or race features): ranking holds (PR-AUC 0.52 for M2, `wall_smyth30`).
 - Drift at 20 km alone (B2): wall rate rises from 13 % (drift 0.98–1.00) to 49 % (drift ≥ 1.10).
 - Decision curves: M1 and M2 beat "flag everyone / no one" and B1 across the whole threshold grid.
-- Interpretation: for `wall_v2`, logistic regression and LightGBM broadly agree on which feature blocks matter (ρ = 0.70); for `wall_smyth30` they do not (ρ = 0.20; demographics on top for M1, pacing for M2), and six continuous features change sign between models. **The models agree on who is at risk more than on why**: do not present feature importance as an explanation of the wall.
+- Interpretation: for `wall_v2`, logistic regression and LightGBM broadly agree on which feature blocks matter (ρ = 0.70); for `wall_smyth30` they do not (ρ = 0.20; demographics on top for M1, pacing for M2), and six continuous features change sign between models. **The models agree on who is at risk (82–84 % overlap of their top 10 %, D34) but not on why**: do not present feature importance as an explanation of the wall.
 
 ## Preliminary observations (validation 2021–2022 and training-period checks)
 
@@ -68,9 +86,10 @@ How to say it: race-day splits clearly beat a runner's profile; history adds a s
 ## Possible angles (to choose after the results, not before)
 
 - "The wall doesn't exist — at least not the way you think" (continuum).
-- "Half of what we call the wall is the hill" (Heartbreak Hill: 19 % → 4 % after peer normalisation).
-- "Can you see it coming at 20 km?" (H1, H2).
-- "On hot days, the model gets it wrong" (H4, calibration).
+- "Half of what we call the wall is the hill" (Heartbreak Hill: 19 % → 4 % after peer normalisation on training editions; the hill check V2 is replicated on test, D34).
+- "Can you see it coming at 20 km?" (H1, H2): the flagged 10 % contain about a third of the peer-relative walls (D33).
+- "Models learn the heat they have seen, not beyond" (H4a: calibration stable within the training range, about 2× too many predicted walls on hotter editions).
+- "Two definitions, two behaviours over time": the peer-relative wall stays calibrated on later years, the classic one does not.
 - Behind the scenes: frozen plan, leakage guard, permuted-label test.
 
 ## Courtesy and citation
