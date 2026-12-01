@@ -1,0 +1,40 @@
+r,model,label,base_label,status,n_rows,positives,prevalence,n_editions,b1_keys,b1_fixed_deciles,b1_cells,fit_seconds,seconds,C,C_from,n_iter,converged,params,n_trees,config_from,monotone
+R1,B1,wall_smyth30,wall_smyth30,"pre-specified robustness (plan v1 §8, D35)",1997862,627483,0.31407724857873065,78,"[""t20_decile"", ""age_band_common""]",False,40.0,1.3,2.2,,,,,,,,
+R1,B1,wall_v2,wall_v2,"pre-specified robustness (plan v1 §8, D35)",1997862,78528,0.039306018133384586,78,"[""t20_decile"", ""age_band_common""]",False,40.0,1.5,2.3,,,,,,,,
+R1,M1,wall_smyth30,wall_smyth30,"pre-specified robustness (plan v1 §8, D35)",1997862,627483,0.31407724857873065,78,,,,46.2,46.2,10.0,main M1 wall_smyth30,272.0,True,,,,
+R1,M1,wall_v2,wall_v2,"pre-specified robustness (plan v1 §8, D35)",1997862,78528,0.039306018133384586,78,,,,19.2,19.2,10.0,main M1 wall_v2,64.0,True,,,,
+R1,M2,wall_smyth30,wall_smyth30,"pre-specified robustness (plan v1 §8, D35)",1997862,627483,0.31407724857873065,78,,,,29.7,29.7,,,,,"{""feature_fraction"": 0.85, ""lambda_l2"": 1, ""min_child_samples"": 2000, ""num_leaves"": 127}",396.0,main M2 wall_smyth30,[]
+R1,M2,wall_v2,wall_v2,"pre-specified robustness (plan v1 §8, D35)",1997862,78528,0.039306018133384586,78,,,,21.3,21.4,,,,,"{""feature_fraction"": 0.7, ""lambda_l2"": 10, ""min_child_samples"": 100, ""num_leaves"": 31}",374.0,main M2 wall_v2,[]
+R2,M1,wall_smyth30,wall_smyth30,"pre-specified robustness (plan v1 §8, D35)",1997862,627483,0.31407724857873065,78,,,,60.6,60.6,10.0,main M1 wall_smyth30,330.0,True,,,,
+R2,M1,wall_v2,wall_v2,"pre-specified robustness (plan v1 §8, D35)",1997862,78528,0.039306018133384586,78,,,,36.5,36.7,10.0,main M1 wall_v2,95.0,True,,,,
+R2,M2,wall_smyth30,wall_smyth30,"pre-specified robustness (plan v1 §8, D35)",1997862,627483,0.31407724857873065,78,,,,33.8,33.8,,,,,"{""feature_fraction"": 0.85, ""lambda_l2"": 1, ""min_child_samples"": 2000, ""num_leaves"": 127}",396.0,main M2 wall_smyth30,[]
+R2,M2,wall_v2,wall_v2,"pre-specified robustness (plan v1 §8, D35)",1997862,78528,0.039306018133384586,78,,,,29.5,29.5,,,,,"{""feature_fraction"": 0.7, ""lambda_l2"": 10, ""min_child_samples"": 100, ""num_leaves"": 31}",374.0,main M2 wall_v2,[]
+R3,B1,wall_smyth30,wall_smyth30,"pre-specified robustness (plan v1 §8, D35)",1997862,627483,0.31407724857873065,78,"[""sex"", ""t20_decile"", ""age_band_common""]",True,79.0,2.6,2.6,,,,,,,,
+R3,B1,wall_v2,wall_v2,"pre-specified robustness (plan v1 §8, D35)",1997862,78528,0.039306018133384586,78,"[""sex"", ""t20_decile"", ""age_band_common""]",True,79.0,1.8,1.8,,,,,,,,
+R3,M1,wall_smyth30,wall_smyth30,"pre-specified robustness (plan v1 §8, D35)",1997862,627483,0.31407724857873065,78,,,,62.2,62.2,10.0,main M1 wall_smyth30,260.0,True,,,,
+R3,M1,wall_v2,wall_v2,"pre-specified robustness (plan v1 §8, D35)",1997862,78528,0.039306018133384586,78,,,,29.9,29.9,10.0,main M1 wall_v2,97.0,True,,,,
+R3,M2,wall_smyth30,wall_smyth30,"pre-specified robustness (plan v1 §8, D35)",1997862,627483,0.31407724857873065,78,,,,45.4,45.4,,,,,"{""feature_fraction"": 0.85, ""lambda_l2"": 1, ""min_child_samples"": 2000, ""num_leaves"": 127}",396.0,main M2 wall_smyth30,[]
+R3,M2,wall_v2,wall_v2,"pre-specified robustness (plan v1 §8, D35)",1997862,78528,0.039306018133384586,78,,,,25.5,25.5,,,,,"{""feature_fraction"": 0.7, ""lambda_l2"": 10, ""min_child_samples"": 100, ""num_leaves"": 31}",374.0,main M2 wall_v2,[]
+R4,B1,wall_smyth30,wall_smyth30,"pre-specified robustness (plan v1 §8, D35)",1872086,595662,0.318180895535782,73,"[""sex"", ""t20_decile"", ""age_band_common""]",False,79.0,2.6,3.3,,,,,,,,
+R4,B1,wall_v2,wall_v2,"pre-specified robustness (plan v1 §8, D35)",1872086,73300,0.039154184156069756,73,"[""sex"", ""t20_decile"", ""age_band_common""]",False,79.0,1.5,2.0,,,,,,,,
+R4,M1,wall_smyth30,wall_smyth30,"pre-specified robustness (plan v1 §8, D35)",1872086,595662,0.318180895535782,73,,,,63.8,63.8,10.0,main M1 wall_smyth30,273.0,True,,,,
+R4,M1,wall_v2,wall_v2,"pre-specified robustness (plan v1 §8, D35)",1872086,73300,0.039154184156069756,73,,,,23.7,23.7,10.0,main M1 wall_v2,102.0,True,,,,
+R4,M1-H,wall_smyth30,wall_smyth30,"pre-specified robustness (plan v1 §8, D35)",445690,131845,0.2958222082613476,73,,,,13.4,13.9,0.1,main M1-H wall_smyth30,240.0,True,,,,
+R4,M1-H,wall_v2,wall_v2,"pre-specified robustness (plan v1 §8, D35)",445690,15017,0.03369382306087191,73,,,,7.5,8.1,10.0,main M1-H wall_v2,107.0,True,,,,
+R4,M2,wall_smyth30,wall_smyth30,"pre-specified robustness (plan v1 §8, D35)",1872086,595662,0.318180895535782,73,,,,33.6,33.6,,,,,"{""feature_fraction"": 0.85, ""lambda_l2"": 1, ""min_child_samples"": 2000, ""num_leaves"": 127}",396.0,main M2 wall_smyth30,[]
+R4,M2,wall_v2,wall_v2,"pre-specified robustness (plan v1 §8, D35)",1872086,73300,0.039154184156069756,73,,,,15.5,15.5,,,,,"{""feature_fraction"": 0.7, ""lambda_l2"": 10, ""min_child_samples"": 100, ""num_leaves"": 31}",374.0,main M2 wall_v2,[]
+R4,M2-H,wall_smyth30,wall_smyth30,"pre-specified robustness (plan v1 §8, D35)",445690,131845,0.2958222082613476,73,,,,5.3,5.3,,,,,"{""feature_fraction"": 0.85, ""lambda_l2"": 10, ""min_child_samples"": 500, ""num_leaves"": 63}",294.0,main M2-H wall_smyth30,[]
+R4,M2-H,wall_v2,wall_v2,"pre-specified robustness (plan v1 §8, D35)",445690,15017,0.03369382306087191,73,,,,3.1,3.2,,,,,"{""feature_fraction"": 0.7, ""lambda_l2"": 10, ""min_child_samples"": 100, ""num_leaves"": 31}",156.0,main M2-H wall_v2,[]
+R5,M1-H,wall_smyth30,wall_smyth30,"pre-specified robustness (plan v1 §8, D35)",791050,230467,0.2913431515074901,78,,,,22.3,26.8,0.1,main M1-H wall_smyth30,200.0,True,,,,
+R5,M1-H,wall_v2,wall_v2,"pre-specified robustness (plan v1 §8, D35)",791050,27784,0.03512293786739144,78,,,,16.0,20.9,10.0,main M1-H wall_v2,115.0,True,,,,
+R5,M2-H,wall_smyth30,wall_smyth30,"pre-specified robustness (plan v1 §8, D35)",791050,230467,0.2913431515074901,78,,,,12.0,12.0,,,,,"{""feature_fraction"": 0.85, ""lambda_l2"": 10, ""min_child_samples"": 500, ""num_leaves"": 63}",294.0,main M2-H wall_smyth30,[]
+R5,M2-H,wall_v2,wall_v2,"pre-specified robustness (plan v1 §8, D35)",791050,27784,0.03512293786739144,78,,,,6.1,6.2,,,,,"{""feature_fraction"": 0.7, ""lambda_l2"": 10, ""min_child_samples"": 100, ""num_leaves"": 31}",156.0,main M2-H wall_v2,[]
+R6,B1,wall_v2_r6,wall_v2,"pre-specified robustness (plan v1 §8, D35)",1995960,70173,0.03515751818673721,78,"[""sex"", ""t20_decile"", ""age_band_common""]",False,79.0,2.0,3.7,,,,,,,,
+R6,M1,wall_v2_r6,wall_v2,"pre-specified robustness (plan v1 §8, D35)",1995960,70173,0.03515751818673721,78,,,,27.4,27.4,10.0,main M1 wall_v2,97.0,True,,,,
+R6,M2,wall_v2_r6,wall_v2,"pre-specified robustness (plan v1 §8, D35)",1995960,70173,0.03515751818673721,78,,,,19.3,19.3,,,,,"{""feature_fraction"": 0.7, ""lambda_l2"": 10, ""min_child_samples"": 100, ""num_leaves"": 31}",374.0,main M2 wall_v2,[]
+R7,B1,wall_v2_g00625,wall_v2,"pre-specified robustness (plan v1 §8, D35)",1997862,98676,0.049390798763878585,78,"[""sex"", ""t20_decile"", ""age_band_common""]",False,79.0,1.8,3.0,,,,,,,,
+R7,B1,wall_v2_g025,wall_v2,"pre-specified robustness (plan v1 §8, D35)",1997862,34355,0.017195882398283766,78,"[""sex"", ""t20_decile"", ""age_band_common""]",False,79.0,1.6,2.8,,,,,,,,
+R7,M1,wall_v2_g00625,wall_v2,"pre-specified robustness (plan v1 §8, D35)",1997862,98676,0.049390798763878585,78,,,,26.5,26.5,10.0,main M1 wall_v2,109.0,True,,,,
+R7,M1,wall_v2_g025,wall_v2,"pre-specified robustness (plan v1 §8, D35)",1997862,34355,0.017195882398283766,78,,,,18.5,18.5,10.0,main M1 wall_v2,64.0,True,,,,
+R8,M2,wall_smyth30,wall_smyth30,"pre-specified robustness (plan v1 §8, D35)",1997862,627483,0.31407724857873065,78,,,,38.9,39.0,,,,,"{""feature_fraction"": 0.85, ""lambda_l2"": 1, ""min_child_samples"": 2000, ""num_leaves"": 127}",396.0,main M2 wall_smyth30,"[""drift_15_20_vs_5_10""]"
+R8,M2,wall_v2,wall_v2,"pre-specified robustness (plan v1 §8, D35)",1997862,78528,0.039306018133384586,78,,,,21.8,21.9,,,,,"{""feature_fraction"": 0.7, ""lambda_l2"": 10, ""min_child_samples"": 100, ""num_leaves"": 31}",374.0,main M2 wall_v2,"[""drift_15_20_vs_5_10""]"
