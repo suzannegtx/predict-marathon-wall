@@ -6,7 +6,7 @@
 
 From what is known at the 20 km mark of a marathon, can we rank finishers by their risk of a severe late pace collapse? And do those predictions hold on races and years the model has never seen?
 
-This is a **retrospective** analysis of finishers with a complete record of 5 km splits: two inputs use the whole field's 20 km splits, part of which arrive after the runner concerned passes 20 km. The robustness variant R3, without them, gives the estimate compatible with real time.
+This is a **retrospective** analysis of finishers with a complete record of 5 km splits: two inputs use the whole field's 20 km splits, part of which arrive after the runner concerned passes 20 km. The robustness variant R3, without them, gives the estimate compatible with real time. Most of the signal is in the runner's own first 20 km, combined with sex and age (post-hoc ablation, D37).
 
 > **Status:** analysis plan frozen ([`research/analysis_plan_v1.md`](research/analysis_plan_v1.md)); models frozen and evaluated once on the test years ([`research/modelling/test_report.md`](research/modelling/test_report.md)); robustness analyses (pre-specified) and subgroup analyses (D36, post hoc, descriptive) done ([`research/modelling/robustness_report.md`](research/modelling/robustness_report.md)); independent review and response ([`research/review/`](research/review/)), with post-hoc checks D37 ([`research/modelling/posthoc_report.md`](research/modelling/posthoc_report.md)); results notebook [`notebooks/02_results.ipynb`](notebooks/02_results.ipynb). What the models are for, and not for: **[`MODEL_CARD.md`](MODEL_CARD.md)**. Data: see [`DATA_CARD.md`](DATA_CARD.md).
 
@@ -147,7 +147,7 @@ gitignored `data/`; times on the reference machine).
 | Post-hoc test analyses D33, D34, report | `python -m wall.evaluate_d33`, `python -m wall.evaluate_d34`, `python -m wall.test_report` | not recorded |
 | Robustness R1–R9 and subgroups D36 (chain) | `python -m wall.run_robustness --detach`, progress `python -m wall.run_status robustness`; then `python -m wall.calibration_d36` | ≈ 16 min training, 1 h 15–1 h 50 per evaluation run, 33 min subgroups |
 | Post-hoc checks D37 (chain) | `python -m wall.run_posthoc --detach`, progress `python -m wall.run_status posthoc`; then `python -m wall.posthoc_report` | ≈ 5 min training, 21 min and 18 min for the two evaluation runs |
-| Notebooks | `python scripts/build_notebook_01.py --execute`, `python scripts/build_notebook_02.py --execute` | seconds |
+| Notebooks | `python scripts/build_notebook_00.py --execute`, `python scripts/build_notebook_01.py --execute`, `python scripts/build_notebook_02.py --execute` | seconds |
 
 **Freeze and the test guard.** The test rows open only when the freeze tag exists, every model file matches its
 SHA-256 in the manifest, and the manifest equals its version at the tag (`wall.guard`). The model files are not
@@ -163,10 +163,12 @@ rows without git.
 
 ## Regenerating the notebooks
 
-Notebooks 01 and 02 are built from scripts and only read aggregated tables of `outputs/tables/`, so they run in
-seconds. From the repository root, with the package installed:
+Notebooks 00, 01 and 02 are built from scripts and read aggregated tables of `outputs/tables/` (notebook 00 also
+reads one training-period column through the guard), so they run in seconds to minutes. From the repository root,
+with the package installed:
 
 ```bash
+python scripts/build_notebook_00.py --execute    # notebooks/00_feasibility.ipynb
 python scripts/build_notebook_01.py --execute    # notebooks/01_validation.ipynb
 python scripts/build_notebook_02.py --execute    # notebooks/02_results.ipynb
 ```

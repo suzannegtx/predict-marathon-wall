@@ -117,8 +117,8 @@ non-positive difference).**
 | H2-b | same | `wall_v2` | 0.117 / 0.093 | **+0.024** [0.020; 0.029] |
 
 In plain words: the information available at 20 km (splits, conditions, field) clearly beats a runner's
-profile; history adds a small but real gain. These tests compare complete models, not single variables (see the
-ablation in §8). M1 ranks runners 1.9 times better than chance for `wall_smyth30` and 2.75 times for `wall_v2`.
+profile; history adds a small but real gain. These tests compare complete models, not single variables; most of
+the signal is in the runner's own first 20 km, combined with sex and age (post-hoc ablation, §8). M1 ranks runners 1.9 times better than chance for `wall_smyth30` and 2.75 times for `wall_v2`.
 
 **Top 10 % flagged (D33, decided after seeing the results, descriptive).** Share of all walls among the 10 % of
 runners with the highest score (chance = 10 %):
@@ -184,8 +184,8 @@ feature importance describes the fitted models, not the causes of the wall.
   (M1-H and M1 both without the whole-field inputs): +0.048 [0.036; 0.053] and +0.027 [0.023; 0.031]. (c) An M1
   that only sees the runner's own 0–20 km splits (four paces, drift, variability, time at 20 km), sex and age band
   beats B1 by +0.139 [0.117; 0.162] and +0.039 [0.032; 0.048]; adding the rank in the field, field drift, goal
-  gap, temperature and race changes PR-AUC by −0.020 [−0.046; 0.020] and +0.006 [0.002; 0.008]. So most of the H1
-  gain comes from the runner's own splits; the rest of the information adds little.
+  gap, temperature and race changes PR-AUC by −0.020 [−0.046; 0.020] and +0.006 [0.002; 0.008]. So most of the
+  signal is in the runner's own first 20 km, combined with sex and age (post-hoc ablation).
 - **Subgroups (D36, added after the results, descriptive).** In every sex, age band, speed tenth and race, the
   models rank runners 1.5 to 5.4 times better than chance; the weakest groups are runners aged 60+, men,
   Eindhoven, the second-slowest speed tenth for `wall_smyth30` and the fastest tenth for `wall_v2`. No verdict and no multiplicity correction.

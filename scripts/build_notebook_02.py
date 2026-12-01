@@ -958,13 +958,14 @@ md(r"""
 > `wall_smyth30` and +0.025 (0.021 to 0.030) for `wall_v2`; 82 test runners lose their history. (b) **Without the
 > whole-field inputs, history still helps**: +0.048 (0.036 to 0.053) and +0.027 (0.023 to 0.031). Both models
 > without field context rank the Smyth wall better than the main ones on these runners (PR-AUC 0.513 and 0.464,
-> against 0.477 and 0.449), so the larger gap there is not a gain of the history model alone. (c) **The runner's own
-> splits carry most of the H1 gain**: an M1 that sees only the four 0–20 km paces, the drift, the variability of
+> against 0.477 and 0.449), so the larger gap there is not a gain of the history model alone. (c) **Ablation of
+> H1**: an M1 that sees only the four 0–20 km paces, the drift, the variability of
 > pace, the time at 20 km, sex and age band beats B1 by +0.139 (0.117 to 0.162) and +0.039 (0.032 to 0.048).
 > Adding the rank in the field, the field drift, the goal gap, temperature and race changes PR-AUC by −0.020
 > (−0.046 to 0.020) for `wall_smyth30` and +0.006 (0.002 to 0.008) for `wall_v2`: little or nothing. B1 already
 > knows sex, age band and the speed tenth, so the gain over B1 comes from the splits themselves and from using
-> them in finer form. These checks were decided after the results: they describe, they do not add a verdict.
+> them in finer form. In short: **most of the signal is in the runner's own first 20 km, combined with sex and
+> age (post-hoc ablation)**. These checks were decided after the results: they describe, they do not add a verdict.
 """)
 
 # ------------------------------------------------------------------ 9. limits, conclusion
@@ -993,9 +994,9 @@ md(r"""
 - **Can you see the wall coming at 20 km?** Partly, in this retrospective analysis of finishers. All four
   pre-registered tests are supported: the information available at 20 km (splits, conditions, field) ranks
   runners much better than their profile (H1), and an earlier marathon adds a little (H2). Without the two
-  whole-field inputs (the estimate compatible with real time, R3), the H1 gain is 0.122 and 0.043. A post-hoc
-  ablation (D37) shows that most of the H1 gain comes from the runner's own 0–20 km splits; H2 holds without
-  the 2020 results and without the whole-field inputs.
+  whole-field inputs (the estimate compatible with real time, R3), the H1 gain is 0.122 and 0.043. Most of the
+  signal is in the runner's own first 20 km, combined with sex and age (post-hoc ablation, D37); H2 holds
+  without the 2020 results and without the whole-field inputs.
 - **In plain words** (D33, post hoc): when 10 % of runners are flagged at 20 km, they contain about **23 % of the
   Smyth walls** and **32 % of the sudden collapses** (`wall_v2`), against 10 % by chance (25 % and 35 % with
   history). With the thresholds frozen in advance (pre-specified), the flagged shares differ from 10 % (section 4).

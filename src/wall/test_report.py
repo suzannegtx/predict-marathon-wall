@@ -233,7 +233,9 @@ def build() -> str:
       "estimate compatible with real time is robustness R3 (no field-context input): H1 Δ PR-AUC 0.122 "
       "(`wall_smyth30`) and 0.043 (`wall_v2`); see also D37 P2b for H2 (`research/modelling/posthoc_report.md`). "
       "H1 and H2 compare complete models: the gain is that of the information available at 20 km (splits, "
-      "conditions, field), not of one feature block (D37 P2c gives an ablation).\n")
+      "conditions, field), not of one feature block. Most of the signal is in the runner's own first 20 km, "
+      "combined with sex and age (post-hoc ablation, D37 P2c: reduced M1 vs B1 +0.139 and +0.039; the other "
+      "features add −0.020 and +0.006).\n")
 
     # ------------------------------------------------------------------ confirmatory
     a("## 1. Confirmatory tests (plan v1 §6)\n")
