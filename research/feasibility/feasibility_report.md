@@ -5,6 +5,8 @@
 Date: 2026-11-29. Data: Pace Notes release `pace-notes-marathon-half-20261113-1113` (A. Kam), licence CC BY 4.0,
 Figshare DOI 10.6084/m9.figshare.34858428.v3. Protocol: `research_protocol.md` (decisions D1–D27).
 
+*Wording updated on 2026-12-01 after the independent review; no number changed.*
+
 **Recommendation: GO for the analysis-plan freeze** (tag `p06-analysis-plan-v1`), after the open points
 below are settled. All go criteria pass (F1, F3, F8, F11, F13); F2 is decided by D22. No model performance was
 computed on validation or test editions, and no label parameter was fitted outside training editions (D21).
@@ -42,9 +44,14 @@ computed on validation or test editions, and no label parameter was fitted outsi
 
 ## Findings worth reporting (descriptive, training editions)
 
-1. Late excess slowdown relative to peers is a **continuum**, not two populations (F5, D25).
-2. Field normalisation removes course and heat artefacts that absolute definitions carry (F6 V2, V3; F7):
-   `wall_smyth30` prevalence varies 13.6–57.0 % across training editions, `wall_v2` 2.6–5.1 %.
+1. **At the population level, among finishers and with split times every 5 km**, late excess slowdown relative to
+   peers is a **continuum** (one bump), not two populations (F5, D25). This does not show that the wall is gradual
+   for an individual runner.
+2. Field normalisation removes, by construction, a slowdown shared by all peers in the same proportion. On the
+   hill segments checked, peer-relative wall onsets are not over-represented (F6 V2; F7), and on training editions
+   the peer-relative label showed no heat gradient (V3), a pattern that **did not replicate on the test editions**
+   (ρ = 0.58 for `wall_v2`, test report §2.12). `wall_smyth30` prevalence varies 13.6–57.0 % across training
+   editions, `wall_v2` 2.6–5.1 %.
 3. The two families disagree on ability: absolute walls rise with slower t20 (×1.25), peer-relative walls fall
    (×0.21), mostly because slow runners' peer groups fade more (F5 decomposition).
 4. Walls repeat within runners (V4 odds ratios 3.2–6.1).

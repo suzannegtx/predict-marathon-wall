@@ -587,10 +587,12 @@ f12[["editions", "gap_min", "gap_median", "gap_max", "ks_median", "ks_max", "edi
 """)
 
 md(r"""
-> **What this shows.** In every training edition, kept runners finish within 1.7 minutes (median gap −0.1 min)
-> of all finishers, and the KS distance never exceeds 0.023: the sample with full splits is representative of the
-> finishers of each edition. **Not shown:** representativeness of *starters* — runners who did not finish are
-> absent from the release (F2), which is why all results are conditional on finishing.
+> **What this shows.** A check of finish times: in every training edition, kept runners finish within 1.7
+> minutes (median gap −0.1 min) of all finishers, and the KS distance never exceeds 0.023. On finish times, the
+> sample with full splits looks like the finishers of each edition. **Not shown:** that the two groups are alike
+> on everything else (similar finish times leave room for differences in other variables), nor the
+> representativeness of *starters* — runners who did not finish are absent from the release (F2), which is why
+> all results are conditional on finishing.
 """)
 
 md(r"""
@@ -620,8 +622,11 @@ f13[["label", "model", "features", "rows", "prevalence", "pr_auc_permuted", "gap
 
 md(r"""
 > **What this shows.** In all six runs, the PR-AUC with shuffled labels is within 0.0006 of the share of walls:
-> the pipeline extracts no signal from shuffled labels, so it does not leak information across folds. **Not shown:**
-> how well the real models predict — that is the next notebook, on validation editions, and then the test.
+> the pipeline extracts no signal from shuffled labels. This is a **smoke test**: it would catch a gross leak in
+> the folds or the code path, but not a feature that carries outcome information, since shuffling the labels also
+> removes that information. That case is covered by the feature provenance audit (F11: every input declares when
+> it becomes known, and nothing after 20 km is accepted). **Not shown:** how well the real models predict — that is
+> the next notebook, on validation editions, and then the test.
 """)
 
 md(r"""

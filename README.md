@@ -176,6 +176,18 @@ python scripts/build_notebook_02.py --execute    # notebooks/02_results.ipynb
 Without `--execute` the scripts write the cells only. With it, they run the notebook in place and check the saved
 outputs for row-level content (`wall.nb.check_notebook`); the script exits with an error if anything is found.
 
+## Before publishing
+
+The automated privacy check has limits (see `DATA_CARD.md`, "Limits of the automated privacy check"). Before any
+figure, notebook or text leaves the repository:
+
+1. Rebuild the notebooks with `--execute` (runs `check_notebook`) and run `pytest -q`.
+2. **Visual check of exported figures**: open every figure to be published (notebook outputs and
+   `outputs/figures/`) and check that no title, label, annotation or legend names a runner or shows a group of
+   fewer than 10 runners.
+3. Read the published text (posts, captions, model card) against the wording rules of `research/writing_notes.md`.
+4. Cite the Pace Notes release (A. Kam, CC BY 4.0, DOI 10.6084/m9.figshare.34858428.v3).
+
 ## Continuous integration
 
 GitHub Actions (`.github/workflows/tests.yml`) installs `requirements.lock.txt` and runs `pytest` on every push

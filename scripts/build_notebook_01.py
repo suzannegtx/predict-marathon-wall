@@ -30,6 +30,8 @@ md(r"""
 
 *Beyond the Numbers — Project 06*
 
+*Wording updated on 2026-12-01 after the independent review; no number changed.*
+
 **The question.** At the 20 km mark of a marathon, can we estimate each runner's risk of a severe slowdown after
 30 km ("hitting the wall")? The previous notebook (`00_feasibility`) checked that the data and the definitions
 are sound. This one shows the models we trained and how they behave on years they did not see during training.
@@ -38,7 +40,8 @@ are sound. This one shows the models we trained and how they behave on years the
 (A. Kam, licence CC BY 4.0, DOI [10.6084/m9.figshare.34858428.v3](https://doi.org/10.6084/m9.figshare.34858428.v3)).
 The models were **trained on races up to 2019** and are **checked here on the 2021 and 2022 editions** (the
 *validation* years: 14 editions, 279,117 runners). The 2023–2026 editions, the *test* years, are still locked:
-they will be opened once, after the models are frozen, in a separate notebook.
+they will be opened after the models are frozen, in one frozen evaluation replayed once for determinism, in a
+separate notebook.
 
 **What you will see.**
 1. How the data are split, and why.
@@ -57,7 +60,8 @@ they will be opened once, after the models are frozen, in a separate notebook.
 at first use and collected in a glossary at the end.
 
 **Ground rules.** The validation results describe the models; they are **not the final verdict**: the
-pre-registered tests (H1, H2) will be run once on the test years. Only aggregates are shown: no individual runner,
+pre-registered tests (H1, H2) will be run on the test years in one frozen evaluation, replayed once for
+determinism. Only aggregates are shown: no individual runner,
 groups of fewer than 10 runners hidden. The notebook only reads tables already computed by
 `python -m wall.run_validation` (`outputs/tables/`), so it runs in seconds.
 """)
@@ -103,7 +107,7 @@ md(r"""
 
 **Three periods.** A model is only useful if it works on races that have not happened yet. So we split by
 **time**: the models learn from editions up to 2019 (*training*), are checked and adjusted on 2021–2022
-(*validation*), and will be judged once on 2023–2026 (*test*). 2020 had almost no mass races.
+(*validation*), and will be judged on 2023–2026 (*test*) in one frozen evaluation, replayed once for determinism. 2020 had almost no mass races.
 
 **Why not a random split?** In a random split, runners of the same race would sit on both sides: the model
 could learn that day's weather or course from some runners and "predict" the others. That would flatter the
@@ -591,7 +595,7 @@ md(r"""
 - the safety alarm for leakage did not trigger.
 
 **We cannot say yet** whether these differences are real or due to chance. The pre-registered tests (H1, H2)
-will be run once on the 2023–2026 editions, with uncertainty measured by resampling whole editions (*cluster
+will be run on the 2023–2026 editions in one frozen evaluation (replayed once for determinism), with uncertainty measured by resampling whole editions (*cluster
 bootstrap*). Explanations of individual predictions (SHAP values) will also come with the test evaluation.
 
 **Limits throughout.** Finishers only (runners who dropped out are not observed); split times every 5 km (onset
@@ -604,7 +608,7 @@ md(r"""
 | Term | Meaning |
 |---|---|
 | **Edition** | One race in one year (e.g. Chicago 2021). The unit used to split the data. |
-| **Training / validation / test** | Years used to fit the models (≤ 2019), to recalibrate and check them (2021–2022), and to judge them once (2023–2026). |
+| **Training / validation / test** | Years used to fit the models (≤ 2019), to recalibrate and check them (2021–2022), and to judge them in one frozen evaluation, replayed once for determinism (2023–2026). |
 | **GroupKFold** | Cross-validation where whole editions are held out together, so a model is never scored on an edition it learnt from. |
 | **Data leakage** | Using, by mistake, information not available at prediction time (here, anything after 20 km). |
 | **Prevalence** | Share of runners who hit the wall. |
@@ -619,7 +623,7 @@ md(r"""
 | **Pinball loss** | Error measure of a quantile prediction. |
 | **Precision / recall** | Share of flagged runners who hit the wall / share of all walls that were flagged. |
 | **PR-AUC** | Area under the precision–recall curve; a random score gets the prevalence. |
-| **ROC-AUC** | Probability that a runner who hit the wall gets a higher risk than one who did not. |
+| **ROC-AUC** | Probability that a runner who hit the wall gets a higher risk than one who did not; a tie counts as half (0.5 = chance). |
 | **Brier score** | Mean squared difference between predicted risk and outcome (0/1). |
 | **Log loss** | Average penalty that grows steeply for confident wrong predictions. |
 | **Calibration** | Agreement between predicted risks and observed frequencies. |

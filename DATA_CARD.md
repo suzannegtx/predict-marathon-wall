@@ -43,5 +43,25 @@ New York 2026 has no start temperature; person links cover only marathons presen
 - No names, bib numbers, source URLs or source runner identifiers; no person identifiers.
 - No individual predictions: they never leave the local pipeline.
 
+## Limits of the automated privacy check
+
+`wall.nb.check_notebook` runs on every notebook build (`scripts/build_notebook_0*.py --execute`); together with
+the `.gitignore` rules it covers:
+- **displayed tables and text outputs** of the notebooks: identifier column names (`id`, `person_id`, `bib`,
+  `name`, `source_url`, `record_id`, …), tables longer than 120 rows, and 32-character hexadecimal identifiers;
+- **the tracked file inventory**: no raw release file, row-level Parquet, model binary or prediction file is
+  versioned (`data/`, `models/*` except the manifests, `outputs/row_level/` are gitignored); the tracked CSVs are
+  aggregate tables.
+
+What it **cannot prove**:
+- the absence of a name or identifier in **free text** (Markdown, figure titles, captions, commit messages) that
+  does not match its patterns;
+- the content of **images** (rendered figures in notebooks or `outputs/figures/`): pixels are not inspected;
+- that every displayed cell has at least 10 runners: suppression is applied when the aggregate tables are written,
+  not re-checked by `check_notebook`.
+
+Hence a visual check of the exported figures and a read-through of the published text before any publication
+(README, "Before publishing").
+
 To reproduce, download the release from the DOI above, set the paths in `config/paths.yaml`
 (template `config/paths.example.yaml`) and follow `README.md`.

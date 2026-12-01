@@ -5,6 +5,8 @@ Date: 2026-11-29 (checkpoint 4; final after D25). Data: Pace Notes release
 Code: `src/wall/f5f6.py`, `wall.labels.wall_v2_steps`; tests `tests/test_f5f6.py`.
 Tables: `outputs/tables/f5_*.csv`, `f6_*.csv`; figure `outputs/figures/f5_mixture.png`.
 
+*Wording updated on 2026-12-01 after the independent review; no number changed.*
+
 Status: F5 ⚠️ → **D25** (mixture assumption not met; D17 fallback δ = 0.25, γ = 0.125; labels frozen) ·
 F6 ✅. **Training editions only** (78 editions ≤ 2019, 1,998,044 runners). No model, no validation or test data.
 Files (moved to `research/feasibility/archive/`) `f5_soft_label_train.csv`, `f5_typology_candidate_train.csv` and `f5_prevalence_candidate_train.csv` are
@@ -26,7 +28,10 @@ Two-component Gaussian mixture on log(1 + M), M = mean excess slowdown vs peers 
 - Figure: the distribution is **unimodal with a long right tail**; the upper component (SD 1.8× the lower)
   models the tail, not a second population.
 
-**Finding: late excess slowdown is a continuum, not two populations.** D25: δ = 0.1054 is not interpreted
+**Finding: at the population level, among finishers and with split times every 5 km, late excess slowdown is a
+continuum, not two populations.** This does not show that the wall is gradual for an individual runner:
+collapses at different kilometres, the 5 km resolution and the missing withdrawals can blur two groups into one
+curve. D25: δ = 0.1054 is not interpreted
 as a boundary; the D17 fallback applies, **δ = 0.25, γ = 0.125** (25 % slower than peers who reached 20 km at
 the same time, on the same day and segment). Based on distributional diagnostics only. No soft label.
 
@@ -110,16 +115,19 @@ climb vs flat races):
 | Marine Corps 40–finish | **2.22** | 1.26 |
 
 Notes
-- V2: field normalisation removes most of the course effect; a residual remains on New York 20–25 (1.1 % vs
-  0.7 % of runners) and the Marine Corps finish (6.9 % vs 5.5 %).
+- V2: on the hill segments checked, strong peer-relative slowdowns are much less over-represented than absolute
+  ones; a residual remains on New York 20–25 (1.1 % vs 0.7 % of runners) and the Marine Corps finish (6.9 % vs
+  5.5 %). These ratios do not show that field normalisation removes every course effect.
 - V3: no training edition starts at ≥ 20 °C (bands: 36, 35 and 7 editions). Absolute labels rise with heat;
-  field-normalised labels do not (expected: heat is absorbed by peers).
+  field-normalised labels do not on training editions (expected if heat slows peers in the same proportion).
+  **This did not replicate on the test editions** (ρ = 0.58 for `wall_v2`, test report §2.12).
 - V5: counterfactual = own base pace × 22.195 km × the peers' median fade factor (same edition, same t20 group).
   `wall_felt30` positives lose a median 4.5 min and a quarter lose < 1.5 min or gain time (D23).
 - V1/V2 for `wall_smyth30`, `wall_v2`, `wall_felt30`: the onset domain is limited by the definition, so V1 is
   partly by construction. `wall_rel` has no onset (V1, V2 onset ratio not applicable).
 
-Reading: `wall_v2` (δ = 0.25) passes V2 (onset ratios 0.74–0.98), shows no heat gradient (V3), is repeatable
+Reading: `wall_v2` (δ = 0.25) passes V2 (onset ratios 0.74–0.98), shows no heat gradient on training editions
+(V3; not replicated on test), is repeatable
 (V4 OR 5.8) and costly (V5, 31.8 min). Absolute labels show course artefacts (New York 20–25, Marine Corps
 finish) and a heat gradient. V6 goes in opposite directions: absolute labels rise with slower t20,
 field-normalised labels fall, mainly through the magnitude criterion.

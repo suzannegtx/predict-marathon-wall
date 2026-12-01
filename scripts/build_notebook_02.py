@@ -1030,7 +1030,7 @@ md(r"""
 | **M2 / M2-H** | LightGBM (many small decision trees) on the same information / plus history. |
 | **Logistic regression** | A model that adds up the effects of the variables on the log-odds of an event. |
 | **PR-AUC** | Area under the precision–recall curve (average precision); a random score gets the prevalence. |
-| **ROC-AUC** | Probability that a runner who hit the wall gets a higher risk than one who did not (0.5 = chance). |
+| **ROC-AUC** | Probability that a runner who hit the wall gets a higher risk than one who did not; a tie counts as half (0.5 = chance). |
 | **Calibration** | Agreement between predicted risks and observed frequencies (the *level*). |
 | **O/E** | Observed walls divided by expected walls (sum of predicted risks); 1 = right level, < 1 = risk over-estimated. |
 | **Calibration slope / intercept** | Logit-scale summary of calibration: ideal slope 1, ideal intercept 0. |
