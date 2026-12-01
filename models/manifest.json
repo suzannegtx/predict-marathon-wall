@@ -1,0 +1,1296 @@
+{
+ "project": "Project 06 — Can we predict hitting the marathon wall?",
+ "created": "2026-11-30T18:35:57-0600",
+ "code_commit": "d38b8df1834af55b89903f8b18b0e880f1ad47a1",
+ "analysis_plan_tag": "p06-analysis-plan-v1",
+ "seed": 20261129,
+ "training_period": "editions <= 2019 (78 editions)",
+ "validation_period": "editions 2021-2022 (14 editions): Platt and top-10 % thresholds only",
+ "test_period": "editions 2023-2026: never read before the tag p06-models-frozen",
+ "run_config": {
+  "compute": {
+   "num_threads": 10,
+   "low_priority": true,
+   "keep_awake": true,
+   "dtype": "float32"
+  },
+  "seed": 20261129,
+  "paths": {
+   "cache_dir": "data/cache",
+   "models_dir": "models",
+   "run_dir": "outputs/run",
+   "pause_poll_seconds": 30
+  },
+  "lightgbm": {
+   "learning_rate": 0.05,
+   "max_trees": 2000,
+   "early_stopping_rounds": 50,
+   "n_random_configs": 20,
+   "n_folds": 5,
+   "search_space": {
+    "num_leaves": [
+     31,
+     63,
+     127
+    ],
+    "min_child_samples": [
+     100,
+     500,
+     2000
+    ],
+    "feature_fraction": [
+     0.7,
+     0.85,
+     1.0
+    ],
+    "lambda_l2": [
+     0,
+     1,
+     10
+    ]
+   },
+   "dataset": {
+    "max_bin": 255,
+    "feature_pre_filter": false
+   },
+   "deterministic": true,
+   "force_col_wise": true
+  },
+  "logistic": {
+   "c_grid": [
+    0.01,
+    0.1,
+    1,
+    10
+   ],
+   "spline_df": 4,
+   "max_iter": 1000
+  }
+ },
+ "n_models": 44,
+ "models": [
+  {
+   "file": "b0_wall_smyth30.json",
+   "task": "b__wall_smyth30",
+   "step": 1,
+   "model": "B0+B1",
+   "label": "wall_smyth30",
+   "config": {},
+   "training_rows": {
+    "n_rows": 1997862,
+    "positives": 627483,
+    "prevalence": 0.31407724857873065
+   },
+   "recalibration": "none (plan v1 §5: only M2 and M2-H are recalibrated)",
+   "sha256": "26d16fa9c41a864585a380b5bd7ad9061f9cdeb3c79835409cdd06fe5f2fae20",
+   "bytes": 35
+  },
+  {
+   "file": "b0_wall_v2.json",
+   "task": "b__wall_v2",
+   "step": 1,
+   "model": "B0+B1",
+   "label": "wall_v2",
+   "config": {},
+   "training_rows": {
+    "n_rows": 1997862,
+    "positives": 78528,
+    "prevalence": 0.039306018133384586
+   },
+   "recalibration": "none (plan v1 §5: only M2 and M2-H are recalibrated)",
+   "sha256": "dadcf32e4bd1959369e07aa5da0e80977e77bf3a0a521acfac5c9a336b5f551a",
+   "bytes": 36
+  },
+  {
+   "file": "b1_wall_smyth30.csv",
+   "task": "b__wall_smyth30",
+   "step": 1,
+   "model": "B0+B1",
+   "label": "wall_smyth30",
+   "config": {},
+   "training_rows": {
+    "n_rows": 1997862,
+    "positives": 627483,
+    "prevalence": 0.31407724857873065
+   },
+   "recalibration": "none (plan v1 §5: only M2 and M2-H are recalibrated)",
+   "sha256": "06d1b335d6a35c177b8a6372ff78ca9e18d31ed399b96e4b6ac0d61ea5560e18",
+   "bytes": 4976
+  },
+  {
+   "file": "b1_wall_v2.csv",
+   "task": "b__wall_v2",
+   "step": 1,
+   "model": "B0+B1",
+   "label": "wall_v2",
+   "config": {},
+   "training_rows": {
+    "n_rows": 1997862,
+    "positives": 78528,
+    "prevalence": 0.039306018133384586
+   },
+   "recalibration": "none (plan v1 §5: only M2 and M2-H are recalibrated)",
+   "sha256": "d2acba3d37096257da5a5bc01bbed6bcdfab54eba36eb26966ff751a957c4eb9",
+   "bytes": 5065
+  },
+  {
+   "file": "b2.json",
+   "task": "b__b2",
+   "step": 1,
+   "model": "B2",
+   "label": null,
+   "config": {},
+   "training_rows": null,
+   "recalibration": "none (plan v1 §5: only M2 and M2-H are recalibrated)",
+   "sha256": "d238612b0e7524692c17bd2f9082703b4924f69a4ee961d6db5ca3f01df7da27",
+   "bytes": 99
+  },
+  {
+   "file": "ext_m1_wall_smyth30.joblib",
+   "task": "ext_m1__wall_smyth30",
+   "step": 1,
+   "model": "M1 no age/race (external)",
+   "label": "wall_smyth30",
+   "config": {
+    "C": 10.0,
+    "n_iter": 267,
+    "converged": true
+   },
+   "features": [
+    "pace_0_5",
+    "pace_5_10",
+    "pace_10_15",
+    "pace_15_20",
+    "drift_15_20_vs_5_10",
+    "cv_pace_0_20",
+    "t20_s",
+    "t20_pct_rank_edition_sex",
+    "goal_gap_min",
+    "temp_c",
+    "edition_median_drift",
+    "sex"
+   ],
+   "training_rows": {
+    "n_rows": 1998016,
+    "positives": 627522,
+    "prevalence": 0.3140725599794997
+   },
+   "recalibration": "none (plan v1 §5: only M2 and M2-H are recalibrated)",
+   "sha256": "43a0be3b260e40eb4de8f833e6bdd9db82288efd89e7ef24e93bcd69cc0e14c6",
+   "bytes": 7466
+  },
+  {
+   "file": "ext_m1_wall_v2.joblib",
+   "task": "ext_m1__wall_v2",
+   "step": 1,
+   "model": "M1 no age/race (external)",
+   "label": "wall_v2",
+   "config": {
+    "C": 10.0,
+    "n_iter": 96,
+    "converged": true
+   },
+   "features": [
+    "pace_0_5",
+    "pace_5_10",
+    "pace_10_15",
+    "pace_15_20",
+    "drift_15_20_vs_5_10",
+    "cv_pace_0_20",
+    "t20_s",
+    "t20_pct_rank_edition_sex",
+    "goal_gap_min",
+    "temp_c",
+    "edition_median_drift",
+    "sex"
+   ],
+   "training_rows": {
+    "n_rows": 1998016,
+    "positives": 78537,
+    "prevalence": 0.03930749303308882
+   },
+   "recalibration": "none (plan v1 §5: only M2 and M2-H are recalibrated)",
+   "sha256": "7e76d74de2cec633b88d3201e867825f303a709d1b46fe30f1fc0f29b59d4b96",
+   "bytes": 7466
+  },
+  {
+   "file": "ext_m2_wall_smyth30.txt",
+   "task": "ext_m2__wall_smyth30",
+   "step": 1,
+   "model": "M2 no age/race (external)",
+   "label": "wall_smyth30",
+   "config": {
+    "params": {
+     "feature_fraction": 0.85,
+     "lambda_l2": 1,
+     "min_child_samples": 2000,
+     "num_leaves": 127
+    }
+   },
+   "n_trees": 396,
+   "features": [
+    "pace_0_5",
+    "pace_5_10",
+    "pace_10_15",
+    "pace_15_20",
+    "drift_15_20_vs_5_10",
+    "cv_pace_0_20",
+    "t20_s",
+    "t20_pct_rank_edition_sex",
+    "sex",
+    "temp_c",
+    "edition_median_drift",
+    "goal_gap_min"
+   ],
+   "training_rows": {
+    "n_rows": 1998016,
+    "positives": 627522,
+    "prevalence": 0.3140725599794997
+   },
+   "recalibration": "none (plan v1 §5: only M2 and M2-H are recalibrated)",
+   "sha256": "0194cd36691e9236e1c0d2921694f46f4e3bb3d3b086e1feea484a6c3e308003",
+   "bytes": 5634219
+  },
+  {
+   "file": "ext_m2_wall_v2.txt",
+   "task": "ext_m2__wall_v2",
+   "step": 1,
+   "model": "M2 no age/race (external)",
+   "label": "wall_v2",
+   "config": {
+    "params": {
+     "feature_fraction": 0.7,
+     "lambda_l2": 10,
+     "min_child_samples": 100,
+     "num_leaves": 31
+    }
+   },
+   "n_trees": 374,
+   "features": [
+    "pace_0_5",
+    "pace_5_10",
+    "pace_10_15",
+    "pace_15_20",
+    "drift_15_20_vs_5_10",
+    "cv_pace_0_20",
+    "t20_s",
+    "t20_pct_rank_edition_sex",
+    "sex",
+    "temp_c",
+    "edition_median_drift",
+    "goal_gap_min"
+   ],
+   "training_rows": {
+    "n_rows": 1998016,
+    "positives": 78537,
+    "prevalence": 0.03930749303308882
+   },
+   "recalibration": "none (plan v1 §5: only M2 and M2-H are recalibrated)",
+   "sha256": "64ebd17045dd807f701f964f1851c014c545d0a13a95b2b681111782c1f4fae0",
+   "bytes": 1332983
+  },
+  {
+   "file": "h5_surf_s10_l10.joblib",
+   "task": "h5__surf_s10_l10",
+   "step": 1,
+   "model": "M1 (H5)",
+   "label": "surf_s10_l10",
+   "config": {
+    "C": 10.0,
+    "C_from": "M1 wall_smyth30",
+    "n_iter": 402,
+    "converged": true
+   },
+   "training_rows": {
+    "n_rows": 1997862,
+    "positives": 1032132,
+    "prevalence": 0.516618264925205
+   },
+   "recalibration": "none (plan v1 §5: only M2 and M2-H are recalibrated)",
+   "sha256": "521a5e04914563909a68f0551ca997fc03c7d54ec1d04123985bdb97e35c6129",
+   "bytes": 8170
+  },
+  {
+   "file": "h5_surf_s10_l5.joblib",
+   "task": "h5__surf_s10_l5",
+   "step": 1,
+   "model": "M1 (H5)",
+   "label": "surf_s10_l5",
+   "config": {
+    "C": 10.0,
+    "C_from": "M1 wall_smyth30",
+    "n_iter": 378,
+    "converged": true
+   },
+   "training_rows": {
+    "n_rows": 1997862,
+    "positives": 1372459,
+    "prevalence": 0.6869638643710126
+   },
+   "recalibration": "none (plan v1 §5: only M2 and M2-H are recalibrated)",
+   "sha256": "c73a25c3378db87d2aa76bd12ff33caefaba9900b3da14572d982f14f579419e",
+   "bytes": 8170
+  },
+  {
+   "file": "h5_surf_s15_l10.joblib",
+   "task": "h5__surf_s15_l10",
+   "step": 1,
+   "model": "M1 (H5)",
+   "label": "surf_s15_l10",
+   "config": {
+    "C": 10.0,
+    "C_from": "M1 wall_smyth30",
+    "n_iter": 323,
+    "converged": true
+   },
+   "training_rows": {
+    "n_rows": 1997862,
+    "positives": 727616,
+    "prevalence": 0.3641973269425015
+   },
+   "recalibration": "none (plan v1 §5: only M2 and M2-H are recalibrated)",
+   "sha256": "08b8a0c0638d53ed1463b7c273d5512f3a8404d0e6ddc5b8ee3bcc2ba563a3e5",
+   "bytes": 8170
+  },
+  {
+   "file": "h5_surf_s15_l5.joblib",
+   "task": "h5__surf_s15_l5",
+   "step": 1,
+   "model": "M1 (H5)",
+   "label": "surf_s15_l5",
+   "config": {
+    "C": 10.0,
+    "C_from": "M1 wall_smyth30",
+    "n_iter": 317,
+    "converged": true
+   },
+   "training_rows": {
+    "n_rows": 1997862,
+    "positives": 1088440,
+    "prevalence": 0.5448023937589282
+   },
+   "recalibration": "none (plan v1 §5: only M2 and M2-H are recalibrated)",
+   "sha256": "38aa603e10a38b0a0f7b111484ca15423ccafc6e67a7c8d3b571047cb3dbcfbd",
+   "bytes": 8170
+  },
+  {
+   "file": "h5_surf_s20_l10.joblib",
+   "task": "h5__surf_s20_l10",
+   "step": 1,
+   "model": "M1 (H5)",
+   "label": "surf_s20_l10",
+   "config": {
+    "C": 10.0,
+    "C_from": "M1 wall_smyth30",
+    "n_iter": 336,
+    "converged": true
+   },
+   "training_rows": {
+    "n_rows": 1997862,
+    "positives": 496536,
+    "prevalence": 0.24853368250659955
+   },
+   "recalibration": "none (plan v1 §5: only M2 and M2-H are recalibrated)",
+   "sha256": "d8a3124f48809557511769064f25f28eb7a532c08a8421c6667588a9327bfbe6",
+   "bytes": 8170
+  },
+  {
+   "file": "h5_surf_s20_l5.joblib",
+   "task": "h5__surf_s20_l5",
+   "step": 1,
+   "model": "M1 (H5)",
+   "label": "surf_s20_l5",
+   "config": {
+    "C": 10.0,
+    "C_from": "M1 wall_smyth30",
+    "n_iter": 291,
+    "converged": true
+   },
+   "training_rows": {
+    "n_rows": 1997862,
+    "positives": 837105,
+    "prevalence": 0.4190004114398292
+   },
+   "recalibration": "none (plan v1 §5: only M2 and M2-H are recalibrated)",
+   "sha256": "a5d9f99852c8d2daf18bba111f33efa87cb728376cc4c57611298c52d898b844",
+   "bytes": 8170
+  },
+  {
+   "file": "h5_surf_s25_l10.joblib",
+   "task": "h5__surf_s25_l10",
+   "step": 1,
+   "model": "M1 (H5)",
+   "label": "surf_s25_l10",
+   "config": {
+    "C": 10.0,
+    "C_from": "M1 wall_smyth30",
+    "n_iter": 254,
+    "converged": true
+   },
+   "training_rows": {
+    "n_rows": 1997862,
+    "positives": 328847,
+    "prevalence": 0.16459945681933988
+   },
+   "recalibration": "none (plan v1 §5: only M2 and M2-H are recalibrated)",
+   "sha256": "f5b9f062620e50776117bb83c4ed4205bd222ece6ccc04070bc9290f12c43616",
+   "bytes": 8170
+  },
+  {
+   "file": "h5_surf_s25_l5.joblib",
+   "task": "h5__surf_s25_l5",
+   "step": 1,
+   "model": "M1 (H5)",
+   "label": "surf_s25_l5",
+   "config": {
+    "C": 10.0,
+    "C_from": "M1 wall_smyth30",
+    "n_iter": 273,
+    "converged": true
+   },
+   "training_rows": {
+    "n_rows": 1997862,
+    "positives": 627483,
+    "prevalence": 0.31407724857873065
+   },
+   "recalibration": "none (plan v1 §5: only M2 and M2-H are recalibrated)",
+   "sha256": "2a03bc6881a2558d46ae270dd8a6f38dcce3d3a33291d5bff76eb5183632e285",
+   "bytes": 8170
+  },
+  {
+   "file": "h5_surf_s30_l10.joblib",
+   "task": "h5__surf_s30_l10",
+   "step": 1,
+   "model": "M1 (H5)",
+   "label": "surf_s30_l10",
+   "config": {
+    "C": 10.0,
+    "C_from": "M1 wall_smyth30",
+    "n_iter": 166,
+    "converged": true
+   },
+   "training_rows": {
+    "n_rows": 1997862,
+    "positives": 212892,
+    "prevalence": 0.10655991254651222
+   },
+   "recalibration": "none (plan v1 §5: only M2 and M2-H are recalibrated)",
+   "sha256": "1b8d44a91f770d5e297e599d86e97bb56288408d1f9d80ff66f20e90b5a4b202",
+   "bytes": 8170
+  },
+  {
+   "file": "h5_surf_s30_l5.joblib",
+   "task": "h5__surf_s30_l5",
+   "step": 1,
+   "model": "M1 (H5)",
+   "label": "surf_s30_l5",
+   "config": {
+    "C": 10.0,
+    "C_from": "M1 wall_smyth30",
+    "n_iter": 268,
+    "converged": true
+   },
+   "training_rows": {
+    "n_rows": 1997862,
+    "positives": 459823,
+    "prevalence": 0.23015753840855874
+   },
+   "recalibration": "none (plan v1 §5: only M2 and M2-H are recalibrated)",
+   "sha256": "6f537ca19781a49b219205e2f2d30678599a3d12902dfd8c6e77654555f7c56e",
+   "bytes": 8170
+  },
+  {
+   "file": "h5_surf_s40_l10.joblib",
+   "task": "h5__surf_s40_l10",
+   "step": 1,
+   "model": "M1 (H5)",
+   "label": "surf_s40_l10",
+   "config": {
+    "C": 10.0,
+    "C_from": "M1 wall_smyth30",
+    "n_iter": 157,
+    "converged": true
+   },
+   "training_rows": {
+    "n_rows": 1997862,
+    "positives": 86702,
+    "prevalence": 0.04339739181184686
+   },
+   "recalibration": "none (plan v1 §5: only M2 and M2-H are recalibrated)",
+   "sha256": "9dab0c60bc9ffa5b5d8486966f0a03bb1e7d84dc8b4ee1adae4168637146f973",
+   "bytes": 8170
+  },
+  {
+   "file": "h5_surf_s40_l5.joblib",
+   "task": "h5__surf_s40_l5",
+   "step": 1,
+   "model": "M1 (H5)",
+   "label": "surf_s40_l5",
+   "config": {
+    "C": 10.0,
+    "C_from": "M1 wall_smyth30",
+    "n_iter": 213,
+    "converged": true
+   },
+   "training_rows": {
+    "n_rows": 1997862,
+    "positives": 238173,
+    "prevalence": 0.11921393970154094
+   },
+   "recalibration": "none (plan v1 §5: only M2 and M2-H are recalibrated)",
+   "sha256": "4f6a2730d7bc1c9f59b86ebc04583399c14b54073ccd8aa5c324ff787d546a74",
+   "bytes": 8170
+  },
+  {
+   "file": "h5_wall_v2_d01.joblib",
+   "task": "h5__wall_v2_d01",
+   "step": 1,
+   "model": "M1 (H5)",
+   "label": "wall_v2_d01",
+   "config": {
+    "C": 10.0,
+    "C_from": "M1 wall_v2",
+    "n_iter": 219,
+    "converged": true
+   },
+   "training_rows": {
+    "n_rows": 1997862,
+    "positives": 334218,
+    "prevalence": 0.1672878306910087
+   },
+   "recalibration": "none (plan v1 §5: only M2 and M2-H are recalibrated)",
+   "sha256": "cbd3b1f32a45491fc7c557b3c9beb83606f8aa91c62e50ee099235c4dc80dd39",
+   "bytes": 8170
+  },
+  {
+   "file": "h5_wall_v2_d01054.joblib",
+   "task": "h5__wall_v2_d01054",
+   "step": 1,
+   "model": "M1 (H5)",
+   "label": "wall_v2_d01054",
+   "config": {
+    "C": 10.0,
+    "C_from": "M1 wall_v2",
+    "n_iter": 199,
+    "converged": true
+   },
+   "training_rows": {
+    "n_rows": 1997862,
+    "positives": 317068,
+    "prevalence": 0.15870365420634658
+   },
+   "recalibration": "none (plan v1 §5: only M2 and M2-H are recalibrated)",
+   "sha256": "85c9d20ad3e19666aed986cf715cf4fb03c26fa3a32c7b357eacc6f06226c0fa",
+   "bytes": 8170
+  },
+  {
+   "file": "h5_wall_v2_d015.joblib",
+   "task": "h5__wall_v2_d015",
+   "step": 1,
+   "model": "M1 (H5)",
+   "label": "wall_v2_d015",
+   "config": {
+    "C": 10.0,
+    "C_from": "M1 wall_v2",
+    "n_iter": 140,
+    "converged": true
+   },
+   "training_rows": {
+    "n_rows": 1997862,
+    "positives": 204679,
+    "prevalence": 0.10244901800024225
+   },
+   "recalibration": "none (plan v1 §5: only M2 and M2-H are recalibrated)",
+   "sha256": "08fd799b3d670625396ca7adf99bb202cda4b9806df92cc751ee4a3ba8725a1e",
+   "bytes": 8170
+  },
+  {
+   "file": "h5_wall_v2_d02.joblib",
+   "task": "h5__wall_v2_d02",
+   "step": 1,
+   "model": "M1 (H5)",
+   "label": "wall_v2_d02",
+   "config": {
+    "C": 10.0,
+    "C_from": "M1 wall_v2",
+    "n_iter": 114,
+    "converged": true
+   },
+   "training_rows": {
+    "n_rows": 1997862,
+    "positives": 125851,
+    "prevalence": 0.06299283934526008
+   },
+   "recalibration": "none (plan v1 §5: only M2 and M2-H are recalibrated)",
+   "sha256": "aeaccd84a584e037cdadd6e41c48fc752c4dc16dfcbc51257bf66c9e007b7d4b",
+   "bytes": 8170
+  },
+  {
+   "file": "h5_wall_v2_d025.joblib",
+   "task": "h5__wall_v2_d025",
+   "step": 1,
+   "model": "M1 (H5)",
+   "label": "wall_v2_d025",
+   "config": {
+    "C": 10.0,
+    "C_from": "M1 wall_v2",
+    "n_iter": 107,
+    "converged": true
+   },
+   "training_rows": {
+    "n_rows": 1997862,
+    "positives": 78528,
+    "prevalence": 0.039306018133384586
+   },
+   "recalibration": "none (plan v1 §5: only M2 and M2-H are recalibrated)",
+   "sha256": "d3821aef279c9a05fd418de5274c23409994936396c2d3705105d2a76cd43d42",
+   "bytes": 8170
+  },
+  {
+   "file": "h5_wall_v2_d03.joblib",
+   "task": "h5__wall_v2_d03",
+   "step": 1,
+   "model": "M1 (H5)",
+   "label": "wall_v2_d03",
+   "config": {
+    "C": 10.0,
+    "C_from": "M1 wall_v2",
+    "n_iter": 100,
+    "converged": true
+   },
+   "training_rows": {
+    "n_rows": 1997862,
+    "positives": 50253,
+    "prevalence": 0.025153388972811937
+   },
+   "recalibration": "none (plan v1 §5: only M2 and M2-H are recalibrated)",
+   "sha256": "f26770c1dc5948ffe16d722ba9d03ea3987d2bfb9907c96bdcc2e9e8257735e5",
+   "bytes": 8170
+  },
+  {
+   "file": "m1_wall_smyth30.joblib",
+   "task": "m1__wall_smyth30__final",
+   "step": 1,
+   "model": "M1",
+   "label": "wall_smyth30",
+   "config": {
+    "selected_C": 10.0,
+    "n_iter": 273,
+    "converged": true,
+    "n_columns": 55
+   },
+   "features": [
+    "pace_0_5",
+    "pace_5_10",
+    "pace_10_15",
+    "pace_15_20",
+    "drift_15_20_vs_5_10",
+    "cv_pace_0_20",
+    "t20_s",
+    "t20_pct_rank_edition_sex",
+    "goal_gap_min",
+    "temp_c",
+    "edition_median_drift",
+    "sex",
+    "age_band_common",
+    "race"
+   ],
+   "training_rows": {
+    "n_rows": 1997862,
+    "positives": 627483,
+    "prevalence": 0.31407724857873065
+   },
+   "recalibration": "none (plan v1 §5: only M2 and M2-H are recalibrated)",
+   "sha256": "2a03bc6881a2558d46ae270dd8a6f38dcce3d3a33291d5bff76eb5183632e285",
+   "bytes": 8170
+  },
+  {
+   "file": "m1_wall_v2.joblib",
+   "task": "m1__wall_v2__final",
+   "step": 1,
+   "model": "M1",
+   "label": "wall_v2",
+   "config": {
+    "selected_C": 10.0,
+    "n_iter": 107,
+    "converged": true,
+    "n_columns": 55
+   },
+   "features": [
+    "pace_0_5",
+    "pace_5_10",
+    "pace_10_15",
+    "pace_15_20",
+    "drift_15_20_vs_5_10",
+    "cv_pace_0_20",
+    "t20_s",
+    "t20_pct_rank_edition_sex",
+    "goal_gap_min",
+    "temp_c",
+    "edition_median_drift",
+    "sex",
+    "age_band_common",
+    "race"
+   ],
+   "training_rows": {
+    "n_rows": 1997862,
+    "positives": 78528,
+    "prevalence": 0.039306018133384586
+   },
+   "recalibration": "none (plan v1 §5: only M2 and M2-H are recalibrated)",
+   "sha256": "d3821aef279c9a05fd418de5274c23409994936396c2d3705105d2a76cd43d42",
+   "bytes": 8170
+  },
+  {
+   "file": "m1h_wall_smyth30.joblib",
+   "task": "m1h__wall_smyth30__final",
+   "step": 1,
+   "model": "M1-H",
+   "label": "wall_smyth30",
+   "config": {
+    "selected_C": 0.1,
+    "n_iter": 211,
+    "converged": true,
+    "n_columns": 78
+   },
+   "features": [
+    "pace_0_5",
+    "pace_5_10",
+    "pace_10_15",
+    "pace_15_20",
+    "drift_15_20_vs_5_10",
+    "cv_pace_0_20",
+    "t20_s",
+    "t20_pct_rank_edition_sex",
+    "goal_gap_min",
+    "temp_c",
+    "edition_median_drift",
+    "sex",
+    "age_band_common",
+    "race",
+    "hist_n_earlier",
+    "hist_best_finish_s",
+    "hist_prev_finish_s",
+    "hist_over_ambition",
+    "hist_years_since_last",
+    "hist_prev_wall_smyth30",
+    "hist_prev_wall_v2"
+   ],
+   "training_rows": {
+    "n_rows": 488091,
+    "positives": 141312,
+    "prevalence": 0.28951978217176716
+   },
+   "recalibration": "none (plan v1 §5: only M2 and M2-H are recalibrated)",
+   "sha256": "cc77f6979afc3d9fc509cfdc4227cfaf6060778d97472db55f894addaa0be0e6",
+   "bytes": 13338
+  },
+  {
+   "file": "m1h_wall_v2.joblib",
+   "task": "m1h__wall_v2__final",
+   "step": 1,
+   "model": "M1-H",
+   "label": "wall_v2",
+   "config": {
+    "selected_C": 10.0,
+    "n_iter": 101,
+    "converged": true,
+    "n_columns": 78
+   },
+   "features": [
+    "pace_0_5",
+    "pace_5_10",
+    "pace_10_15",
+    "pace_15_20",
+    "drift_15_20_vs_5_10",
+    "cv_pace_0_20",
+    "t20_s",
+    "t20_pct_rank_edition_sex",
+    "goal_gap_min",
+    "temp_c",
+    "edition_median_drift",
+    "sex",
+    "age_band_common",
+    "race",
+    "hist_n_earlier",
+    "hist_best_finish_s",
+    "hist_prev_finish_s",
+    "hist_over_ambition",
+    "hist_years_since_last",
+    "hist_prev_wall_smyth30",
+    "hist_prev_wall_v2"
+   ],
+   "training_rows": {
+    "n_rows": 488091,
+    "positives": 16495,
+    "prevalence": 0.033794927585224885
+   },
+   "recalibration": "none (plan v1 §5: only M2 and M2-H are recalibrated)",
+   "sha256": "5fc7bec144b5faf2be6d5bd9f7be8a098d28c7eb9250f525f0d414d24689014b",
+   "bytes": 13338
+  },
+  {
+   "file": "m2_wall_smyth30.txt",
+   "task": "m2__wall_smyth30__final",
+   "step": 1,
+   "model": "M2",
+   "label": "wall_smyth30",
+   "config": {
+    "selected_config": 8,
+    "params": {
+     "feature_fraction": 0.85,
+     "lambda_l2": 1,
+     "min_child_samples": 2000,
+     "num_leaves": 127
+    }
+   },
+   "n_trees": 396,
+   "features": [
+    "pace_0_5",
+    "pace_5_10",
+    "pace_10_15",
+    "pace_15_20",
+    "drift_15_20_vs_5_10",
+    "cv_pace_0_20",
+    "t20_s",
+    "t20_pct_rank_edition_sex",
+    "sex",
+    "age_band_common",
+    "temp_c",
+    "race",
+    "edition_median_drift",
+    "goal_gap_min"
+   ],
+   "training_rows": {
+    "n_rows": 1997862,
+    "positives": 627483,
+    "prevalence": 0.31407724857873065
+   },
+   "recalibration": {
+    "method": "Platt scaling",
+    "file": "platt_m2_wall_smyth30.json"
+   },
+   "sha256": "3138b9a1bbb7192200175283e1492522b818227671c0686787e7fcc098de4c31",
+   "bytes": 5594799
+  },
+  {
+   "file": "m2_wall_v2.txt",
+   "task": "m2__wall_v2__final",
+   "step": 1,
+   "model": "M2",
+   "label": "wall_v2",
+   "config": {
+    "selected_config": 0,
+    "params": {
+     "feature_fraction": 0.7,
+     "lambda_l2": 10,
+     "min_child_samples": 100,
+     "num_leaves": 31
+    }
+   },
+   "n_trees": 374,
+   "features": [
+    "pace_0_5",
+    "pace_5_10",
+    "pace_10_15",
+    "pace_15_20",
+    "drift_15_20_vs_5_10",
+    "cv_pace_0_20",
+    "t20_s",
+    "t20_pct_rank_edition_sex",
+    "sex",
+    "age_band_common",
+    "temp_c",
+    "race",
+    "edition_median_drift",
+    "goal_gap_min"
+   ],
+   "training_rows": {
+    "n_rows": 1997862,
+    "positives": 78528,
+    "prevalence": 0.039306018133384586
+   },
+   "recalibration": {
+    "method": "Platt scaling",
+    "file": "platt_m2_wall_v2.json"
+   },
+   "sha256": "0e2490b8045296a7275dcfa84e42cfeac2e27a2c2b9969e8297f223ae61e5884",
+   "bytes": 1328458
+  },
+  {
+   "file": "m2h_wall_smyth30.txt",
+   "task": "m2h__wall_smyth30__final",
+   "step": 1,
+   "model": "M2-H",
+   "label": "wall_smyth30",
+   "config": {
+    "selected_config": 5,
+    "params": {
+     "feature_fraction": 0.85,
+     "lambda_l2": 10,
+     "min_child_samples": 500,
+     "num_leaves": 63
+    }
+   },
+   "n_trees": 294,
+   "features": [
+    "pace_0_5",
+    "pace_5_10",
+    "pace_10_15",
+    "pace_15_20",
+    "drift_15_20_vs_5_10",
+    "cv_pace_0_20",
+    "t20_s",
+    "t20_pct_rank_edition_sex",
+    "sex",
+    "age_band_common",
+    "temp_c",
+    "race",
+    "edition_median_drift",
+    "goal_gap_min",
+    "hist_n_earlier",
+    "hist_best_finish_s",
+    "hist_prev_finish_s",
+    "hist_years_since_last",
+    "hist_prev_wall_smyth30",
+    "hist_prev_wall_v2",
+    "hist_over_ambition"
+   ],
+   "training_rows": {
+    "n_rows": 488091,
+    "positives": 141312,
+    "prevalence": 0.28951978217176716
+   },
+   "recalibration": {
+    "method": "Platt scaling",
+    "file": "platt_m2h_wall_smyth30.json"
+   },
+   "sha256": "65f15e4e061d12900809adf4092974b1f8724d91b782ebe118c3a2019e6bce34",
+   "bytes": 2055350
+  },
+  {
+   "file": "m2h_wall_v2.txt",
+   "task": "m2h__wall_v2__final",
+   "step": 1,
+   "model": "M2-H",
+   "label": "wall_v2",
+   "config": {
+    "selected_config": 0,
+    "params": {
+     "feature_fraction": 0.7,
+     "lambda_l2": 10,
+     "min_child_samples": 100,
+     "num_leaves": 31
+    }
+   },
+   "n_trees": 156,
+   "features": [
+    "pace_0_5",
+    "pace_5_10",
+    "pace_10_15",
+    "pace_15_20",
+    "drift_15_20_vs_5_10",
+    "cv_pace_0_20",
+    "t20_s",
+    "t20_pct_rank_edition_sex",
+    "sex",
+    "age_band_common",
+    "temp_c",
+    "race",
+    "edition_median_drift",
+    "goal_gap_min",
+    "hist_n_earlier",
+    "hist_best_finish_s",
+    "hist_prev_finish_s",
+    "hist_years_since_last",
+    "hist_prev_wall_smyth30",
+    "hist_prev_wall_v2",
+    "hist_over_ambition"
+   ],
+   "training_rows": {
+    "n_rows": 488091,
+    "positives": 16495,
+    "prevalence": 0.033794927585224885
+   },
+   "recalibration": {
+    "method": "Platt scaling",
+    "file": "platt_m2h_wall_v2.json"
+   },
+   "sha256": "59e91b47883221b7c70339e1e0415ff4a7565e737c74ede4865da4d5414338d8",
+   "bytes": 552083
+  },
+  {
+   "file": "m3_tau50.txt",
+   "task": "m3__tau50__final",
+   "step": 1,
+   "model": "M3",
+   "label": null,
+   "config": {
+    "params": {
+     "feature_fraction": 0.85,
+     "lambda_l2": 1,
+     "min_child_samples": 2000,
+     "num_leaves": 127
+    },
+    "config_from": "M2 wall_smyth30 (D30b)",
+    "tau": 0.5
+   },
+   "n_trees": 350,
+   "features": [
+    "pace_0_5",
+    "pace_5_10",
+    "pace_10_15",
+    "pace_15_20",
+    "drift_15_20_vs_5_10",
+    "cv_pace_0_20",
+    "t20_s",
+    "t20_pct_rank_edition_sex",
+    "sex",
+    "age_band_common",
+    "temp_c",
+    "race",
+    "edition_median_drift",
+    "goal_gap_min"
+   ],
+   "training_rows": {
+    "n_rows": 1997862
+   },
+   "recalibration": "none (plan v1 §5: only M2 and M2-H are recalibrated)",
+   "sha256": "bffd2509ea5c563503bc0ffd771c08ce648a7a81e35e0ed4458ce8113054248b",
+   "bytes": 4341795
+  },
+  {
+   "file": "m3_tau75.txt",
+   "task": "m3__tau75__final",
+   "step": 1,
+   "model": "M3",
+   "label": null,
+   "config": {
+    "params": {
+     "feature_fraction": 0.85,
+     "lambda_l2": 1,
+     "min_child_samples": 2000,
+     "num_leaves": 127
+    },
+    "config_from": "M2 wall_smyth30 (D30b)",
+    "tau": 0.75
+   },
+   "n_trees": 269,
+   "features": [
+    "pace_0_5",
+    "pace_5_10",
+    "pace_10_15",
+    "pace_15_20",
+    "drift_15_20_vs_5_10",
+    "cv_pace_0_20",
+    "t20_s",
+    "t20_pct_rank_edition_sex",
+    "sex",
+    "age_band_common",
+    "temp_c",
+    "race",
+    "edition_median_drift",
+    "goal_gap_min"
+   ],
+   "training_rows": {
+    "n_rows": 1997862
+   },
+   "recalibration": "none (plan v1 §5: only M2 and M2-H are recalibrated)",
+   "sha256": "6fa59bc6a5792b1b9d9a8cb68c2c1c619249d81c03d0073cda0402333045b9e2",
+   "bytes": 3345168
+  },
+  {
+   "file": "m3_tau90.txt",
+   "task": "m3__tau90__final",
+   "step": 1,
+   "model": "M3",
+   "label": null,
+   "config": {
+    "params": {
+     "feature_fraction": 0.85,
+     "lambda_l2": 1,
+     "min_child_samples": 2000,
+     "num_leaves": 127
+    },
+    "config_from": "M2 wall_smyth30 (D30b)",
+    "tau": 0.9
+   },
+   "n_trees": 194,
+   "features": [
+    "pace_0_5",
+    "pace_5_10",
+    "pace_10_15",
+    "pace_15_20",
+    "drift_15_20_vs_5_10",
+    "cv_pace_0_20",
+    "t20_s",
+    "t20_pct_rank_edition_sex",
+    "sex",
+    "age_band_common",
+    "temp_c",
+    "race",
+    "edition_median_drift",
+    "goal_gap_min"
+   ],
+   "training_rows": {
+    "n_rows": 1997862
+   },
+   "recalibration": "none (plan v1 §5: only M2 and M2-H are recalibrated)",
+   "sha256": "d64b909e173f2d79a8926029c1e75d438fe19f2228dc4bb5fc768c080886e899",
+   "bytes": 2418642
+  },
+  {
+   "file": "m3_tau95.txt",
+   "task": "m3__tau95__final",
+   "step": 1,
+   "model": "M3",
+   "label": null,
+   "config": {
+    "params": {
+     "feature_fraction": 0.85,
+     "lambda_l2": 1,
+     "min_child_samples": 2000,
+     "num_leaves": 127
+    },
+    "config_from": "M2 wall_smyth30 (D30b)",
+    "tau": 0.95
+   },
+   "n_trees": 153,
+   "features": [
+    "pace_0_5",
+    "pace_5_10",
+    "pace_10_15",
+    "pace_15_20",
+    "drift_15_20_vs_5_10",
+    "cv_pace_0_20",
+    "t20_s",
+    "t20_pct_rank_edition_sex",
+    "sex",
+    "age_band_common",
+    "temp_c",
+    "race",
+    "edition_median_drift",
+    "goal_gap_min"
+   ],
+   "training_rows": {
+    "n_rows": 1997862
+   },
+   "recalibration": "none (plan v1 §5: only M2 and M2-H are recalibrated)",
+   "sha256": "48e97661e40546b22eda9019ebbb7dba846420fcb1dd465c8b87c19dd164fc40",
+   "bytes": 1911010
+  },
+  {
+   "file": "platt_m2_wall_smyth30.json",
+   "task": "wall.run_validation",
+   "step": 2,
+   "model": "Platt parameters",
+   "label": "wall_smyth30",
+   "config": {
+    "model": "M2",
+    "label": "wall_smyth30",
+    "method": "Platt scaling on logit(p)",
+    "fitted_on": "validation editions 2021-2022, all runners",
+    "a": -0.20994273207332256,
+    "b": 0.7790259217007012
+   },
+   "training_rows": null,
+   "recalibration": null,
+   "sha256": "ae7e100b951a721654eeb5ad8e928171ab41b8e106efc7d44810752405d78a79",
+   "bytes": 205
+  },
+  {
+   "file": "platt_m2_wall_v2.json",
+   "task": "wall.run_validation",
+   "step": 2,
+   "model": "Platt parameters",
+   "label": "wall_v2",
+   "config": {
+    "model": "M2",
+    "label": "wall_v2",
+    "method": "Platt scaling on logit(p)",
+    "fitted_on": "validation editions 2021-2022, all runners",
+    "a": 0.032080176973964813,
+    "b": 0.9932963484863003
+   },
+   "training_rows": null,
+   "recalibration": null,
+   "sha256": "efbcdb680703c2afd4dc7df1b1373616c6784f6875f0bf90d24ca10494d88a1c",
+   "bytes": 200
+  },
+  {
+   "file": "platt_m2h_wall_smyth30.json",
+   "task": "wall.run_validation",
+   "step": 2,
+   "model": "Platt parameters",
+   "label": "wall_smyth30",
+   "config": {
+    "model": "M2-H",
+    "label": "wall_smyth30",
+    "method": "Platt scaling on logit(p)",
+    "fitted_on": "validation editions 2021-2022, runners with history",
+    "a": -0.25956634074462703,
+    "b": 0.7938440629374524
+   },
+   "training_rows": null,
+   "recalibration": null,
+   "sha256": "f4a7a1b1cc83185a0b6dc0426781aa358dded4d246a1023c7c0560c17e8a238c",
+   "bytes": 216
+  },
+  {
+   "file": "platt_m2h_wall_v2.json",
+   "task": "wall.run_validation",
+   "step": 2,
+   "model": "Platt parameters",
+   "label": "wall_v2",
+   "config": {
+    "model": "M2-H",
+    "label": "wall_v2",
+    "method": "Platt scaling on logit(p)",
+    "fitted_on": "validation editions 2021-2022, runners with history",
+    "a": -0.06408000559716902,
+    "b": 0.9787820903143365
+   },
+   "training_rows": null,
+   "recalibration": null,
+   "sha256": "0df2cd544a7d68cd84f3189162b5658ad6c204a4a783d6a774c60ceb905fef32",
+   "bytes": 211
+  },
+  {
+   "file": "thresholds_top10.json",
+   "task": "wall.run_validation",
+   "step": 2,
+   "model": "Top-10 % risk thresholds",
+   "label": null,
+   "config": {
+    "share": 0.1,
+    "fitted_on": "validation editions 2021-2022",
+    "thresholds": {
+     "B1|wall_smyth30|all|raw": 0.4243001967014677,
+     "B2|wall_smyth30|all|score": 1.1251996278762817,
+     "M1|wall_smyth30|all|raw": 0.7562563002141963,
+     "M2|wall_smyth30|all|platt": 0.6187515861658306,
+     "B1|wall_smyth30|history|raw": 0.4154659508026078,
+     "B2|wall_smyth30|history|score": 1.1252399682998657,
+     "M1|wall_smyth30|history|raw": 0.7488230541497435,
+     "M2|wall_smyth30|history|platt": 0.6108864335432119,
+     "M1-H|wall_smyth30|history|raw": 0.7796599181893071,
+     "M2-H|wall_smyth30|history|platt": 0.6159569166373172,
+     "B1|wall_v2|all|raw": 0.07216277317256971,
+     "B2|wall_v2|all|score": 1.1251996278762817,
+     "M1|wall_v2|all|raw": 0.07565378845197294,
+     "M2|wall_v2|all|platt": 0.08198693612263229,
+     "B1|wall_v2|history|raw": 0.07155505047835509,
+     "B2|wall_v2|history|score": 1.1252399682998657,
+     "M1|wall_v2|history|raw": 0.07467140558960872,
+     "M2|wall_v2|history|platt": 0.08083931089620185,
+     "M1-H|wall_v2|history|raw": 0.07375192082811964,
+     "M2-H|wall_v2|history|platt": 0.07212631557474185
+    }
+   },
+   "training_rows": null,
+   "recalibration": null,
+   "sha256": "7d853940a2e973b6b00f7cc65ba2b2d419f23a1c524974d588eb9cd722735eaa",
+   "bytes": 1123
+  }
+ ]
+}
