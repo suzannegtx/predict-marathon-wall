@@ -1,0 +1,34 @@
+{
+ "tables": 3,
+ "identical_tables": 3,
+ "files_only_in_rerun": [],
+ "predictions_identical": {
+  "rob_R1.parquet": true,
+  "rob_R2.parquet": true,
+  "rob_R3.parquet": true,
+  "rob_R4.parquet": true,
+  "rob_R5.parquet": true,
+  "rob_R6.parquet": true,
+  "rob_R7.parquet": true,
+  "rob_R8.parquet": true,
+  "rob_R9.parquet": true
+ },
+ "all_identical": true,
+ "files": [
+  {
+   "file": "rob_test_comparisons.csv",
+   "sha256": "bcad42ab0b4bbc0b21808ff88ab537d0416e9f75368d82d63258f3c6e7040762",
+   "identical": true
+  },
+  {
+   "file": "rob_test_metrics.csv",
+   "sha256": "4171f614f8b3f819d9bfc9c7b98ec11a053d90b4b85d87858d0c1a4668b71b8c",
+   "identical": true
+  },
+  {
+   "file": "rob_test_populations.csv",
+   "sha256": "5e708c274be963d7490997d9985142dedffa4c99cd83f1193222cac7660ab72c",
+   "identical": true
+  }
+ ]
+}
