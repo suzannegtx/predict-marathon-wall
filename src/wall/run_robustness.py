@@ -293,6 +293,14 @@ def git_head() -> str:
     return git("rev-parse", "--short", "HEAD")[1]
 
 
+def push(*args: str) -> tuple[int, str]:
+    """git push, skipped when the environment variable WALL_NO_PUSH is set (local route: commits and tags
+    stay in the local repository, review I10)."""
+    if os.environ.get("WALL_NO_PUSH"):
+        return 1, "push skipped (WALL_NO_PUSH set)"
+    return git("push", *args)
+
+
 def commit(paths: list[str], message: str, log) -> dict:
     """Commit `paths` (message written UTF-8 without BOM) and push; push failures are reported, not fatal."""
     msg = RB.cache_dir() / "commit_message.txt"
@@ -303,7 +311,7 @@ def commit(paths: list[str], message: str, log) -> dict:
     code, out = git("commit", "-F", str(msg), "--", *paths)
     if code and "nothing to commit" not in out:
         raise RuntimeError(f"git commit failed: {out}")
-    pc, pout = git("push")
+    pc, pout = push()
     log.info("commit: %s | push: %s", out.splitlines()[0] if out else "", "ok" if pc == 0 else pout)
     return dict(commit=git_head(), pushed=pc == 0, push_output=pout[-300:] if pc else "")
 
@@ -364,7 +372,7 @@ def chain_tasks(ctx: Context, runner: RC.Runner, train_tasks: list[RC.Task], log
         code, out = git("tag", "-a", G.ROBUSTNESS_TAG, "-F", str(mf))
         if code:
             raise RuntimeError(f"git tag failed: {out}")
-        pc, pout = git("push", "origin", G.ROBUSTNESS_TAG)
+        pc, pout = push("origin", G.ROBUSTNESS_TAG)
         tag_obj = git("rev-parse", G.ROBUSTNESS_TAG)[1]
         return dict(checks=checks, commit=c, tag=G.ROBUSTNESS_TAG, tag_object=tag_obj, tag_pushed=pc == 0,
                     tag_push_output=pout[-300:] if pc else "")

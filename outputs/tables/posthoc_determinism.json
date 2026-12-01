@@ -1,0 +1,26 @@
+{
+ "tables": 3,
+ "identical_tables": 3,
+ "files_only_in_rerun": [],
+ "predictions_identical": {
+  "posthoc_test.parquet": true
+ },
+ "all_identical": true,
+ "files": [
+  {
+   "file": "posthoc_test_comparisons.csv",
+   "sha256": "ff6f2677f93728993ca20e4a62e861d7c164459c2a531bbc39c02198e03471a5",
+   "identical": true
+  },
+  {
+   "file": "posthoc_test_metrics.csv",
+   "sha256": "b4eb6fcab6d5d88292ff4d54df7b861c4a6abb9c5da6d55e6ca13c3e9e6ae8b8",
+   "identical": true
+  },
+  {
+   "file": "posthoc_test_populations.csv",
+   "sha256": "81c91245847a146c9259b6b125165c220a5310804ca6478a79b4a03148e285f5",
+   "identical": true
+  }
+ ]
+}

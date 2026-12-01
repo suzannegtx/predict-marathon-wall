@@ -30,10 +30,16 @@ md(r"""
 
 *Beyond the Numbers — Project 06*
 
-**The question.** At the 20 km mark of a marathon, can we estimate each runner's risk of a severe slowdown after
-30 km ("hitting the wall")? Notebook `00_feasibility` checked the data and the definitions; notebook
-`01_validation` trained the models and checked them on 2021–2022. This notebook gives the **final answer**: the
-frozen models are judged, once, on races they have never seen.
+**The question.** From what is known at the 20 km mark of a marathon, can we rank finishers by their risk of a
+severe late slowdown ("hitting the wall")? Notebook `00_feasibility` checked the data and the definitions;
+notebook `01_validation` trained the models and checked them on 2021–2022. This notebook gives the **final
+answer**: the frozen models are judged, once, on races they have never seen.
+
+**A retrospective analysis, not a live one.** The scores are computed after the race, for finishers with a
+complete record of 5 km splits. Two inputs of the main models (the runner's speed rank within the race and the
+median drift of the whole field) use the 20 km splits of the whole field, part of which are recorded after the
+runner concerned passes 20 km. The robustness model R3, which drops these two inputs, gives the estimate
+compatible with real time (section 8).
 
 **The data.** Results with 5 km split times from the Pace Notes public release (A. Kam, licence CC BY 4.0,
 DOI [10.6084/m9.figshare.34858428.v3](https://doi.org/10.6084/m9.figshare.34858428.v3)). The **test years** are
@@ -55,9 +61,10 @@ start temperature is missing). We also check the models on **18 editions of 11 o
 *"What this shows"*: what the result means, and what it does not allow us to conclude. Technical terms are defined
 at first use and collected in a glossary at the end.
 
-**Ground rules.** Every model was frozen (git tag `p06-models-frozen`, file fingerprints in a manifest) before a
-single test row was read, and the test set was scored **once**, by one deterministic program run twice with
-identical results. The study is **predictive, not causal**: a high risk for some runners does not show that
+**Ground rules.** Every model was frozen (git tag `p06-models-frozen`, file fingerprints in a manifest) before
+any model score or performance was computed on the test years, and the test set was scored in **one frozen
+evaluation, replayed once for determinism** with identical results. The feasibility phase did read test rows, as
+planned (D27): to check data quality, build the labels and count walls per race; no model existed then. The study is **predictive, not causal**: a high risk for some runners does not show that
 running differently would change the outcome, and nothing here is training or pacing advice. Only aggregates are
 shown: no individual runner, groups of fewer than 10 runners hidden. The notebook only reads tables already
 computed (`outputs/tables/test_*.csv` and `rob_*.csv`), so it runs in seconds.
@@ -159,9 +166,11 @@ md(r"""
 ## 3. The four pre-registered tests
 
 **What we test.** Two questions were written down before the models existed, each for both labels:
-- **H1 — do race-day splits help?** Does **M1** (a *logistic regression*: a model that adds up the effects of
-  the variables on the log-odds of a wall) using the first 20 km of the race rank runners better than **B1**, a
-  baseline that only knows who the runner is (sex, age band, speed group of the field) and the race?
+- **H1 — does the information available at 20 km help?** Does **M1** (a *logistic regression*: a model that adds
+  up the effects of the variables on the log-odds of a wall), which uses the 0–20 km splits, the start temperature,
+  the race and how the whole field is running, rank runners better than **B1**, a lookup table of the wall rate by
+  sex, age band and speed tenth at 20 km (the tenth is computed within the edition)? H1 compares two complete
+  models: it measures the gain of all this information together, not of one variable.
 - **H2 — does a runner's past help?** Among runners with an earlier marathon, does **M1-H** (M1 plus history:
   earlier finishes and earlier walls) rank better than M1?
 
@@ -170,7 +179,8 @@ md(r"""
 the same draw; the middle 95 % of the 2,000 differences is the **95 % confidence interval** (CI). The p-value is
 twice the share of draws where the difference is zero or negative. Four tests run together raise the chance of a
 false alarm, so the p-values are corrected by the **Holm** method. A test is *supported* when the corrected
-p-value is below 0.05 and Δ is positive.
+p-value is below 0.05 and Δ is positive. When no draw is on the wrong side, the table says "0 of 2,000": the
+p-value is then below what 2,000 draws can resolve, not a precise number.
 
 **What we expect.** If the splits carry information, H1 should show a clear gain; history is a smaller piece of
 information, so H2 should show a smaller gain, if any.
@@ -181,7 +191,7 @@ conf = table("test_confirmatory")
 v = conf.assign(**{
     "Comparison": conf.model + " vs " + conf.reference,
     "95 % CI": [f"[{a:.3f}, {b:.3f}]" for a, b in zip(conf.delta_pr_ci_low, conf.delta_pr_ci_high)],
-    "Holm p": ["< 0.001" if p == 0 else f"{p:.3f}" for p in conf.p_holm],   # 0 = no draw with Δ <= 0
+    "Holm p": ["0 of 2,000 resamples gave Δ ≤ 0" if p == 0 else f"{p:.3f}" for p in conf.p_holm],
     "Verdict": np.where(conf.supported, "supported", "not supported")})
 v[["test", "label", "population", "Comparison", "prevalence", "pr_model", "pr_reference", "delta_pr", "95 % CI",
    "Holm p", "Verdict"]].rename(columns={"test": "Test", "label": "Label", "population": "Runners",
@@ -204,11 +214,13 @@ ax.set_title("Pre-registered tests on the test years 2023–2026 (all four suppo
 fig.tight_layout()
 """)
 md(r"""
-> **What this shows.** **All four tests are supported.** Race-day splits beat the runner's profile by a wide
-> margin: PR-AUC 0.470 vs 0.351 for `wall_smyth30` (Δ +0.119, 95 % CI 0.076 to 0.175) and 0.110 vs 0.065 for
-> `wall_v2` (Δ +0.045, 0.037 to 0.053). History adds a small but consistent gain among runners with an earlier
-> marathon: +0.028 (0.018 to 0.043) and +0.024 (0.020 to 0.029). In none of the 2,000 draws was any of the four
-> differences zero or negative. Measured against chance, M1's PR-AUC is **1.9 times** the prevalence for
+> **What this shows.** **All four tests are supported.** The information available at 20 km (splits, conditions,
+> field) beats the runner's profile by a wide margin: PR-AUC 0.470 vs 0.351 for `wall_smyth30` (Δ +0.119, 95 % CI
+> 0.076 to 0.175) and 0.110 vs 0.065 for `wall_v2` (Δ +0.045, 0.037 to 0.053). History adds a small but consistent
+> gain among runners with an earlier marathon: +0.028 (0.018 to 0.043) and +0.024 (0.020 to 0.029). For each of
+> the four, 0 of 2,000 resamples gave a non-positive difference. The ablation and real-time checks of section 8.5
+> (D37, post hoc) say how much of the H1 gain the splits give on their own and whether H1 and H2 hold without the
+> field-context inputs. Measured against chance, M1's PR-AUC is **1.9 times** the prevalence for
 > `wall_smyth30` and **2.75 times** for `wall_v2`: useful, far from certain. These tests are about *ranking*;
 > they say nothing about the level of risk (section 5), and they do not show *why* some runners hit the wall.
 """)
@@ -285,12 +297,13 @@ pd.DataFrame({"Test": c.test, "Label": c.label, "Comparison": c.model + " vs " +
 md(r"""
 > **What this shows.** In plain words: **the 10 % of test runners judged most at risk by M1 contain 23 % of the
 > Smyth walls and 32 % of the `wall_v2` collapses**, where chance would give 10 %. The profile baseline B1 reaches
-> 16 % and 17 %: at equal effort, the race-day splits add **+6.7 points** for `wall_smyth30` (95 % CI 3.7 to 10.3)
+> 16 % and 17 %: at equal effort, the information available at 20 km adds **+6.7 points** for `wall_smyth30` (95 % CI 3.7 to 10.3)
 > and **+14.7 points** for `wall_v2` (12.4 to 16.8). With history, the top 10 % contain 25 % and 35 % of the
 > walls (+1.3 and +4.8 points over M1). The flexible LightGBM models do a little better still (24–27 % and
 > 31–36 %). Drift alone at 20 km (B2) captures 20 % and 14 %. This D33 analysis was chosen after seeing the
-> results; it is descriptive and does not replace the pre-registered tests. Even the best model leaves 64 % to
-> 77 % of the walls outside its top 10 %: most walls are not foreseeable at 20 km from these data.
+> results; it is descriptive and does not replace the pre-registered tests (the frozen-threshold captures above
+> remain the pre-specified result). Even the best model leaves 64 % to 77 % of the walls outside its top 10 %:
+> at this flagging budget, most walls are not among the runners these data single out at 20 km.
 """)
 
 # ------------------------------------------------------------------ 5. calibration + heat
@@ -338,8 +351,8 @@ md(r"""
 > years. The excess sits in different places: for M1, in the highest-risk tenth (predicted 69 %, observed 57 %),
 > the other groups being close to the diagonal; for M2 after Platt, across the low and middle groups (for example
 > predicted 12 %, observed 8 %). So the same models can rank runners well (section 3) and still announce a risk level that is too high:
-> ranking and level are different qualities. The peer-relative label `wall_v2`, which compares each runner with
-> runners of the same race, kept a stable level across years; the absolute Smyth label did not.
+> ranking and level are different qualities. For the peer-relative label `wall_v2`, M2 after Platt kept the right
+> overall level on the 25 test editions; for the absolute Smyth label, the same model did not.
 """)
 
 md(r"""
@@ -376,14 +389,16 @@ rho = table("test_h4a_spearman")
 rho.pivot_table(index=["label", "model"], columns="editions", values="spearman_rho", sort=False)
 """)
 md(r"""
-> **What this shows.** Inside the training range, the models' level does not drift with temperature: ρ ≈ 0 for M1
-> and M2 before Platt (0.15 for M2 after Platt, not significant), whereas the average-rate model B0, which
-> ignores conditions, has ρ = 0.49 (`wall_smyth30`) and 0.59 (`wall_v2`): warm days have more walls, and the
-> models account for it. **Beyond the range, they fail**: on Berlin 2025 they predict about **twice too many**
-> Smyth walls (O/E 0.45 for M1, 0.53 for M2 after Platt) and about 30–40 % too many `wall_v2` (O/E 0.71–0.78). The two hot
-> external editions show the same pattern (O/E 0.46–0.62 for `wall_smyth30`). One edition per case is far too
-> little to say why; the safe reading is that **the models should not be trusted on days warmer than those they
-> learnt from**. Whether runners adapt their pace on very hot days cannot be told from these data.
+> **What this shows.** The correlation between O/E and start temperature is smaller for the models than for the
+> average-rate model B0, which ignores conditions (ρ = 0.49 for `wall_smyth30` and 0.59 for `wall_v2`, 25
+> editions). On the 24 editions inside the training range it is 0.13 (`wall_smyth30`) and 0.18 (`wall_v2`) for M1,
+> 0.29 and 0.24 for M2 after Platt, and 0.40 for M2-H after Platt on `wall_smyth30`: smaller than B0, but not zero,
+> and 24 editions cannot show that it is zero. **Beyond the range, the level fails for the Smyth wall**: on
+> Berlin 2025, M1 and M2 after Platt predict about **twice too many** Smyth walls (O/E 0.45 and 0.53), and 30–40 %
+> too many `wall_v2` (O/E 0.78 and 0.71). On the two hot external editions, O/E is 0.46–0.62 for `wall_smyth30`,
+> while `wall_v2` ranges from 0.67 to 1.12 (Singapore 2025 with M2: 1.12). One edition per case is far too little to
+> say why; the safe reading is that **the models should not be used to quote risk levels on days warmer than the
+> training races**. Whether runners adapt their pace on very hot days cannot be told from these data.
 """)
 md(r"""
 ### 5.2 A check on the labels: is `wall_v2` as heat-related as the Smyth wall?
@@ -400,8 +415,11 @@ md(r"""
 > **What this shows.** The absolute labels behave as before (ρ 0.41–0.49 on test, 0.43–0.45 in training). The
 > peer-relative labels do not: **`wall_v2` has ρ = 0.58 on the 25 test editions, against 0.12 on the 78 training
 > editions** (`wall_rel` 0.50 vs 0.16). This is a **non-replication** of the training pattern: the idea that
-> comparing runners with their peers removes most of the heat effect is not confirmed on the test years. With 25
-> editions, it is reported as such, not as a new finding.
+> comparing runners with their peers removes most of the heat association is not confirmed on the test years.
+> Dividing by the peer median removes, by construction, a slowdown shared by all peers in the same proportion; a
+> hot day may instead widen the differences between peers. A difference in significance between two periods does
+> not by itself establish a difference between the correlations; with 25 editions, this is reported as a
+> non-replication, not as a new finding.
 """)
 md(r"""
 **Is the correlation carried by one or two hot editions?** (D34, decided after seeing the results, descriptive.)
@@ -445,23 +463,26 @@ md(r"""
 ### 5.3 A check on the labels: the hills
 
 Another label check (H7, V2) asks whether walls of each definition "start" more often on known climbs (Boston
-25–35 km, New York 20–25 km and 35–40 km) than on the same stretch of flat races. An absolute definition should be
-fooled by hills (a slow uphill segment looks like a wall); a definition relative to peers on the same course
-should not. The ratio compares the share of walls starting on the climb with the mean share on that segment in
-flat races (1 = no hill effect). Marine Corps, the third hilly course, has no test edition.
+25–35 km, New York 20–25 km and 35–40 km) than on the same stretch of flat races. A slow uphill segment can look
+like a wall for an absolute definition. Dividing each pace by the peer median removes, by construction, a
+slowdown that all peers on the same course share in the same proportion; whether that is enough is what the check
+looks at. The ratio compares, among the runners who hit the wall, the share whose wall starts on the climb with
+the mean share on that segment in flat races (1 = same share). These are shares without an interval or an
+equivalence margin. Marine Corps, the third hilly course, has no test edition.
 """)
 md("We read the training-vs-test comparison (written by `wall.evaluate_d34`, D34).")
 code(r"""
 table("test_d34_course")
 """)
 md(r"""
-> **What this shows.** The hill pattern replicates. For the absolute labels, walls start more often on Boston's
-> 30–35 km climb than on the same stretch of flat races (`wall_smyth30` ratio 1.26 in training, 1.44 in test) and
-> on New York's 20–25 km bridge (`wall_smyth20` 2.90 and 3.11). For `wall_v2`, which compares runners with peers on
-> the same course, the ratios stay close to or below 1 in both periods (0.74–0.98 in training, 0.79–1.03 in test). On New York's
-> 35–40 km stretch every label is below 1 in both periods. The
-> only "not replicated" line, `wall_v2` on Boston 30–35 km, goes from 0.98 to 1.03: both values mean "no hill
-> effect", so the rule flags it but the substance is unchanged. "not applicable" marks segments where the label cannot start.
+> **What this shows.** For the absolute labels, walls start more often on Boston's 30–35 km climb than on the same
+> stretch of flat races (`wall_smyth30` ratio 1.26 in training, 1.44 in test) and on New York's 20–25 km bridge
+> (`wall_smyth20` 2.90 and 3.11). **On the hill segments checked, peer-relative wall onsets are not
+> over-represented**: for `wall_v2` the ratios are 0.74–0.98 in training and 0.79–1.03 in test; Boston 25–30 km and
+> New York 35–40 km are below 1 in both periods, and Boston 30–35 km goes from 0.98 to 1.03, the one applicable
+> row whose side of 1 changes (flagged "not replicated" by the descriptive same-side rule). This is limited to
+> these segments and to shares among runners who hit the wall; it does not show that peer normalisation removes
+> every course effect. "not applicable" marks segments where the label cannot start.
 """)
 
 # ------------------------------------------------------------------ 6. exploratory
@@ -484,8 +505,9 @@ h3.assign(Comparison=h3.model + " vs " + h3.reference,
 """)
 md(r"""
 > **What this shows.** For `wall_v2` the flexible model adds little (+0.005, +0.009 with history). For
-> `wall_smyth30` it adds +0.021 (just above the 0.02 line, 95 % CI 0.007 to 0.029) and +0.033 with history. Most
-> of the predictive information is captured by the simpler, more transparent model.
+> `wall_smyth30` it adds +0.021 (95 % CI 0.007 to 0.029) and +0.033 with history, both above the plan's 0.02
+> point criterion for "little gain". The simpler, more transparent model captures most of the ranking performance
+> of the flexible one.
 """)
 md(r"""
 **Decision curves.** A model is only useful if acting on it does more good than harm. *Net benefit* counts the
@@ -517,9 +539,9 @@ code(r"""
 decision_summary(dc)
 """)
 md(r"""
-> **What this shows.** M2 beats both default strategies at every threshold of the grid (5–60 % for
-> `wall_smyth30`, 1–20 % for `wall_v2`), and M1 at almost every one; the profile baseline B1 is useful only on a
-> narrow range. This says the scores could support a flag *if* flagging had some benefit; it does not say what
+> **What this shows.** On all runners, M2 beats both default strategies and B1 at every threshold of the grid (56
+> of 56 thresholds from 5 to 60 % for `wall_smyth30`, 39 of 39 from 1 to 20 % for `wall_v2`); M1 does so at 53 of
+> 56 for `wall_smyth30` and 39 of 39 for `wall_v2`; the profile baseline B1 is useful only on a narrow range. This says the scores could support a flag *if* flagging had some benefit; it does not say what
 > that action should be, and nothing here shows that any action at 20 km would prevent a wall.
 """)
 md(r"""
@@ -585,15 +607,14 @@ md(r"""
 > top 10 % for `wall_smyth30`, 84 % for `wall_v2` (chance: 10 %), and 82–83 % for the models with history. The
 > rank correlation of their scores is 0.95–0.96.
 
-> **What the whole section shows.** The two models rank runners about equally well (PR-AUC 0.470 vs 0.491 for
-> `wall_smyth30`, 0.110 vs 0.115 for `wall_v2`) and flag mostly the same runners, but they **do not tell the same
-> story**. For `wall_smyth30` the block rankings
-> barely agree (ρ = 0.20): demographics come first for M1, pacing for M2. For `wall_v2` they agree more (ρ =
-> 0.70, demographics first for both), yet 5 of 11 continuous variables change direction between the models,
-> among them the 5–10 km and 15–20 km paces. The variables are strongly linked to each other (four paces of the
-> same runner), so a model can lean on one or another and predict as well. **The models agree on *who* is at risk
-> more than on *why***. These numbers describe what each model uses; they are not causes, and they must not be
-> read as "running the second 5 km slower would lower your risk".
+> **What the whole section shows.** The two models have close PR-AUC (0.470 vs 0.491 for `wall_smyth30`, 0.110 vs
+> 0.115 for `wall_v2`) and flag mostly the same runners (D34, post hoc, descriptive), but they **rely on different
+> inputs**. For `wall_smyth30` the block rankings barely agree (ρ = 0.20): demographics come first for M1, pacing
+> for M2, and 1 of 11 continuous variables changes direction. For `wall_v2` they agree more (ρ = 0.70,
+> demographics first for both), yet 5 of 11 continuous variables change direction, among them the 5–10 km and
+> 15–20 km paces. The variables are strongly linked to each other (four paces of the same runner), so a model can
+> lean on one or another and rank as well. These numbers describe the functions each model fitted; they are not
+> mechanisms or causes, and they must not be read as "running the second 5 km slower would lower your risk".
 """)
 
 # ------------------------------------------------------------------ 8. robustness and subgroups
@@ -702,8 +723,11 @@ md(r"""
 > variable (R1) lowers the `wall_v2` gain from 0.045 to 0.036, which remains clearly above 0. The history gain
 > (H2) stays positive in every variant (0.019–0.026), its lowest values when runners already seen in training are
 > removed (R9). The label variants R6 and R7 keep a gain over B1 on their own label (0.014 to 0.063).
-> **In plain words: the result does not depend on one race, one variable, or on runners the model has already
-> seen.** This does not make the result valid beyond these nine city marathons, finishers only and 5 km splits.
+> **In plain words: within the variations tested, the result does not depend on Boston, on the sex, temperature or
+> field-context inputs, on the strictness of the person links, or on runners the model has already seen.** R3,
+> without the two whole-field inputs, is the estimate compatible with real time: 0.122 and 0.043. Other races than
+> Boston were not left out one by one here, and the result is not shown to hold beyond these nine city marathons,
+> finishers only and 5 km splits.
 """)
 
 md(r"""
@@ -840,8 +864,11 @@ md(r"""
 > (global intercept −0.09 to −0.15, O/E 0.91–0.94: the Smyth wall was rarer in 2023–2026, section 5). A subgroup
 > cell that shows the same offset is not a problem of that subgroup: it **inherits** the global offset. The same
 > holds for M1 and M1-H, not recalibrated by design, and for M2-H on `wall_v2` (global intercept 0.117). Once the
-> global offset is removed, 63 of the 192 cells keep an own miscalibration (instead of 130). **Age shows none**
-> (0 of 32 cells: residual intercepts between −0.04 and +0.09). Race carries most of the rest (53 of 64 cells).
+> global offset is removed, 63 of the 192 cells keep an own miscalibration (instead of 130). For **age**, 18 of
+> the 32 cells fail the plan's rule as such, and 0 of 32 cross the relative thresholds of the post-hoc convention
+> (residual intercepts between −0.04 and +0.09): limited evidence of an *additional*, age-specific
+> miscalibration under this convention, which keeps any error shared by all ages and has no interval. Race carries
+> most of the rest (53 of 64 cells).
 """)
 md("**(c) What is left.** We keep the recalibrated models M2 and M2-H only, and draw the residual intercept of each "
    "race (shaded: within ±0.1, the plan's threshold).")
@@ -872,27 +899,72 @@ rest[rest.dimension != "race"][["label", "model", "dimension", "level", "runners
 """)
 md(r"""
 > **What this shows.** With the recalibrated models and the global offset set aside, 31 cells remain, **25 of them
-> races**. Every race is affected for at least one model and label, and in a consistent direction: more walls than
-> predicted in Eindhoven, Hamburg, Amsterdam, Chicago and New York, fewer in Berlin, Boston and Rotterdam. Their
-> slopes stay close to the global slope: within each race the ranking holds, but **each race's average risk level
-> in 2023–2026 differs from what the training years implied**. Each race has only two to four test editions, so
-> this is a shift of the race-and-year level. These data do not tell why. Outside races, only six cells remain:
-> **women on `wall_smyth30`** (residual intercept −0.12 for M2 and M2-H, just past the 0.1 threshold) and the
-> **two extreme speed deciles** (fastest and slowest tenth, residual intercepts of 0.11 to 0.21 in absolute
-> value, in both directions). **No age band** keeps an own miscalibration.
+> races**. Every race has at least one such cell. Among the cells beyond the threshold, the direction is the same
+> across labels and models: more walls than predicted in Eindhoven, Hamburg, Amsterdam, Chicago and New York, fewer
+> in Berlin, Boston and Rotterdam; for Amsterdam and Rotterdam, some cells inside the band have the opposite sign.
+> Their slopes stay close to the global slope: within each race the ranking holds, but **each race's average
+> risk level in 2023–2026 departs from the model's average level over all test races** (M2 and M2-H after
+> Platt, both labels, 25 test editions). This compares races within the test years; it is not a direct
+> comparison with each race's training years. Each race has only two to four test editions, so this is a shift
+> of the race-and-year level. These data do not tell why. Outside races, only six cells remain: **women on
+> `wall_smyth30`** (residual intercept −0.12 for M2 and M2-H, just past the 0.1 threshold) and the **two extreme
+> speed deciles** (fastest and slowest tenth, residual intercepts of 0.11 to 0.21 in absolute value, in both
+> directions). No age band crosses the relative thresholds.
 """)
 md(r"""
 ### 8.4 What the robustness and subgroup analyses add
 
-- **The pre-registered conclusions survive every pre-specified variation** (19 of 19). They do not depend on one
-  race, one variable, the strictness of the person links, the exact label definition, or on runners the model had
-  already seen.
-- **The models rank runners well everywhere**: in every sex, age band, speed decile and race, the lift over
-  chance stays between about 1.5 and 5.4.
-- **The percentages are reliable across ages, but each race's average risk level drifts between years.** A real
-  tool would need to **recalibrate on recent editions of each race** before quoting percentages.
+- **The pre-registered conclusions survive every pre-specified variation** (19 of 19): without Boston, without
+  the sex, temperature or field-context inputs, with weaker person links, with two variants of the `wall_v2`
+  definition, and without runners the model had already seen.
+- **The models rank runners well in every subgroup examined** (D36, post hoc): in every sex, age band, speed
+  decile and race, the lift over chance stays between about 1.5 and 5.4.
+- **Calibration by subgroup** (D36 addendum, post hoc): little evidence of an additional age-specific
+  miscalibration once each model's overall offset is set aside (0 of 32 age cells under the convention, 18 of 32
+  failing the plan's rule as such), but **each race's average risk level departs from the overall level in the
+  test years**. A real tool would need to **recalibrate on recent editions of each race** before quoting
+  percentages; personal probabilities were not evaluated for any such use.
 - **The confirmatory tests are not affected**: they rest on ranking (PR-AUC), not on the level of risk.
 - Subgroups were chosen after the results and are descriptive: no verdict, no correction for multiplicity.
+""")
+
+md(r"""
+### 8.5 Checks after the independent review (D37, post hoc)
+
+An independent review of the repository (`research/review/independent_review.md`) raised three questions that
+the analyses above do not answer. We answered them with three small extra checks, **decided after seeing the
+results** and labelled post hoc. They follow the same discipline as the robustness models: same settings as the
+main models, trained on the training years, frozen (git tag `p06-posthoc-frozen`) before being scored once on the
+test years, replayed for determinism.
+
+- **P2a — H2 without the 2020 results.** The history of validation and test runners had kept their 2020
+  marathons, although the protocol left 2020 out. We rebuild the history without 2020 and retrain M1-H.
+- **P2b — H2 compatible with real time.** M1-H without the two whole-field inputs, against R3 M1 (the M1
+  without them).
+- **P2c — what do the splits bring on their own?** An M1 that only sees the four 0–20 km paces, the drift, the
+  variability of pace, the time at 20 km, sex and age band (no rank in the field, field drift, goal gap,
+  temperature or race), against B1.
+""")
+md("We read the D37 comparisons (written by `wall.evaluate_posthoc`) and put the main result of the same test "
+   "next to each (`summary()` in `src/wall/posthoc_report.py`).")
+code(r"""
+from wall.posthoc_report import summary
+
+ph = table("posthoc_test_comparisons")
+summary(ph, conf)
+""")
+md(r"""
+> **What this shows.** (a) **Without the 2020 results, H2 is unchanged**: +0.028 (95 % CI 0.018 to 0.043) for
+> `wall_smyth30` and +0.025 (0.021 to 0.030) for `wall_v2`; 82 test runners lose their history. (b) **Without the
+> whole-field inputs, history still helps**: +0.048 (0.036 to 0.053) and +0.027 (0.023 to 0.031). Both models
+> without field context rank the Smyth wall better than the main ones on these runners (PR-AUC 0.513 and 0.464,
+> against 0.477 and 0.449), so the larger gap there is not a gain of the history model alone. (c) **The runner's own
+> splits carry most of the H1 gain**: an M1 that sees only the four 0–20 km paces, the drift, the variability of
+> pace, the time at 20 km, sex and age band beats B1 by +0.139 (0.117 to 0.162) and +0.039 (0.032 to 0.048).
+> Adding the rank in the field, the field drift, the goal gap, temperature and race changes PR-AUC by −0.020
+> (−0.046 to 0.020) for `wall_smyth30` and +0.006 (0.002 to 0.008) for `wall_v2`: little or nothing. B1 already
+> knows sex, age band and the speed tenth, so the gain over B1 comes from the splits themselves and from using
+> them in finer form. These checks were decided after the results: they describe, they do not add a verdict.
 """)
 
 # ------------------------------------------------------------------ 9. limits, conclusion
@@ -918,21 +990,28 @@ md(r"""
 md(r"""
 ## Conclusion
 
-- **Can you see the wall coming at 20 km?** Partly. All four pre-registered tests are supported: race-day splits
-  rank runners much better than their profile (H1), and an earlier marathon adds a little (H2).
-- **In plain words:** the 10 % of runners judged most at risk at 20 km contain about **23 % of the Smyth walls**
-  and **32 % of the sudden collapses** (`wall_v2`), against 10 % by chance (25 % and 35 % with history). Most walls remain
-  unforeseeable from these data.
-- **Ranking is not level.** The models rank well but over-estimate the Smyth wall in 2023–2026 (about 8–9 % fewer
-  walls than predicted), and fail on days hotter than any training race (about twice too many predicted in Berlin
-  2025). The peer-relative label kept a stable level over time.
+- **Can you see the wall coming at 20 km?** Partly, in this retrospective analysis of finishers. All four
+  pre-registered tests are supported: the information available at 20 km (splits, conditions, field) ranks
+  runners much better than their profile (H1), and an earlier marathon adds a little (H2). Without the two
+  whole-field inputs (the estimate compatible with real time, R3), the H1 gain is 0.122 and 0.043. A post-hoc
+  ablation (D37) shows that most of the H1 gain comes from the runner's own 0–20 km splits; H2 holds without
+  the 2020 results and without the whole-field inputs.
+- **In plain words** (D33, post hoc): when 10 % of runners are flagged at 20 km, they contain about **23 % of the
+  Smyth walls** and **32 % of the sudden collapses** (`wall_v2`), against 10 % by chance (25 % and 35 % with
+  history). With the thresholds frozen in advance (pre-specified), the flagged shares differ from 10 % (section 4).
+  At this budget, most walls are outside the flagged group.
+- **Ranking is not level.** M1 and M2 after Platt rank well but over-estimate the Smyth wall on the 2023–2026 test
+  editions (O/E 0.91–0.92 on all runners), and predict about twice too many Smyth walls on Berlin 2025, warmer
+  than any training race (O/E 0.45–0.53). For `wall_v2`, M2 after Platt kept the right overall level (O/E 1.04).
 - **A label check did not replicate:** on the test editions, `wall_v2` is as heat-related as the Smyth wall, and
-  no single edition carries this. The hill check did replicate: `wall_v2` is not fooled by climbs.
-- **Two equally good models flag mostly the same runners (82–84 % of their top 10 % in common) but explain them
-  differently**; feature importance is not an explanation of the wall.
+  no single edition carries this (D34, post hoc). On the hill segments checked, peer-relative wall onsets are not
+  over-represented, in training or in test.
+- **M1 and M2 flag mostly the same runners** (82–84 % of their top 10 % in common; D34, post hoc) **but rely on
+  different inputs**; feature importance describes the fitted models, not the causes of the wall.
 - **Robust, with one caveat on the level (section 8).** The conclusions survive all 19 pre-specified variations.
-  The models rank runners well everywhere; percentages are reliable across ages, but each race's average risk
-  level drifts between years, so a real tool would need recalibration on recent editions of each race.
+  The models rank runners well in every subgroup examined (D36, post hoc). Little evidence of an additional
+  age-specific miscalibration under the post-hoc convention, but each race's average risk level drifts from the
+  overall level, so a real tool would need recalibration on recent editions of each race.
 """)
 md(r"""
 ## Glossary
@@ -971,6 +1050,8 @@ md(r"""
 | **Monotone constraint** | A rule forcing a model's risk to only rise (never fall) when one variable rises. |
 | **D36** | Subgroup analyses (sex, age band, speed decile, race) decided after seeing the results; descriptive. |
 | **Lift over chance** | PR-AUC divided by the prevalence: how many times better than a random ranking (1 = chance). |
+| **D37** | Three checks decided after the independent review (H2 without 2020, H2 compatible with real time, ablation of H1); post hoc. |
+| **Retrospective analysis** | Scores computed after the race, with inputs (the whole field's 20 km splits) that are not all known when a given runner passes 20 km. |
 | **Residual intercept / slope ratio** | A subgroup's calibration intercept minus, and slope divided by, the model's values on all test runners (D36 addendum). |
 
 *Source of every table: `outputs/tables/test_*.csv` (written by `python -m wall.evaluate_test` and

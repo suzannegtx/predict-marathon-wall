@@ -1,0 +1,7 @@
+check,label,population,editions,runners,positives,note,status
+P2a,wall_smyth30,runners with a history without 2020,25,261018,60408,history counts changed for 771 runners; 82 lose their history (261100 -> 261018),"post-hoc check decided after the independent review (D37), not pre-specified"
+P2b,wall_smyth30,runners with history,25,261100,60430,,"post-hoc check decided after the independent review (D37), not pre-specified"
+P2c,wall_smyth30,main test,25,784267,193919,,"post-hoc check decided after the independent review (D37), not pre-specified"
+P2a,wall_v2,runners with a history without 2020,25,261018,,history counts changed for 771 runners; 82 lose their history (261100 -> 261018),"post-hoc check decided after the independent review (D37), not pre-specified"
+P2b,wall_v2,runners with history,25,261100,9265,,"post-hoc check decided after the independent review (D37), not pre-specified"
+P2c,wall_v2,main test,25,784267,31368,,"post-hoc check decided after the independent review (D37), not pre-specified"

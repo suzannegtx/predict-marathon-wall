@@ -7,7 +7,7 @@ from wall import test_report as TR
 
 
 def test_fmt_p_and_shares():
-    assert TR.fmt_p(0.0) == "< 0.001"
+    assert TR.fmt_p(0.0) == "0 of 2,000"
     assert TR.fmt_p(0.0123) == "0.012"
     assert TR.pct(0.1234) == "12.3 %"
     assert TR.pp(-0.1326) == "-13.3 pts" and TR.pp(0.09) == "+9.0 pts"
@@ -21,7 +21,7 @@ def test_confirmatory_table_verdicts():
                              p_holm=[0.0, 0.6], supported=[True, False]))
     out = TR.confirmatory_table(conf)
     assert list(out.verdict) == ["supported", "not supported"]
-    assert out["raw p"].iloc[0] == "< 0.001" and out["95 % CI"].iloc[1] == "[-0.030, 0.010]"
+    assert out["raw p"].iloc[0] == "0 of 2,000" and out["95 % CI"].iloc[1] == "[-0.030, 0.010]"
 
 
 def test_decision_summary():

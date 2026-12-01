@@ -4,13 +4,13 @@
 
 **Status.** Sections 1-5: **pre-specified robustness analyses** (analysis plan v1 §8, decisions D35). Section 6: **subgroup analyses added after seeing the test results** (D36), descriptive. No correction for multiple comparisons and no new confirmatory verdict: the four confirmatory results of the test report stand as they are; this report says whether they survive each variation.
 
-**Freeze.** 54 files (39 robustness models and their Platt parameters) hashed in `models/robustness/manifest.json` (code commit `4c340cc`), tag `p06-robustness-frozen` created only after three checks (no failed task, main manifest intact, no leakage alarm), before any test row was read for this evaluation. Main models unchanged (`p06-models-frozen`).
+**Freeze.** 54 files (39 robustness models and their Platt parameters) hashed in `models/robustness/manifest.json` (code commit `4c340cc`), tag `p06-robustness-frozen` created only after three checks (no failed task, main manifest intact, no leakage alarm), before any robustness model was scored on test rows (2026-11-30 22:41, Chicago time). Main models unchanged (`p06-models-frozen`). The feasibility phase had read test rows as planned (D27: data checks, labels, counts), before any model existed.
 
 **Determinism.** Two runs of `python -m wall.evaluate_robustness`: 3 of 3 tables with identical SHA-256; per-runner score files identical: yes (9 files). Hashes: `outputs/tables/rob_determinism.json`.
 
 **Run incident (no effect on the results).** The first evaluation run took 8 h 48 min (31,708 s) instead of about 1 h 15 min: the computer went into standby at 23:56 on 2026-11-30 (idle timeout, on battery), then into hibernation at 00:42, and resumed at 07:29 on 2026-12-01 (Windows system log, Kernel-Power events). All the time was lost in the last cell (R7, gamma = delta: 27,010 s against 168 s in the second run). The chain was then stopped cleanly on request after that task and resumed at 11:03 (finished tasks skipped, main manifest re-checked). The second run took 1 h 52 min (6,705 s) on mains power, slowed by other work on the computer at below-normal priority. Both runs gave identical SHA-256 hashes for every table and every per-runner score file (see Determinism): the incident changed the run time only, not a number.
 
-**How to read.** Δ PR-AUC = PR-AUC of the model minus PR-AUC of its reference, with a 95 % confidence interval from 2,000 bootstrap resamples of whole test editions (seed 20261129). "Conclusion holds" = the difference keeps the sign of the main result (positive) and its interval excludes 0. Top-10 % capture = share of the walls found among the 10 % of runners with the highest score (D33 rule). Predictive associations among finishers only; nothing here is causal or advice on training or pacing.
+**How to read.** Δ PR-AUC = PR-AUC of the model minus PR-AUC of its reference, with a 95 % confidence interval from 2,000 bootstrap resamples of whole test editions (seed 20261129). "Conclusion holds" = the difference keeps the sign of the main result (positive) and its interval excludes 0. Top-10 % capture = share of the walls found among the 10 % of runners with the highest score (D33 rule, post hoc, used here as approved in D35). Retrospective analysis: R3 (no field-context input) is the estimate compatible with real time. Each variation tests one change only (R4: Boston only). Predictive associations among finishers only; nothing here is causal or advice on training or pacing.
 
 ## 1. Synthesis: do the confirmatory conclusions survive each variation? (pre-specified)
 
@@ -526,6 +526,8 @@ Reading convention chosen after seeing the D36 results (approved by the user): e
 | race | 64 | 58 | 53 | 32 | 25 |
 | sex | 16 | 9 | 2 | 8 | 2 |
 | t20_decile | 80 | 45 | 8 | 40 | 4 |
+
+Age: 18 of 32 cells fail the plan's rule as such, 0 of 32 cross the relative thresholds of this post-hoc convention: limited evidence of an additional age-specific miscalibration under the convention, which keeps any error shared by all ages and has no interval or equivalence test. Race residuals compare races within the test years, not each race with its own training years. Personal probabilities were not evaluated for deployment.
 
 Cells still miscalibrated once M1 (not recalibrated) and the global offset are set aside (M2 / M2-H with an own miscalibration): 31, of which 25 races.
 

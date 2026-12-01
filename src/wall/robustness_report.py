@@ -87,8 +87,10 @@ def build() -> str:
       f"report stand as they are; this report says whether they survive each variation.\n")
     a(f"**Freeze.** {len(man['models'])} files (39 robustness models and their Platt parameters) hashed in "
       f"`models/robustness/manifest.json` (code commit `{man['code_commit']}`), tag `p06-robustness-frozen` "
-      f"created only after three checks (no failed task, main manifest intact, no leakage alarm), before any test "
-      f"row was read for this evaluation. Main models unchanged (`p06-models-frozen`).\n")
+      f"created only after three checks (no failed task, main manifest intact, no leakage alarm), before any "
+      f"robustness model was scored on test rows (2026-11-30 22:41, Chicago time). Main models unchanged "
+      f"(`p06-models-frozen`). The feasibility phase had read test rows as planned (D27: data checks, labels, "
+      f"counts), before any model existed.\n")
     if det:
         a(f"**Determinism.** Two runs of `python -m wall.evaluate_robustness`: {det['identical_tables']} of "
           f"{det['tables']} tables with identical SHA-256; per-runner score files identical: "
@@ -98,8 +100,10 @@ def build() -> str:
     a("**How to read.** Δ PR-AUC = PR-AUC of the model minus PR-AUC of its reference, with a 95 % confidence "
       "interval from 2,000 bootstrap resamples of whole test editions (seed 20261129). \"Conclusion holds\" = the "
       "difference keeps the sign of the main result (positive) and its interval excludes 0. Top-10 % capture = "
-      "share of the walls found among the 10 % of runners with the highest score (D33 rule). Predictive "
-      "associations among finishers only; nothing here is causal or advice on training or pacing.\n")
+      "share of the walls found among the 10 % of runners with the highest score (D33 rule, post hoc, used here as "
+      "approved in D35). Retrospective analysis: R3 (no field-context input) is the estimate compatible with real "
+      "time. Each variation tests one change only (R4: Boston only). Predictive associations among finishers only; "
+      "nothing here is causal or advice on training or pacing.\n")
 
     a("## 1. Synthesis: do the confirmatory conclusions survive each variation? (pre-specified)\n")
     syn = synthesis(comp, conf)
@@ -187,6 +191,14 @@ def build() -> str:
             a("")
             a(md_table(CD.by_dimension(cells), 0))
             a("")
+            dims = CD.by_dimension(cells).set_index("dimension")
+            a(f"Age: {dims.loc['age_band_common', 'outside_rule']} of {dims.loc['age_band_common', 'cells']} cells "
+              f"fail the plan's rule as such, {dims.loc['age_band_common', 'own_miscalibration']} of "
+              f"{dims.loc['age_band_common', 'cells']} cross the relative thresholds of this post-hoc convention: "
+              "limited evidence of an additional age-specific miscalibration under the convention, which keeps any "
+              "error shared by all ages and has no interval or equivalence test. Race residuals compare races "
+              "within the test years, not each race with its own training years. Personal probabilities were not "
+              "evaluated for deployment.\n")
             rest = CD.remaining(cells)
             a(f"Cells still miscalibrated once M1 (not recalibrated) and the global offset are set aside (M2 / M2-H "
               f"with an own miscalibration): {len(rest)}, of which {int((rest['dimension'] == 'race').sum())} "
