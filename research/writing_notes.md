@@ -12,13 +12,36 @@ Living note, started 2026-11-29, updated 2026-11-30 (stop 3, before the test eva
 6. **Ranking vs level.** A model can rank runners well (who is more at risk than whom) while getting the level of risk wrong (how many walls to expect). PR-AUC and ROC-AUC measure the first, calibration the second. Explain the difference before showing results.
 7. **"Better than chance" in plain words.** Translate PR-AUC into "the 10 % of runners flagged as most at risk contain X % of the walls" (chance = 10 %).
 
-## Preliminary observations (validation 2021–2022 and training-period checks — not test results)
+## Test results (single evaluation, 2026-11-30, tag `p06-models-frozen`)
 
-To be confirmed or contradicted by the single test evaluation; never quote them as results.
+Deterministic: two runs, 26/26 output tables with identical SHA-256.
 
-- No leakage alarm. Validation PR-AUC: `wall_smyth30` 0.55–0.58 (prevalence 0.32); `wall_v2` ≈ 0.105 (prevalence 0.039). Top 10 % predicted risk captures ≈ 21–22 % of `wall_smyth30` walls and ≈ 30 % of `wall_v2` walls.
-- History adds little on validation (≈ +0.02 PR-AUC).
-- Calibration: good for `wall_v2` (slopes ≈ 1); poor for M1 on `wall_smyth30` (slope 0.68, intercept −0.26). Hotter validation editions than any training edition (Chicago 2021, 20.7 °C; New York 2022, 19.9 °C) have 43 % walls and are under-predicted (O/E 0.68 for M1, 0.84 for M2).
+**Confirmatory (Holm over 4 tests, 2,000 edition resamples) — all four supported.**
+
+| Test | Label | Comparison | PR-AUC model / reference | Δ PR-AUC [95 % CI] |
+|---|---|---|---|---|
+| H1-a | `wall_smyth30` (prevalence 24.7 %) | M1 vs B1 | 0.470 / 0.351 | +0.119 [0.076; 0.175] |
+| H1-b | `wall_v2` (4.0 %) | M1 vs B1 | 0.110 / 0.065 | +0.045 [0.037; 0.053] |
+| H2-a | `wall_smyth30` (23.1 %, with history) | M1-H vs M1 | 0.477 / 0.449 | +0.028 [0.018; 0.043] |
+| H2-b | `wall_v2` (3.5 %, with history) | M1-H vs M1 | 0.117 / 0.093 | +0.024 [0.020; 0.029] |
+
+How to say it: race-day splits clearly beat a runner's profile; history adds a small but real gain. M1's PR-AUC is 1.9× prevalence for `wall_smyth30` and 2.75× for `wall_v2`. For `wall_v2`, the 9.3 % of runners flagged by M1 contain 30.0 % of the walls (B1: 12.2 % flagged, 21.0 % of walls); with history, 8.7 % flagged contain 32.1 % (29.1 % without).
+
+**Caveat on the pre-specified "top 10 %" effect sizes for `wall_smyth30`.** Thresholds frozen on validation (prevalence 31.8 %) flag only 2.6 % of test runners (prevalence 24.7 %), so the "capture" comparison with B1 compares groups of very different sizes. A same-size comparison (top 10 % of test scores) is added as a post-hoc descriptive analysis (D33); both are reported.
+
+**Exploratory (no correction).**
+- H3: LightGBM gains +0.021 PR-AUC over logistic regression for `wall_smyth30` (just above the 0.02 "little gain" line), +0.005 for `wall_v2`.
+- Calibration: `wall_v2` well calibrated over time (M2 after Platt: slope 1.02, O/E 1.04). `wall_smyth30` over-predicted on test (O/E ≈ 0.91–0.92), consistent with its lower test prevalence: the peer-relative label is the more stable one.
+- Heat (H4a): within the training temperature range, model calibration does not drift with temperature (ρ ≈ 0 for M1 and M2; B0, which ignores conditions, ρ = 0.49). Beyond the range, models fail: Berlin 2025 (19.8 °C) gets about twice too many predicted walls (O/E 0.45–0.53); same for hot external editions (Singapore 2025, Stockholm 2024: O/E 0.46–0.62). Message: the models learned heat inside the range they saw, not beyond it.
+- External validation (18 editions, 11 other races, no age or race features): ranking holds (PR-AUC 0.52 for M2, `wall_smyth30`).
+- Drift at 20 km alone (B2): wall rate rises from 13 % (drift 0.98–1.00) to 49 % (drift ≥ 1.10).
+- Decision curves: M1 and M2 beat "flag everyone / no one" and B1 across the whole threshold grid.
+- Interpretation: for `wall_v2`, logistic regression and LightGBM broadly agree on which feature blocks matter (ρ = 0.70); for `wall_smyth30` they do not (ρ = 0.20; demographics on top for M1, pacing for M2), and six continuous features change sign between models. **The models agree on who is at risk more than on why**: do not present feature importance as an explanation of the wall.
+
+## Preliminary observations (validation 2021–2022 and training-period checks)
+
+- No leakage alarm. Validation PR-AUC: `wall_smyth30` 0.55–0.58 (prevalence 0.32); `wall_v2` ≈ 0.105 (prevalence 0.039).
+- Calibration on validation: good for `wall_v2` (slopes ≈ 1); poor for M1 on `wall_smyth30` (slope 0.68, intercept −0.26). Hotter validation editions than any training edition (Chicago 2021, 20.7 °C; New York 2022, 19.9 °C) have 43 % walls and are **over-predicted** (O/E 0.68 for M1, 0.84 for M2; O/E < 1 means fewer walls observed than predicted). *Correction 2026-11-30: an earlier version of this note said "under-predicted", which contradicts the O/E definition.*
 - Leave-one-race-out (training years): ranking transfers across races (ROC-AUC 0.66–0.77), risk level does not (0/9 races "acceptable" for `wall_smyth30`). `wall_v2` is less dispersed than `wall_smyth30` with M1 (SD log O/E 0.27 vs 0.38), barely with M2 (0.28 vs 0.30).
 - The leakage alarm rule (PR-AUC > 0.90) is ill-suited to very common events: a threshold-grid cell with 69 % prevalence reached 0.874 without any leak. Lesson for future plans: express the alarm relative to prevalence.
 

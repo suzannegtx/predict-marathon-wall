@@ -199,7 +199,9 @@ Plan v1 §2: editions with a start temperature outside the training range are fl
 | M1 | wall_v2 | raw | 72,837 | 0.035 | 0.087 | 0.716 | 0.801 | -0.064 | 0.942 |
 | M2 | wall_v2 | platt | 72,837 | 0.035 | 0.089 | 0.721 | 0.909 | -0.195 | 0.835 |
 
-On these two warm editions, `wall_smyth30` is more frequent (prevalence above 0.43) and both models under-predict it (O/E < 1): M2 cannot extrapolate beyond the last temperature split, and M1 (spline) extrapolates but still falls short. To be read again on the test set (H4a).
+On these two warm editions, `wall_smyth30` is more frequent (prevalence above 0.43), yet both models over-predict it (O/E < 1: fewer walls observed than predicted). Both editions are warmer than any training edition, so neither model has data at these temperatures. To be read again on the test set (H4a).
+
+*Correction 2026-11-30 (typo, see protocol decision log): an earlier version of this paragraph said "under-predict", which contradicts the definition O/E = observed / expected.*
 
 ## 6. M3 — quantile model of the severity S
 

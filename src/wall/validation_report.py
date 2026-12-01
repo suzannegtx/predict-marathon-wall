@@ -178,9 +178,11 @@ def build() -> str:
     x = m[m.population == "temp_outside_training"]
     a(md_table(x[["model", "label", "stage", "n", "prevalence", "pr_auc", "roc_auc", "calibration_slope",
                   "calibration_intercept", "observed_expected"]]))
-    a("\nOn these two warm editions, `wall_smyth30` is more frequent (prevalence above 0.43) and both "
-      "models under-predict it (O/E < 1): M2 cannot extrapolate beyond the last temperature split, and M1 "
-      "(spline) extrapolates but still falls short. To be read again on the test set (H4a).\n")
+    a("\nOn these two warm editions, `wall_smyth30` is more frequent (prevalence above 0.43), yet both "
+      "models over-predict it (O/E < 1: fewer walls observed than predicted). Both editions are warmer than "
+      "any training edition, so neither model has data at these temperatures. To be read again on the test "
+      "set (H4a).\n\n*Correction 2026-11-30 (typo, see protocol decision log): an earlier version of this "
+      "paragraph said \"under-predict\", which contradicts the definition O/E = observed / expected.*\n")
 
     a("## 6. M3 — quantile model of the severity S\n")
     a("Pinball loss of each quantile on validation runners, coverage (share of runners whose S is at or "
