@@ -92,7 +92,7 @@ STYLE = {  # model -> (colour, line style, label in legends)
     "M2-H": (ORANGE, "-", "M2-H LightGBM + history"),
 }
 LABEL_NAME = {"wall_smyth30": "wall_smyth30 (Smyth wall after 30 km)",
-              "wall_v2": "wall_v2 (sudden collapse vs peers)"}
+              "wall_v2": "wall_v2 (abrupt late slowdown relative to peers)"}
 plt.rcParams.update({"figure.dpi": 110, "axes.spines.top": False, "axes.spines.right": False,
                      "axes.edgecolor": GREY, "axes.labelcolor": INK, "xtick.color": "#666666",
                      "ytick.color": "#666666", "axes.grid": True, "grid.color": "#e6e6e6",
@@ -292,7 +292,7 @@ for i, lab in enumerate(["wall_smyth30", "wall_v2"]):
                    ylabel="True-positive rate (= recall)", xlim=(0, 1), ylim=(0, 1))
     axes[i, 0].legend(loc="upper right", fontsize=8)
 axes[0, 1].legend(loc="lower right", fontsize=8)
-fig.suptitle("Ranking of runners by predicted risk at 20 km — validation editions 2021–2022 (279,117 runners)",
+fig.suptitle("Ranking finishers using information up to 20 km — validation editions 2021–2022 (279,117 finishers)",
              fontsize=11)
 fig.tight_layout()
 """)
@@ -336,7 +336,7 @@ for ax, lab in zip(axes, ["wall_smyth30", "wall_v2"]):
     ax.set(title=LABEL_NAME[lab], xlabel="Recall (share of walls found)", ylabel="Precision", xlim=(0, 1),
            ylim=(0, 1 if lab == "wall_smyth30" else 0.55))
     ax.legend(loc="upper right", fontsize=8)
-fig.suptitle("Precision–recall with and without history — validation runners with an earlier marathon (91,401)",
+fig.suptitle("Precision–recall with and without history — validation finishers with an earlier marathon (91,401)",
              fontsize=11)
 fig.tight_layout()
 """)
@@ -392,7 +392,7 @@ for ax, lab in zip(axes, ["wall_smyth30", "wall_v2"]):
     ax.set(title=LABEL_NAME[lab], xlabel="Mean predicted risk (tenths of runners)",
            ylabel="Observed share who hit the wall", xlim=(0, top), ylim=(0, top))
 axes[0].legend(loc="upper left", fontsize=8)
-fig.suptitle("Calibration on validation editions 2021–2022 (each point: one tenth of the runners, about 27,900)",
+fig.suptitle("Calibration on validation editions 2021–2022 (each point: one tenth of the finishers, about 27,900)",
              fontsize=11)
 fig.tight_layout()
 """)
@@ -445,7 +445,7 @@ for ax, lab in zip(axes, ["wall_smyth30", "wall_v2"]):
         ax.annotate(f"{v:.1f} %", (v + 0.5, yv), va="center", fontsize=8, color=INK)
     ax.set(title=LABEL_NAME[lab], xlabel="Share of all walls among the flagged 10 % (%)", xlim=(0, 40))
     ax.grid(axis="y", visible=False)
-fig.suptitle("Walls captured by flagging the top 10 % predicted risk — validation, all runners", fontsize=11)
+fig.suptitle("Walls captured by flagging the top 10 % predicted risk — validation, all finishers", fontsize=11)
 fig.tight_layout()
 """)
 code(r"""

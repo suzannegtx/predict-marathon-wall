@@ -3,7 +3,8 @@
 Date: 2026-11-29 (checkpoint 4; final after D25). Data: Pace Notes release
 `pace-notes-marathon-half-20261113-1113` (A. Kam), CC BY 4.0.
 Code: `src/wall/f5f6.py`, `wall.labels.wall_v2_steps`; tests `tests/test_f5f6.py`.
-Tables: `outputs/tables/f5_*.csv`, `f6_*.csv`; figure `outputs/figures/f5_mixture.png`.
+Tables: `outputs/tables/f5_*.csv`, `f6_*.csv`; figure: notebook `notebooks/00_feasibility.ipynb`, section 6
+(the earlier `outputs/figures/f5_mixture.png` was removed after the visual review of 2026-12-01).
 
 *Wording updated on 2026-12-01 after the independent review; no number changed.*
 

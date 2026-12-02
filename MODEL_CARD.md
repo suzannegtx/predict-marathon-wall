@@ -10,7 +10,7 @@ result is a live prediction at the 20 km crossing; two inputs of the main models
 field's 20 km splits (the robustness model R3 and the check D37b, without them, only show that the conclusions
 do not depend on them). On races and years they never saw, the models rank runners clearly better than a lookup
 of their profile. Ranking the evaluated finishers by score and flagging the top 10 % (D33, post hoc), the flagged
-group contains about a quarter of the classic walls and about a third of the sudden collapses, against 10 % by
+group contains about a quarter of the classic walls and about a third of the abrupt late slowdowns relative to peers, against 10 % by
 chance; with the thresholds fixed in advance (pre-specified, D32), the flagged shares differ from 10 % (§6). At
 that budget, most walls are outside the flagged group. The models were built to **measure how predictable the
 wall is**, not to advise anyone.

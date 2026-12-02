@@ -221,8 +221,8 @@ fig, ax = plt.subplots(figsize=(7.5, 4))
 ax.barh(y + 0.2, r["wall_smyth30"] * 100, height=0.38, color=BLUE, label="wall_smyth30 (absolute)")
 ax.barh(y - 0.2, r["wall_v2"] * 100, height=0.38, color=ORANGE, label="wall_v2 (relative to peers)")
 ax.set_yticks(y, r["race"])
-ax.set_xlabel("Runners hitting the wall (%)")
-ax.set_title("Share of runners hitting the wall, by race — training editions (≤ 2019)", loc="left", fontsize=11)
+ax.set_xlabel("Finishers hitting the wall (%)")
+ax.set_title("Share of finishers hitting the wall, by race — training editions (≤ 2019)", loc="left", fontsize=11)
 ax.legend(loc="lower right")
 for yi, v in zip(y, r["wall_smyth30"] * 100):
     ax.text(v + 0.5, yi + 0.2, f"{v:.0f}", va="center", fontsize=8, color="#666666")
@@ -337,11 +337,13 @@ piv = ex.pivot(index="stretch", columns="measure", values="ratio")
 y = np.arange(len(piv))
 fig, ax = plt.subplots(figsize=(7.5, 3.6))
 ax.barh(y + 0.2, piv["absolute s >= 0.25"], 0.38, color=BLUE, label="Absolute: ≥ 25 % slower than own baseline")
-ax.barh(y - 0.2, piv["field-normalised D >= delta"], 0.38, color=ORANGE, label="Relative: ≥ 25 % slower than peers")
+ax.barh(y - 0.2, piv["field-normalised D >= delta"], 0.38, color=ORANGE, label="Relative: ≥ 25 % slower than expected relative to peers (D ≥ 0.25)")
 ax.axvline(1, color=INK, lw=1, ls="--")
 ax.set_yticks(y, piv.index); ax.set_xlabel("Share of strong slowdowns vs flat races (ratio)")
-ax.set_title("Hilly stretches: absolute vs peer-relative slowdowns — training editions", loc="left", fontsize=11)
-ax.legend(loc="lower right", fontsize=8); plt.tight_layout(); plt.show()
+ax.set_title("Hilly stretches: share of strong segment slowdowns vs flat races (not wall onsets) — training editions",
+             loc="left", fontsize=10.5)
+ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.16), ncol=1, fontsize=8, frameon=False)
+plt.tight_layout(); plt.show()
 piv.round(2)
 """)
 
@@ -383,13 +385,15 @@ x = np.log1p(load_labelled_rows(["train"], ["late_excess"])["late_excess"].dropn
 fit = table("f5_mixture_train").iloc[0]
 lo, hi = np.quantile(x, [0.0005, 0.9995]); grid = np.linspace(lo, hi, 600)
 fig, ax = plt.subplots(figsize=(8, 4))
-ax.hist(x[(x >= lo) & (x <= hi)], bins=200, density=True, color="#d9d9d9", label=f"Training runners (n = {len(x):,})")
+ax.hist(x[(x >= lo) & (x <= hi)], bins=200, density=True, color="#d9d9d9", label=f"Training finishers (n = {len(x):,})")
 comp = {k: fit[f"weight_{k}"] * norm.pdf(grid, fit[f"mean_{k}"], fit[f"sd_{k}"]) for k in ("low", "high")}
-ax.plot(grid, comp["low"], color=BLUE, lw=2, label="Component 1 ('normal fade')")
-ax.plot(grid, comp["high"], color=ORANGE, lw=2, label="Component 2 ('collapse')")
+ax.plot(grid, comp["low"], color=BLUE, lw=2, label="Component 1 (bulk)")
+ax.plot(grid, comp["high"], color=ORANGE, lw=2, label="Component 2 (fits the right tail)")
 ax.plot(grid, comp["low"] + comp["high"], color=INK, lw=1, ls=":", label="Sum of the two components")
 ax.axvline(np.log1p(0.25), color=INK, lw=1, ls="--")
-ax.annotate("25 % slower than peers (δ = 0.25)", (np.log1p(0.25), ax.get_ylim()[1] * 0.85), xytext=(5, 0),
+ax.axvline(np.log1p(fit["delta"]), color=GREY, lw=1, ls=":",
+           label=f"2-component crossing (δ = {fit['delta']:.3f}): not used (D25)")
+ax.annotate("threshold used: δ = 0.25 (D25)", (np.log1p(0.25), ax.get_ylim()[1] * 0.85), xytext=(5, 0),
             textcoords="offset points", fontsize=9)
 ax.set_xlabel("log(1 + M): late slowdown 30–40 km relative to peers (0 = as expected)")
 ax.set_ylabel("Density")
@@ -460,8 +464,9 @@ xs = np.arange(3)
 ax.bar(xs - 0.2, v3["wall_smyth30"] * 100, 0.38, color=BLUE, label=f"wall_smyth30 (ρ = {rho.loc['wall_smyth30', 'spearman_rho']:.2f})")
 ax.bar(xs + 0.2, v3["wall_v2"] * 100, 0.38, color=ORANGE, label=f"wall_v2 (ρ = {rho.loc['wall_v2', 'spearman_rho']:.2f})")
 ax.set_xticks(xs, ["below 10 °C", "10–15 °C", "15–20 °C"]); ax.set_xlabel("Temperature at the start (°C)")
-ax.set_ylabel("Runners hitting the wall (%)")
-ax.set_title("Heat and walls — training editions", loc="left", fontsize=11); ax.legend(fontsize=8)
+ax.set_ylabel("Finishers hitting the wall (%)")
+ax.set_title("Heat and walls — training editions only; not replicated on the test years (ρ = 0.58 for wall_v2)",
+             loc="left", fontsize=10); ax.legend(fontsize=8)
 plt.tight_layout(); plt.show()
 v3[["runners", "editions"]]
 """)
@@ -514,10 +519,10 @@ code(r"""
 # wall_v2 prevalence for each threshold delta (gamma = delta / 2), overall and in the fastest / slowest tenth
 g = table("f5_delta_grid_train")
 fig, ax = plt.subplots(figsize=(6.5, 3.4))
-ax.plot(g["delta"] * 100, g["prevalence"] * 100, color=ORANGE, lw=2, marker="o", ms=6, label="All runners")
+ax.plot(g["delta"] * 100, g["prevalence"] * 100, color=ORANGE, lw=2, marker="o", ms=6, label="All finishers")
 ax.plot(g["delta"] * 100, g["decile0"] * 100, color=BLUE, lw=1.5, marker="o", ms=5, label="Fastest tenth at 20 km")
 ax.plot(g["delta"] * 100, g["decile9"] * 100, color=AQUA, lw=1.5, marker="o", ms=5, label="Slowest tenth at 20 km")
-ax.set_xlabel("Threshold δ: % slower than peers"); ax.set_ylabel("Runners hitting wall_v2 (%)")
+ax.set_xlabel("Threshold δ: % slower than peers"); ax.set_ylabel("Finishers hitting wall_v2 (%)")
 ax.set_title("The share of walls depends strongly on the threshold — training", loc="left", fontsize=11)
 ax.legend(fontsize=8); plt.tight_layout(); plt.show()
 g.rename(columns={"delta": "δ", "gamma": "γ (abruptness)", "prevalence": "Share", "positives": "Walls",

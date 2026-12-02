@@ -12,7 +12,7 @@ wall_v2 uses the frozen delta of labels.yaml (D17 fallback 0.25, gamma 0.125); n
 
 F6 labels: wall_smyth30, wall_smyth20, wall_v2 (frozen delta), wall_rel, wall_felt30.
 
-Outputs: outputs/tables/f5_*.csv, f6_*.csv, outputs/figures/f5_mixture.png (aggregates only).
+Outputs: outputs/tables/f5_*.csv, f6_*.csv (aggregates only). The mixture figure is drawn in notebook 00.
 
 Usage:
     python -m wall.f5f6
@@ -297,8 +297,9 @@ def run(labels: dict | None = None) -> dict[str, pd.DataFrame]:
     train = load_train(labels)
     d = train[[c for c in train.columns if c.startswith("D_")]]
     fit = fit_mixture(train["late_excess"], labels)
-    mixture_figure(fit, project_path("outputs", "figures", "f5_mixture.png"))
-    pub = {k: v for k, v in fit.items() if not k.startswith("_")}
+    # The mixture figure is no longer written to outputs/figures/ (removed after the visual review of
+    # 2026-12-01); the reference figure is the one of notebook 00 (section 6). mixture_figure() stays available.
+    pub ={k: v for k, v in fit.items() if not k.startswith("_")}
     out = {"f5_mixture_train": pd.DataFrame([pub]).round(5)}
     out["f5_mixture3_sensitivity_train"] = three_component(fit["_x"])
     delta, gamma = labels["wall_v2"]["delta"], labels["wall_v2"]["gamma"]      # frozen (D25)

@@ -92,7 +92,7 @@ COLOR = {"B0": INK, "B1": GREY, "B2": AQUA, "M1": BLUE, "M2": ORANGE, "M1-H": BL
 NAME = {"B0": "B0 average rate", "B1": "B1 profile baseline", "B2": "B2 drift alone", "M1": "M1 logistic",
         "M2": "M2 LightGBM", "M1-H": "M1-H logistic + history", "M2-H": "M2-H LightGBM + history"}
 LABEL_NAME = {"wall_smyth30": "wall_smyth30 (Smyth wall after 30 km)",
-              "wall_v2": "wall_v2 (sudden collapse vs peers)"}
+              "wall_v2": "wall_v2 (abrupt late slowdown relative to peers)"}
 plt.rcParams.update({"figure.dpi": 110, "axes.spines.top": False, "axes.spines.right": False,
                      "axes.edgecolor": GREY, "axes.labelcolor": INK, "xtick.color": "#666666",
                      "ytick.color": "#666666", "axes.grid": True, "grid.color": "#e6e6e6",
@@ -212,7 +212,7 @@ ax.axvline(0, color=INK, lw=1)
 ax.set_yticks(ypos, [f"{r.test}: {r.model} vs {r.reference}, {r.label}" for r in conf.itertuples()])
 ax.set_xlabel("Δ PR-AUC (model minus reference), 95 % bootstrap interval")
 ax.set_xlim(-0.02, 0.2)
-ax.set_title("Pre-registered tests on the test years 2023–2026 (all four supported after Holm correction)",
+ax.set_title("Pre-specified tests on the test years 2023–2026\n(frozen analysis plan, git tag; all four supported after Holm correction)",
              fontsize=11, loc="left")
 fig.tight_layout()
 """)
@@ -284,7 +284,7 @@ for ax, lab in zip(axes, ["wall_smyth30", "wall_v2"]):
     ax.set_ylim(0, 44)
     ax.set_ylabel("Share of all walls in the top 10 % (%)")
     ax.set_title(LABEL_NAME[lab], fontsize=10)
-fig.suptitle("Walls captured by the 10 % of test runners with the highest predicted risk (D33, post-hoc; 95 % bootstrap intervals)",
+fig.suptitle("Walls captured by the 10 % of test finishers with the highest predicted risk (D33, post-hoc; 95 % bootstrap intervals)",
              fontsize=10.5)
 fig.tight_layout()
 """)
@@ -336,7 +336,7 @@ for ax, lab in zip(axes, ["wall_smyth30", "wall_v2"]):
     ax.set_xlim(0, hi); ax.set_ylim(0, hi)
     ax.set_xlabel("Predicted risk, mean of the group (%)"); ax.set_ylabel("Observed share hitting the wall (%)")
     ax.set_title(LABEL_NAME[lab], fontsize=10); ax.legend(fontsize=8)
-fig.suptitle("Calibration on the test years 2023–2026 (each point: one tenth of the 784,267 runners)", fontsize=11)
+fig.suptitle("Calibration on the test years 2023–2026 (each point: one tenth of the 784,267 finishers)", fontsize=11)
 fig.tight_layout()
 """)
 md("We list the calibration summaries of the main models on all test runners.")
@@ -535,7 +535,7 @@ for ax, lab in zip(axes, ["wall_smyth30", "wall_v2"]):
     ax.set_ylim(-5, 1000 * d.net_benefit.max() * 1.1)
     ax.set_xlabel("Threshold probability (%)"); ax.set_ylabel("Net benefit (walls per 1,000 runners)")
     ax.set_title(LABEL_NAME[lab], fontsize=10); ax.legend(fontsize=8)
-fig.suptitle("Decision curves on the test years, all runners", fontsize=11)
+fig.suptitle("Decision curves on the test years, all finishers", fontsize=11)
 fig.tight_layout()
 """)
 md("We summarise each curve: thresholds where the model beats both default strategies, and where it beats B1.")
@@ -791,7 +791,7 @@ for row, lab in enumerate(["wall_smyth30", "wall_v2"]):
         if row == 0:
             ax.set_title(title, fontsize=9.5)
     axes[row][0].set_ylabel(f"{lab}\nPR-AUC / prevalence (1 = chance)")
-fig.suptitle("Lift over chance by subgroup — M2 after Platt, all test runners (dashed: all runners; "
+fig.suptitle("Lift over chance by subgroup — M2 after Platt, all test finishers (dashed: all finishers; "
              "D36, descriptive)", fontsize=11)
 fig.tight_layout()
 """)
@@ -1011,7 +1011,7 @@ md(r"""
   sex and age performs about as well as the full model (post-hoc ablation, D37c); H2 holds without the 2020
   results (D37a, post hoc).
 - **In plain words** (D33, post hoc): ranking the evaluated finishers by score and flagging the top 10 %, the
-  flagged group contains about **23 % of the Smyth walls** and **32 % of the sudden collapses** (`wall_v2`),
+  flagged group contains about **23 % of the Smyth walls** and **32 % of the abrupt late slowdowns relative to peers** (`wall_v2`),
   against 10 % by chance (25 % and 35 % with history). With the thresholds frozen in advance (pre-specified, D32),
   the flagged shares differ from 10 % (section 4). At this budget, most walls are outside the flagged group.
 - **Ranking is not level.** M1 and M2 after Platt rank well but over-estimate the Smyth wall on the 2023–2026 test
