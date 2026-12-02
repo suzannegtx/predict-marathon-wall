@@ -6,7 +6,7 @@ evaluation (wall.evaluate_posthoc):
 | Check | Question | Model trained                                   | Compared with              |
 |-------|----------|-------------------------------------------------|----------------------------|
 | P2a   | H2 with the 2020 results removed from the history (review I1) | M1-H, history without 2020, main C | main M1, on runners with a 2020-free history |
-| P2b   | H2 compatible with real time (review B1)  | M1-H without the field-context features, main C  | R3 M1 (frozen robustness model), runners with history |
+| P2b   | H2 without the whole-field inputs (review B1) | M1-H without the field-context features, main C  | R3 M1 (frozen robustness model), runners with history |
 | P2c   | Attribution of H1 (review I5)             | M1 on the 0-20 km paces, drift, CV, t20, sex and age only, main C | main B1, all test runners |
 
 Same discipline as session 4: hyperparameters of the main models (no search), training rows for fitting,
@@ -34,7 +34,7 @@ ABLATION_DROP = ("t20_pct_rank_edition_sex", "edition_median_drift", "goal_gap_m
 SPECS: dict[str, dict] = {
     "P2a": dict(desc="H2 with the 2020 results removed from the history", labels=PRIMARY, models=("M1-H",),
                 history="no2020", drop=()),
-    "P2b": dict(desc="H2 compatible with real time: M1-H and M1 both without field-context features",
+    "P2b": dict(desc="H2 without the two whole-field inputs: M1-H and M1 both without field-context features (still evaluated retrospectively on finishers)",
                 labels=PRIMARY, models=("M1-H",), drop=FIELD_CONTEXT),
     "P2c": dict(desc="H1 ablation: M1 on the 0-20 km paces, drift, CV, t20, sex and age only", labels=PRIMARY,
                 models=("M1",), drop=ABLATION_DROP),
@@ -59,7 +59,7 @@ HIST_ROWS = [*KEYS, "person_id", "link_main", "race_date", "split_5km_s", "split
 
 
 def history(keys: pd.DataFrame, label_periods, include_test: bool = False,
-            exclude_years=EXCLUDED_YEARS) -> pd.DataFrame:
+            exclude_years=EXCLUDED_YEARS, stable: bool = False) -> pd.DataFrame:
     """History features (D26 rules, main links) of the rows in `keys` (KEYS + year), with the results of
     `exclude_years` removed from the universe of earlier races. With exclude_years=() it rebuilds the main
     history (used as a reproduction check). Returns KEYS + history features + has_history."""
@@ -71,7 +71,7 @@ def history(keys: pd.DataFrame, label_periods, include_test: bool = False,
     walls = load_labelled_rows(list(label_periods), [*KEYS, *PRIMARY])
     uni = uni.merge(walls[[*KEYS, *PRIMARY]], on=KEYS, how="left")
     rows = rows.assign(link_main=rows["link_main"].fillna(False).astype(bool))
-    h = FT.history_features(rows, uni)
+    h = FT.history_features(rows, uni, stable=stable)
     out = pd.concat([rows[KEYS], h], axis=1)
     out["has_history"] = out["hist_n_earlier"] >= 1
     return out

@@ -104,13 +104,75 @@ def test_manifest_must_match_its_version_at_the_tag(tmp_path, monkeypatch):
         G.assert_test_access(m, tag_check=lambda: True, tag_show=lambda tag, rel: None)
 
 
-def test_real_manifests_match_their_tags():
-    """The committed manifests of the real repository equal their versions at the freeze tags."""
-    for path, tag in ((project_path("models", "manifest.json"), G.FROZEN_TAG),
-                      (G.robustness_manifest(), G.ROBUSTNESS_TAG)):
-        if path.exists() and G.tag_exists(tag):
-            ok, why = G.manifest_matches_tag(path, tag)
-            assert ok, why
+REAL = [("main", lambda: project_path("models", "manifest.json"), G.FROZEN_TAG),
+        ("robustness", G.robustness_manifest, G.ROBUSTNESS_TAG),
+        ("posthoc", G.posthoc_manifest, G.POSTHOC_TAG)]
+
+
+@pytest.mark.parametrize("name,path,tag", REAL, ids=[r[0] for r in REAL])
+def test_real_manifests_match_their_tags(name, path, tag):
+    """Each committed manifest (main, robustness, D37) equals its version at its freeze tag. The tags exist in
+    any full clone (CI checks out the full history)."""
+    assert G.tag_exists(tag), f"tag {tag} missing: clone with full history and tags"
+    ok, why = G.manifest_matches_tag(path(), tag)
+    assert ok, why
+
+
+def _layer(tmp_path, monkeypatch):
+    """A valid manifest with its model file, the project root moved to tmp_path."""
+    monkeypatch.setattr(G, "project_path", lambda *p: tmp_path.joinpath(*p))
+    (tmp_path / "m.bin").write_bytes(b"frozen")
+    m = tmp_path / "manifest.json"
+    m.write_text(json.dumps({"models": [{"file": "m.bin", "sha256": G.sha256(tmp_path / "m.bin")}]}))
+    return m, m.read_text()
+
+
+@pytest.mark.parametrize("layer", ["robustness", "posthoc"])
+def test_leaf_manifest_bound_to_its_tag(tmp_path, monkeypatch, layer):
+    """Second review I-3: for the robustness and D37 layers, a manifest rewritten together with its model file
+    (hashes still matching) is refused because it differs from its version at the tag."""
+    m, frozen = _layer(tmp_path, monkeypatch)
+    upstream = "assert_test_access" if layer == "robustness" else "assert_robustness_access"
+    monkeypatch.setattr(G, upstream, lambda *a, **k: None)
+    fn = G.assert_robustness_access if layer == "robustness" else G.assert_posthoc_access
+    fn(m, tag_check=lambda t: True, tag_show=lambda tag, rel: frozen)                 # identical: open
+    (tmp_path / "m.bin").write_bytes(b"refitted")
+    m.write_text(json.dumps({"models": [{"file": "m.bin", "sha256": G.sha256(tmp_path / "m.bin")}]}))
+    assert G.manifest_ok(m)[0]
+    with pytest.raises(G.TestAccessError, match="not bound to its freeze tag"):
+        fn(m, tag_check=lambda t: True, tag_show=lambda tag, rel: frozen)
+
+
+def test_verify_mode_reports_instead_of_refusing(tmp_path, monkeypatch):
+    """WALL_VERIFY (verification replay in a clone with the published tags): a retrained manifest that differs
+    from the tag is reported with a warning; without it, access is refused; a missing tag is refused in both."""
+    m, frozen = _layer(tmp_path, monkeypatch)
+    m.write_text(json.dumps({"models": [{"file": "m.bin", "sha256": G.sha256(tmp_path / "m.bin")}], "x": 1}))
+    monkeypatch.delenv("WALL_VERIFY", raising=False)
+    with pytest.raises(G.TestAccessError, match="not bound"):
+        G.assert_test_access(m, tag_check=lambda: True, tag_show=lambda tag, rel: frozen)
+    monkeypatch.setenv("WALL_VERIFY", "1")
+    with pytest.warns(UserWarning, match="verification replay"):
+        G.assert_test_access(m, tag_check=lambda: True, tag_show=lambda tag, rel: frozen)
+    with pytest.raises(G.TestAccessError, match="tag"):
+        G.assert_test_access(m, tag_check=lambda: False, tag_show=lambda tag, rel: frozen)
+
+
+def test_prerequisite_guard_failure_stops_downstream(tmp_path, monkeypatch):
+    """A failing upstream layer (main manifest not bound to its tag) stops the robustness and D37 guards before
+    their own checks."""
+    seen = []
+
+    def show(tag, rel):
+        seen.append(tag)
+        return '{"models": []}' if tag == G.FROZEN_TAG else None
+
+    monkeypatch.setattr(G, "manifest_ok", lambda *a, **k: (True, "ok"))
+    for fn in (G.assert_robustness_access, G.assert_posthoc_access):
+        seen.clear()
+        with pytest.raises(G.TestAccessError, match="model manifest not bound"):
+            fn(tmp_path / "leaf.json", tag_check=lambda t: True, tag_show=show)
+        assert seen == [G.FROZEN_TAG]
 
 
 def test_test_frames_require_the_guard(monkeypatch):

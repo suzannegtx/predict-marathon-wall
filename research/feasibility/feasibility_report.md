@@ -1,6 +1,6 @@
 # Project 06 — Feasibility report (Phase 0)
 
-*Can we predict hitting the marathon wall? At 20 km, can we tell who will collapse after 30 km?*
+*Can we predict hitting the marathon wall? Using information recorded up to 20 km, evaluated retrospectively on finishers, can we rank who will collapse late in the race?*
 
 Date: 2026-11-29. Data: Pace Notes release `pace-notes-marathon-half-20261113-1113` (A. Kam), licence CC BY 4.0,
 Figshare DOI 10.6084/m9.figshare.34858428.v3. Protocol: `research_protocol.md` (decisions D1–D27).
@@ -47,8 +47,10 @@ computed on validation or test editions, and no label parameter was fitted outsi
 1. **At the population level, among finishers and with split times every 5 km**, late excess slowdown relative to
    peers is a **continuum** (one bump), not two populations (F5, D25). This does not show that the wall is gradual
    for an individual runner.
-2. Field normalisation removes, by construction, a slowdown shared by all peers in the same proportion. On the
-   hill segments checked, peer-relative wall onsets are not over-represented (F6 V2; F7), and on training editions
+2. Field normalisation removes, by construction, a slowdown shared by all peers in the same proportion. On Boston
+   30–35 km, the onset ratio vs flat courses is 0.98 for `wall_v2` against 1.26 for `wall_smyth30` on training
+   editions (1.03 and 1.44 on test): close to 1 for the peer-relative wall, clearly above 1 for the classic
+   definition, on the hill segments checked (F6 V2; F7). On training editions
    the peer-relative label showed no heat gradient (V3), a pattern that **did not replicate on the test editions**
    (ρ = 0.58 for `wall_v2`, test report §2.12). `wall_smyth30` prevalence varies 13.6–57.0 % across training
    editions, `wall_v2` 2.6–5.1 %.

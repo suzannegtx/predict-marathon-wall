@@ -35,8 +35,9 @@ md(r"""
 *Wording updated on 2026-12-01 after the independent review; no number changed.*
 
 **The question.** Around 30 km, some marathon runners slow down sharply: they "hit the wall". This project asks
-whether, **with only what is known at the 20 km mark**, we can estimate each runner's risk of such a collapse
-after 30 km, and whether those risk estimates stay reliable on races and years the model has never seen.
+whether, **using information recorded up to 20 km, evaluated retrospectively on finishers**, we can rank runners
+by their risk of such a late collapse, and whether those rankings hold on races and years the model has never
+seen. It is not a live prediction at the 20 km crossing: the evaluation is made after the race, on finishers.
 
 **What this notebook is.** Before training any model, we ran a *feasibility study*: a set of checks (named F1 to
 F15) that the data, the definitions of "the wall" and the evaluation design are sound. This notebook lets you

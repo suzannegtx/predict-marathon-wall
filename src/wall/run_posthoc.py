@@ -38,7 +38,8 @@ from wall import runctl as RC
 from wall.config import load_run, project_path
 from wall.data import KEYS
 from wall.matrices import finalise, load_frame
-from wall.run_robustness import M1_BLAS_THREADS, commit, counts, git, git_head, push, tables_from_tasks
+from wall.run_robustness import (M1_BLAS_THREADS, commit, counts, git, git_head, push, tables_from_tasks,
+                                 verify_flags)
 from wall.run_validation import metric_row
 
 EST = {"M1": 120, "M1-H": 40}
@@ -206,6 +207,9 @@ def chain_tasks(ctx: Context, runner: RC.Runner, train_tasks: list[RC.Task], log
                f"- main manifest intact (manifest_ok): {main_ok} ({why})\n"
                f"- robustness manifest intact: {rob_ok} ({rob_why})\n"
                f"- no leakage alarm on validation (PR-AUC > 0.90 or ROC-AUC > 0.95): {not alarms}\n")
+        if G.verify_mode():
+            log.info("verification replay: no tag created (published tag %s kept)", G.POSTHOC_TAG)
+            return dict(checks=checks, commit=c, tag="not created (verification replay)")
         mf = PH.cache_dir() / "tag_message.txt"
         mf.write_bytes(msg.encode("utf-8"))
         code, out = git("tag", "-a", G.POSTHOC_TAG, "-F", str(mf))
@@ -247,6 +251,7 @@ def chain_tasks(ctx: Context, runner: RC.Runner, train_tasks: list[RC.Task], log
 
 def main(argv: list[str] | None = None) -> int:
     argv = sys.argv[1:] if argv is None else argv
+    verify_flags(argv)
     cfg = load_run()
     rd = RC.run_dir(cfg) / "posthoc"
     rd.mkdir(parents=True, exist_ok=True)

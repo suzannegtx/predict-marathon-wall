@@ -10,7 +10,7 @@ Models frozen by the annotated tag `p06-models-frozen` (commit `e11fb50`, 44 fil
 
 **How to read.** PR-AUC (average precision) measures how well a model *ranks* runners: chance level equals the prevalence (share of runners who hit the wall). ROC-AUC is the probability that a random runner with a wall gets a higher score than a random runner without one (0.5 = chance). Calibration (observed / expected walls, O/E; calibration slope) measures whether the *level* of predicted risk is right. A model can rank well and still be miscalibrated. All results are predictive associations among finishers; none is causal, and none is advice on training or pacing.
 
-**Retrospective, not live (review B1).** Scores are computed after the race, for finishers with a usable pacing record. Two inputs of the main models (t20 percentile rank within edition × sex, edition median drift) use the whole field's 20 km splits, part of which are recorded after the runner concerned passes 20 km. The estimate compatible with real time is robustness R3 (no field-context input): H1 Δ PR-AUC 0.122 (`wall_smyth30`) and 0.043 (`wall_v2`); see also D37 P2b for H2 (`research/modelling/posthoc_report.md`). H1 and H2 compare complete models: the gain is that of the information available at 20 km (splits, conditions, field), not of one feature block. Most of the signal is in the runner's own first 20 km, combined with sex and age (post-hoc ablation, D37 P2c: reduced M1 vs B1 +0.139 and +0.039; the other features add −0.020 and +0.006).
+**Retrospective, not live (reviews B1, B-1).** All results use information recorded up to 20 km, evaluated retrospectively on finishers with a usable pacing record, a population known only after the race: no result is a live prediction at the 20 km crossing. Two inputs of the main models (t20 percentile rank within edition × sex, edition median drift) and the B1 decile use the whole field's 20 km splits. Robustness R3 (no field-context input; H1 Δ PR-AUC 0.122 for `wall_smyth30`, 0.043 for `wall_v2`) and D37 P2b (H2 without them, `research/modelling/posthoc_report.md`) only show that the conclusions do not depend on those inputs. H1 and H2 compare complete pipelines: a model using information recorded up to 20 km against a profile lookup, and a model with history features against one without. A model using only the runner's own splits up to 20 km, sex and age performs about as well as the full model (post-hoc ablation, D37 P2c: reduced M1 vs B1 +0.139 and +0.039; the other features change PR-AUC by −0.020 and +0.006); this is a whole-pipeline comparison, not an attribution to single features.
 
 ## 1. Confirmatory tests (plan v1 §6)
 
@@ -507,7 +507,7 @@ No single edition carries the correlation: leaving out Berlin 2025 raises ρ for
 | wall_felt30 | New York | 20_25 | — | — | not applicable |
 | wall_felt30 | New York | 35_40 | 0.580 | 0.599 | yes |
 
-On the hill segments checked, peer-relative (`wall_v2`) onsets are not over-represented: ratios below 1 in both periods for Boston 25–30 km and New York 35–40 km, and 0.98 → 1.03 for Boston 30–35 km (the one applicable row whose side changes). Dividing by the peer median removes, by construction, a slowdown shared by all peers in the same proportion; these shares do not show that every course effect is removed.
+On Boston 30–35 km, the ratio of wall onsets vs flat courses is 0.98 (training) and 1.03 (test) for `wall_v2`, against 1.26 and 1.44 for `wall_smyth30`: close to 1 for the peer-relative wall, clearly above 1 for the classic definition, on the hill segments checked. The two other applicable `wall_v2` rows (Boston 25–30 km, New York 35–40 km) are below 1 in both periods. These are shares among runners who hit the wall, without interval or equivalence margin. Dividing by the peer median removes, by construction, a slowdown shared by all peers in the same proportion; these ratios do not show that every course effect is removed.
 
 **(c) Agreement between models.** Share of the runners in model 1's top 10 % who are also in model 2's top 10 % (chance = 10 %), and rank correlation of the two scores, from the saved predictions.
 
@@ -537,6 +537,7 @@ On the hill segments checked, peer-relative (`wall_v2`) onsets are not over-repr
 - Nine large city marathons; the external validation covers 11 other races without age.
 - History covers only marathons present in the release.
 - M1 is not recalibrated (plan); its `wall_smyth30` probabilities are miscalibrated.
-- The average risk level differs by race within the test years (§5, D36, post hoc): probabilities would need recalibration on recent editions of each race; personal probabilities were not evaluated for any use.
-- Retrospective analysis: two main inputs use the whole field's 20 km splits (R3 gives the real-time-compatible estimate).
+- The average risk level differs by race within the test years (§5, D36, post hoc; M2 and M2-H after Platt): quoting probabilities for a race would at least require checking calibration on its recent editions; personal probabilities were not evaluated for any use.
+- Calibration by age (D36 addendum, post hoc): 18 of 32 cells fail the plan's rule, 0 of 32 exceed the post-hoc relative thresholds.
+- Retrospective analysis on finishers: no result is a live prediction at the 20 km crossing; R3 and D37 P2b only show that the conclusions do not depend on the two whole-field inputs.
 - Prediction is not prevention: no result here shows that changing pace would change the outcome.

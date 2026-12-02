@@ -30,7 +30,7 @@
 | P2c | wall_v2 | main test | main M1 vs P2c M1 | 0.110 | 0.104 | 0.006 | [0.002, 0.008] | +0.9 | — |
 
 - **P2a** — H2 with the 2020 results removed from the history.
-- **P2b** — H2 compatible with real time: M1-H and M1 both without field-context features.
+- **P2b** — H2 without the two whole-field inputs: M1-H and M1 both without field-context features (still evaluated retrospectively on finishers).
 - **P2c** — H1 ablation: M1 on the 0-20 km paces, drift, CV, t20, sex and age only.
 
 ## 2. Populations

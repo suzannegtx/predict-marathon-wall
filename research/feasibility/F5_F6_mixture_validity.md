@@ -28,12 +28,14 @@ Two-component Gaussian mixture on log(1 + M), M = mean excess slowdown vs peers 
 - Figure: the distribution is **unimodal with a long right tail**; the upper component (SD 1.8× the lower)
   models the tail, not a second population.
 
-**Finding: at the population level, among finishers and with split times every 5 km, late excess slowdown is a
-continuum, not two populations.** This does not show that the wall is gradual for an individual runner:
-collapses at different kilometres, the 5 km resolution and the missing withdrawals can blur two groups into one
-curve. D25: δ = 0.1054 is not interpreted
-as a boundary; the D17 fallback applies, **δ = 0.25, γ = 0.125** (25 % slower than peers who reached 20 km at
-the same time, on the same day and segment). Based on distributional diagnostics only. No soft label.
+**Finding: at the population level, among finishers and with split times every 5 km, the pooled distribution of
+late excess slowdown is unimodal (a continuum).** The mixture fits describe its skewed shape; they do not
+establish, or rule out, latent populations. This does not show that the wall is gradual for an individual
+runner: collapses at different kilometres, the 5 km resolution and the missing withdrawals can blur two groups
+into one curve. D25: δ = 0.1054 is not interpreted as a boundary; the D17 fallback applies, **δ = 0.25,
+γ = 0.125**: the runner's pace relative to peers who reached 20 km at the same time (same edition) must rise by
+at least 25 % over the runner's own early relative pace, sustained to the finish, with an abrupt onset between
+25 and 40 km. Based on distributional diagnostics only. No soft label.
 
 ### Frozen labels (δ = 0.25, γ = 0.125)
 

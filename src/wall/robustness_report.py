@@ -101,8 +101,9 @@ def build() -> str:
       "interval from 2,000 bootstrap resamples of whole test editions (seed 20261129). \"Conclusion holds\" = the "
       "difference keeps the sign of the main result (positive) and its interval excludes 0. Top-10 % capture = "
       "share of the walls found among the 10 % of runners with the highest score (D33 rule, post hoc, used here as "
-      "approved in D35). Retrospective analysis: R3 (no field-context input) is the estimate compatible with real "
-      "time. Each variation tests one change only (R4: Boston only). Predictive associations among finishers only; "
+      "approved in D35). Information recorded up to 20 km, evaluated retrospectively on finishers: R3 (no "
+      "field-context input) only shows that the conclusions do not depend on the two whole-field inputs. Each "
+      "variation tests one change only (R4: Boston only). Predictive associations among finishers only; "
       "nothing here is causal or advice on training or pacing.\n")
 
     a("## 1. Synthesis: do the confirmatory conclusions survive each variation? (pre-specified)\n")

@@ -17,10 +17,11 @@ PREDICTIONS = ("test_core.parquet", "test_external.parquet")
 
 
 def compare(tables_a: Path, tables_b: Path, pred_a: Path, pred_b: Path, pattern: str = "test_*.csv",
-            predictions: tuple[str, ...] | None = PREDICTIONS) -> dict:
-    """Compare two runs: table hashes (file by file, tables matching `pattern`) and prediction frames
-    (exact equality; `predictions=None` compares every parquet file found in either folder)."""
-    files = sorted(p.name for p in tables_a.glob(pattern))
+            predictions: tuple[str, ...] | None = PREDICTIONS, names: list[str] | None = None) -> dict:
+    """Compare two runs: table hashes (file by file, tables matching `pattern`, or only `names`) and prediction
+    frames (frame equality, not byte identity; `predictions=None` compares every parquet file found in either
+    folder)."""
+    files = sorted(names) if names is not None else sorted(p.name for p in tables_a.glob(pattern))
     rows = []
     for f in files:
         ha = sha256(tables_a / f)
@@ -40,8 +41,11 @@ def compare(tables_a: Path, tables_b: Path, pred_a: Path, pred_b: Path, pattern:
 
 
 def main() -> int:
-    res = compare(project_path("outputs", "tables"), project_path("data", "rerun", "tables"),
-                  project_path("data", "predictions"), project_path("data", "rerun", "predictions"))
+    # Only the tables the evaluation itself writes (those of the rerun folder): outputs/tables also holds the
+    # downstream post-hoc tables (D33, D34, D36), which the rerun never produces (second review, step 3c).
+    rerun = project_path("data", "rerun", "tables")
+    res = compare(project_path("outputs", "tables"), rerun, project_path("data", "predictions"),
+                  project_path("data", "rerun", "predictions"), names=[p.name for p in rerun.glob("test_*.csv")])
     project_path("outputs", "tables", "test_determinism.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
     print(json.dumps({k: v for k, v in res.items() if k != "files"}, indent=1))
     return 0 if res["all_identical"] else 1

@@ -32,8 +32,8 @@ md(r"""
 
 *Wording updated on 2026-12-01 after the independent review; no number changed.*
 
-**The question.** At the 20 km mark of a marathon, can we estimate each runner's risk of a severe slowdown after
-30 km ("hitting the wall")? The previous notebook (`00_feasibility`) checked that the data and the definitions
+**The question.** Using information recorded up to 20 km, evaluated retrospectively on finishers, can we
+estimate each runner's risk of a severe late slowdown ("hitting the wall")? The previous notebook (`00_feasibility`) checked that the data and the definitions
 are sound. This one shows the models we trained and how they behave on years they did not see during training.
 
 **The data.** Results with 5 km split times of nine large marathons from the Pace Notes public release
@@ -112,9 +112,16 @@ md(r"""
 **Why not a random split?** In a random split, runners of the same race would sit on both sides: the model
 could learn that day's weather or course from some runners and "predict" the others. That would flatter the
 model. Splitting by edition (one race in one year) and by year avoids this. Inside the training years, model
-settings are chosen by *GroupKFold*: the training editions are divided into 5 groups, and each group is predicted
-by a model fitted on the other 4. An analogy: to judge a weather forecaster, you test them on days they have not
-seen, not on random hours of days they already know.
+settings are chosen by *GroupKFold*: the training editions are divided into 5 groups, and the runners of each
+group are predicted by a model fitted on the runners of the other 4. An analogy: to judge a weather forecaster,
+you test them on days they have not seen, not on random hours of days they already know.
+
+**A limit of these folds.** The history variables (earlier marathons of a runner, including whether they hit the
+wall there) were built once, before the editions were split into folds. So a runner in a fitting fold can carry,
+as history, the outcome of an earlier race that belongs to a held-out edition. These are strictly earlier
+results, but it means the held-out editions are not fully isolated from the fit. The effect on the choice of
+settings is probably small (it only concerns the history models and the previous-wall variables), and there is
+none on the test years: 2023–2026 outcomes never enter any fit, and the test years are judged separately.
 
 **Data leakage and the guard.** *Data leakage* means using, by mistake, information that would not be available
 at prediction time (here: anything after 20 km). Every input variable declares the kilometre at which it becomes
@@ -147,8 +154,11 @@ md(r"""
 ## 2. The models, and why we compare them
 
 We compare a ladder of models, from "no information" to flexible machine learning. Each step answers a question:
-*does this extra information or flexibility improve the prediction?* All models use only what is known at 20 km
-or before the start (split paces, sex, age band, race, start temperature, pacing of the field so far).
+*does this extra information or flexibility improve the prediction?* All models use only information recorded up
+to 20 km or known before the start (split paces, sex, age band, race, start temperature), plus two summaries of
+the whole field's first 20 km (the runner's rank and the field's median drift). Those are computed after the
+race, and every model is evaluated on finishers: the evaluation is retrospective, not a live prediction at the
+20 km crossing.
 
 | Model | What it does | Why it is here |
 |---|---|---|
@@ -184,7 +194,7 @@ s2
 md(r"""
 > **What this shows.** The choice of settings matters very little: for M1 the four penalties differ by less than
 > 0.0003 in log loss, and for M2 the best and worst of 20 configurations differ by 0.0015 at most. With about two
-> million training runners, the models are limited by the information available at 20 km, not by their
+> million training runners, the models are limited by the information recorded up to 20 km, not by their
 > settings. This does not say which model is better on new years. That is the next sections.
 """)
 
@@ -197,8 +207,8 @@ A model gives each runner a risk between 0 and 1. We judge it on two separate qu
 **Ranking (discrimination): are the runners who hit the wall given higher risks?**
 - **PR-AUC** (area under the precision–recall curve). Sort runners from highest to lowest risk and walk down the
   list. *Recall* is the share of all walls found so far; *precision* is the share of walls among the runners
-  flagged so far. PR-AUC averages the precision over all recall levels. A score that ranks at random gets the
-  **prevalence** (e.g. 0.039 for `wall_v2`), a perfect one gets 1. It focuses on the walls, which is why it suits
+  flagged so far. PR-AUC averages the precision over all recall levels. A score that ranks at random gets, on average, the
+  **prevalence** (the chance benchmark; a poor ranking can fall slightly below it) (e.g. 0.039 for `wall_v2`), a perfect one gets 1. It focuses on the walls, which is why it suits
   rare events: with 4 % of walls, a model can look good on other metrics just by ranking the 96 % of non-walls
   well. **Always read it next to the prevalence.**
 - **ROC-AUC**: the probability that a randomly chosen runner who hit the wall gets a higher risk than one who did
@@ -488,8 +498,8 @@ table("validation_m3").rename(columns={"tau": "Quantile level τ", "n": "Runners
 """)
 md(r"""
 > **What this shows.** The predicted levels hold on new years: 53 % of runners stay below the predicted median
-> (target 50 %), and 94.5 % stay below the 95 % level. No runner gets crossing quantiles (a 90 % level below the
-> 75 % level). M3 describes a range of plausible slowdowns for comparable runners, not one runner's fate.
+> (target 50 %), and 94.5 % stay below the 95 % level. Crossing quantiles (a 90 % level below the 75 % level) are almost absent: a share of
+> 0.000004 of the 279,117 runners, consistent with a single runner before sorting. M3 describes a range of plausible slowdowns for comparable runners, not one runner's fate.
 """)
 
 # ------------------------------------------------------------------ 8. LORO
@@ -542,7 +552,7 @@ md(r"""
 > **What this shows.** Ranking transfers to an unseen race: ROC-AUC 0.66–0.77, about the same as within races.
 > The level does not. Leaving out Boston, M1 predicts too few Smyth walls (O/E 1.8). Leaving out Hamburg, too many
 > (O/E 0.68). As H4b expected, the spread of log O/E is smaller for `wall_v2` than for `wall_smyth30` with M1
-> (0.27 vs 0.38), but not with M2 (0.28 vs 0.30), and no race reaches an "acceptable" calibration for
+> (0.27 vs 0.38), and by less with M2 (0.28 vs 0.30), and no race reaches an "acceptable" calibration for
 > `wall_smyth30`. This is exploratory (no test attached) and uses training years only. It warns that a risk
 > transferred to a new race should be read as a ranking, not as an exact probability.
 """)
@@ -609,7 +619,7 @@ md(r"""
 |---|---|
 | **Edition** | One race in one year (e.g. Chicago 2021). The unit used to split the data. |
 | **Training / validation / test** | Years used to fit and tune the models (≤ 2019, tuning by GroupKFold over editions), to recalibrate them, set thresholds and check for leakage (2021–2022), and to judge them in one frozen evaluation, replayed once for determinism (2023–2026). |
-| **GroupKFold** | Cross-validation where whole editions are held out together, so a model is never scored on an edition it learnt from. |
+| **GroupKFold** | Cross-validation where whole editions are held out together as target rows, so a model is never scored on the runners of an edition it was fitted on (earlier outcomes from a held-out edition can still enter the history variables of the fitting fold). |
 | **Data leakage** | Using, by mistake, information not available at prediction time (here, anything after 20 km). |
 | **Prevalence** | Share of runners who hit the wall. |
 | **`wall_smyth30`** | At least 5 km after 30 km run ≥ 25 % slower than the 5–20 km pace (Smyth, 2021). |
@@ -622,7 +632,7 @@ md(r"""
 | **Quantile (τ)** | The level below which a share τ of outcomes falls (τ = 0.5: the median). |
 | **Pinball loss** | Error measure of a quantile prediction. |
 | **Precision / recall** | Share of flagged runners who hit the wall / share of all walls that were flagged. |
-| **PR-AUC** | Area under the precision–recall curve; a random score gets the prevalence. |
+| **PR-AUC** | Area under the precision–recall curve; a random score gets the prevalence on average (the chance benchmark). |
 | **ROC-AUC** | Probability that a runner who hit the wall gets a higher risk than one who did not; a tie counts as half (0.5 = chance). |
 | **Brier score** | Mean squared difference between predicted risk and outcome (0/1). |
 | **Log loss** | Average penalty that grows steeply for confident wrong predictions. |

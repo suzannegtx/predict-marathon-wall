@@ -11,7 +11,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import subprocess
+import warnings
 from pathlib import Path
 
 import duckdb
@@ -81,6 +83,14 @@ def manifest_matches_tag(manifest: Path, tag: str, show=git_show) -> tuple[bool,
     return True, "ok"
 
 
+def verify_mode() -> bool:
+    """Verification replay (README, "Verify the published results"): set by `--verify` / WALL_VERIFY=1 in a
+    disposable clone that already holds the published tags. The test results are then already public, so a
+    locally retrained manifest that differs from the one at the tag is reported instead of refused; the tag
+    itself and the local hashes are still required."""
+    return bool(os.environ.get("WALL_VERIFY"))
+
+
 def _check_manifest(manifest: Path, tag: str, bind: bool, show, what: str) -> None:
     ok, why = manifest_ok(manifest)
     if not ok:
@@ -88,6 +98,9 @@ def _check_manifest(manifest: Path, tag: str, bind: bool, show, what: str) -> No
     if bind:
         ok, why = manifest_matches_tag(manifest, tag, show)
         if not ok:
+            if verify_mode():
+                warnings.warn(f"verification replay: {what} manifest differs from its version at {tag} ({why})")
+                return
             raise TestAccessError(f"{what} manifest not bound to its freeze tag ({why}): test rows are locked")
 
 

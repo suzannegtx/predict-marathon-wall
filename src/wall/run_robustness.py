@@ -301,8 +301,22 @@ def push(*args: str) -> tuple[int, str]:
     return git("push", *args)
 
 
+def verify_flags(argv: list[str]) -> bool:
+    """`--verify`: verification replay in a clone that already holds the published tags (README). Sets
+    WALL_VERIFY (guard reports a differing manifest instead of refusing) and WALL_NO_PUSH; commits and tags are
+    skipped. Inherited by the detached process and the evaluation subprocesses."""
+    if "--verify" in argv:
+        os.environ["WALL_VERIFY"] = "1"
+        os.environ["WALL_NO_PUSH"] = "1"
+    return G.verify_mode()
+
+
 def commit(paths: list[str], message: str, log) -> dict:
-    """Commit `paths` (message written UTF-8 without BOM) and push; push failures are reported, not fatal."""
+    """Commit `paths` (message written UTF-8 without BOM) and push; push failures are reported, not fatal.
+    Skipped entirely in a verification replay."""
+    if G.verify_mode():
+        log.info("verification replay: commit skipped (%s)", ", ".join(paths))
+        return dict(commit="skipped (verification replay)", pushed=False, push_output="")
     msg = RB.cache_dir() / "commit_message.txt"
     msg.write_bytes((message.rstrip() + "\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n").encode("utf-8"))
     code, out = git("add", "--", *paths)
@@ -367,6 +381,9 @@ def chain_tasks(ctx: Context, runner: RC.Runner, train_tasks: list[RC.Task], log
                f"({len(train_tasks)} tasks done)\n"
                f"- main manifest models/manifest.json intact (manifest_ok): {main_ok} ({why})\n"
                f"- no leakage alarm on validation (PR-AUC > 0.90 or ROC-AUC > 0.95): {not alarms}\n")
+        if G.verify_mode():
+            log.info("verification replay: no tag created (published tag %s kept)", G.ROBUSTNESS_TAG)
+            return dict(checks=checks, commit=c, tag="not created (verification replay)")
         mf = RB.cache_dir() / "tag_message.txt"
         mf.write_bytes(msg.encode("utf-8"))
         code, out = git("tag", "-a", G.ROBUSTNESS_TAG, "-F", str(mf))
@@ -455,6 +472,7 @@ def write_summary(runner: RC.Runner, path: Path, started: str) -> dict:
 def main(argv: list[str] | None = None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     cfg = load_run()
+    verify_flags(argv)
     smoke = Path(argv[argv.index("--smoke") + 1]) if "--smoke" in argv else None
     rd = smoke / "run" if smoke else RC.run_dir(cfg) / "robustness"
     rd.mkdir(parents=True, exist_ok=True)

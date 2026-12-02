@@ -148,23 +148,31 @@ def _dated(df: pd.DataFrame, fill: str) -> pd.Series:
     return d.fillna(pd.to_datetime(df["year"].astype(int).astype(str) + fill).astype("datetime64[ns]"))
 
 
-def history_features(rows: pd.DataFrame, universe: pd.DataFrame) -> pd.DataFrame:
+def history_features(rows: pd.DataFrame, universe: pd.DataFrame, stable: bool = False) -> pd.DataFrame:
     """History features (D7, D26) for `rows` (columns person_id, link_main, race_date, year, and the
     cold-start paces) from `universe` (one row per person x earlier result: person_id, race_date, year,
     finish_s, and optional wall_smyth30 / wall_v2 when the earlier edition is labelled).
 
     D26: a universe result counts only if strictly earlier. A missing universe date is set to 31 Dec of
     its year and a missing row date to 1 Jan, so with a missing date only strictly earlier years count.
-    Rows without a main link get NA history (n_earlier = 0)."""
+    Rows without a main link get NA history (n_earlier = 0).
+
+    `stable=True` (diagnostic of the second review, I-5; never used by the frozen models): results of a person
+    on the same date are ordered by the result keys with a stable sort, so the features no longer depend on
+    the row order of the universe. The default keeps the frozen behaviour."""
     u = universe.copy()
     u["race_date"] = _dated(u, "-12-31")
     for c in ["wall_smyth30", "wall_v2"]:
         if c not in u:
             u[c] = pd.NA
-    u = u.sort_values(["person_id", "race_date"])
+    if stable:
+        tie = [c for c in ("source_db", "id") if c in u.columns]
+        u = u.sort_values(["person_id", "race_date", *tie], kind="mergesort")
+    else:
+        u = u.sort_values(["person_id", "race_date"])
     u["k"] = u.groupby("person_id").cumcount() + 1
     u["best"] = u.groupby("person_id")["finish_s"].cummin()
-    u = u.sort_values("race_date")
+    u = u.sort_values("race_date", kind="mergesort") if stable else u.sort_values("race_date")
     linked = rows["link_main"].astype(bool) & rows["person_id"].notna()
     q = rows.loc[linked, ["person_id", "race_date", "year"]].copy()
     q["race_date"] = _dated(q, "-01-01")
