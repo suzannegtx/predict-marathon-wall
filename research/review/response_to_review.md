@@ -44,3 +44,49 @@ and 01).
 | **M2.** "One run" wording; time zone of freeze dates. | **Accepted.** | "One frozen evaluation, replayed for determinism" in the README, model card, test and robustness reports and notebook 02 (first pass), and in notebook 01 (five places, via its script, dated note). Chicago time next to the freeze times in the model card and the robustness report; notebook 01 cites no freeze date. | `98b9938`, `ed05249` |
 | **M3.** F12 and F13 presented as conclusive; stale F13 value in the protocol. | **Accepted.** | Protocol §10, F13 row: final run ±0.0006 with the 14 cold-start and 7 history features, first run ±0.0004 with 17 features, correction dated. Notebook 00: F12 described as a check of finish times (similar finish times leave room for other differences), F13 as a smoke test, completed by the feature provenance audit (F11). | `ed05249` |
 | **M4.** The automated ethics check has limits. | **Accepted.** | `DATA_CARD.md`, "Limits of the automated privacy check": what `check_notebook` and the `.gitignore` cover (identifier column names, long tables, hexadecimal IDs in outputs; tracked file inventory) and what they cannot prove (free text, images, cell sizes in displayed tables). README "Before publishing": rebuild and test, visual check of exported figures, read-through against the wording rules, citation. | `ed05249` |
+
+## Second review (`research/review/second_review.md`, HEAD `9c49445`)
+
+Status after this pass (commit `341ba21`). "Resolved" = the correction is made everywhere in the public
+documents (README, model card, data card, reports, notebooks 00–02, protocol, feasibility notes); the author's own
+`research/writing_notes.md` was updated by the author and is not edited here.
+
+**First-review findings re-examined by the second review**
+
+| Finding | Second-review status | Now | Action |
+|---|---|---|---|
+| B1 | Partially resolved | **Resolved** | "Using information recorded up to 20 km, evaluated retrospectively on finishers" in every lead (README, model card, notebooks 00–02, test report, protocol tagline and RQ1, feasibility report); no result presented as live; R3 and D37b described as showing only that the conclusions do not depend on the two whole-field inputs; D33 described as ranking the evaluated finishers by score; notebook 01 no longer says all inputs are known at 20 km. Protocol log entry on how "at 20 km" in D1/D6/RQ1 is to be read. |
+| B2 | Partially resolved | **Resolved** | Age calibration always given as 18/32 (plan rule) and 0/32 (post-hoc relative thresholds) together: notebook 02 §8.4 and conclusion, test report limits, model card, robustness report. |
+| B3 | Resolved | Resolved | — |
+| B4 | Partially resolved | **Resolved** | Hill statements replaced by the numbers (Boston 30–35 km: `wall_v2` 0.98 training, 1.03 test; `wall_smyth30` 1.26 and 1.44) with "close to 1 for the peer-relative wall, clearly above 1 for the classic definition, on the hill segments checked": notebook 02 §5.3 and conclusion, test report §4.1, protocol §4.5, feasibility report. |
+| I1 | Resolved (disclosed deviation) | Resolved | — |
+| I2 | Resolved | Resolved | — |
+| I3 | Partially resolved | **Resolved** | Real-tag binding tested for the three manifests (parametrised, tags required); synthetic binding test for the robustness and D37 layers; a failing upstream guard stops the downstream ones (tested). Inventory derived from the scoring entry point: not done (the tagged list stays authoritative). |
+| I4 | Partially resolved | **Resolved** | Notebook 01 now describes the folds as they are: whole editions held out as target rows, history built before the folds (a limit; effect probably small on the choice of settings; none on the test years); glossary entry corrected. |
+| I5 | Partially resolved | **Resolved** | Attribution written as whole-pipeline comparisons: "a model using only the runner's own splits up to 20 km, sex and age performs about as well as the full model (post-hoc ablation)" and "adding history features improves ranking by …" (README, model card, test report, notebook 02). |
+| I6 | Resolved | Resolved | — |
+| I7 | Partially resolved | **Resolved in the public documents** | Race calibration limited to the comparison made (each race against the overall test level; M2 and M2-H after Platt; 25 test editions); no claim that recalibration would fix it; heat statements give model, label and editions. The remaining phrases flagged by the review are in the author's writing notes. |
+| I8 | Partially resolved | **Resolved in the public documents** | F5 note: the pooled distribution is unimodal at the available resolution; the mixture fits neither establish nor rule out latent populations; `wall_v2` described with its actual baseline (the runner's own early relative pace) and onset window (25–40 km). |
+| I9 | Partially resolved | **Resolved in the public documents** | Post-hoc status next to the D37 and D34 claims of notebook 02; D32 frozen-threshold captures next to the D33 summary in the model card lead; notebook 02 lead now calls section 6 "exploratory analyses of the plan". |
+| I10 | Partially resolved | **Resolved** | See B-3 below. |
+| M1 | Resolved | Resolved | — |
+| M2 | Partially resolved | **Resolved** | README status, notebook 00 glossary and notebook 02 §8.5 use "one frozen evaluation, replayed for determinism". |
+| M3 | Resolved | Resolved | — |
+| M4 | Partially resolved | **Partially resolved** | Checker limits documented; an explicit schema of the public outputs and the visual review of figures remain to be done before publication (README, "Before publishing"). |
+
+**New findings of the second review**
+
+| Finding | Response | Action |
+|---|---|---|
+| **B-1** Live interpretation remains. | **Accepted.** | As B1 above. |
+| **B-2** Hill claim contradicts the Boston ratio. | **Accepted.** | As B4 above. |
+| **B-3** Fresh-clone recipe cannot execute its freezes. | **Accepted.** | Verification mode: `--verify` on the chains / `WALL_VERIFY=1` (no tag, no commit, no push; guard reports a differing retrained manifest instead of refusing, still requires the published tags and local hashes; tested); `python -m wall.verify` compares the retrained model hashes with the manifests at the three tags and every public output (tables, reports, notebook text outputs) with the committed version. README rewritten: disposable clone, PowerShell and POSIX commands, `python -m wall.feasibility` added, `wall.determinism` restricted to the primary tables, final regeneration of the three reports after D36 and D37, then `wall.verify`. |
+| **I-1** D37 has become a feature attribution claim. | **Accepted.** | As I5 above; P2b: "the difference between the two H2 gains was not tested". |
+| **I-2** Race and age summaries overstate the calibration comparisons. | **Accepted.** | As B2 and I7 above. |
+| **I-3** Two tag bindings unexercised by the tests. | **Accepted.** | As I3 above. |
+| **I-4** Notebook 01 still promises isolated folds. | **Accepted.** | As I4 above. |
+| **I-5** Same-date ties in the history. | **Accepted, measured.** | On the 784,267 main test runners, a stable outcome-independent tie rule changes at least one history feature for 95 runners (0.012 %): counts 67, previous finish 65, best finish 28, over-ambition 28, previous walls < 10 (suppressed), eligibility 0. Below 0.1 %: documented in the protocol log, frozen models not rescored (`wall.history_ties`, `outputs/tables/history_ties_test.csv`; the stable rule is an option of `history_features`, unused by the frozen models). |
+| **M-1** Label definition and mixture inference. | **Accepted.** | F5 note and notebook 00 as I8; protocol tagline no longer says "after 30 km" for `wall_v2`. |
+| **M-2** Standalone analysis status. | **Accepted.** | As I9 above. |
+| **M-3** Numerical wording. | **Accepted.** | Notebook 01: prevalence described as the chance benchmark of PR-AUC; M3 crossings "a share of 0.000004, consistent with a single runner before sorting"; LORO "by less with M2 (0.28 vs 0.30)". The other phrases cited are in the author's writing notes. |
+| **M-4** Checksum source and replay terminology. | **Accepted.** | README and run metadata say that the nine `core/` files are in the release's `SHA256SUMS.txt` and the two `person_ids/` files are not; the determinism check is described as hashing the tables and comparing prediction files as frames. |
