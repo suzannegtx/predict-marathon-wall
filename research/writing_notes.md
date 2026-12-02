@@ -110,14 +110,14 @@ Separate freeze (tag `p06-robustness-frozen`), single evaluation run twice with 
 
 A fresh Claude Code session reproduced the four confirmatory comparisons, their bootstrap intervals and the D33 captures from the saved predictions. The main conclusion holds. Wording rules that follow:
 
-- **Retrospective, not live.** The main models use field-context features computed on the whole field's 20 km splits, part of which arrive after the runner concerned. Present results as a retrospective analysis; the real-time-compatible estimate is R3 (without field-context features), which gives the same conclusion for H1 (0.122 / 0.043).
-- **Attribution.** H1 and H2 compare full models. The post-hoc ablation D37c shows that most of the H1 gain comes from the runner's own splits used with sex and age: a reduced M1 (paces 0–20 km, drift, CV, t20, sex, age) beats B1 by +0.139 [0.117; 0.162] for `wall_smyth30` and +0.039 [0.032; 0.048] for `wall_v2`; the other features (field rank, field drift, goal gap, temperature, race) add −0.020 [−0.046; 0.020] and +0.006 [0.002; 0.008]. Wording: "most of the signal is in the runner's own first 20 km, combined with sex and age (post-hoc ablation)"; elsewhere "the information available at 20 km".
-- **Hills.** Write "on the hill segments checked, peer-relative wall onsets are not over-represented", not "peer normalisation eliminates the effect of hills".
+- **Retrospective, not live (tightened after the second review).** Every model is evaluated on runners who finished, a population known only after the race, so no variant is a live prediction. The main models also use field-context features computed on the whole field's 20 km splits. Write "using information recorded up to 20 km, evaluated retrospectively on finishers". R3 and D37b only show that the conclusions do not depend on the field-context features; never present them as "real-time" or "live" results.
+- **Attribution.** H1 and H2 compare full models. The post-hoc ablation D37c shows that most of the H1 gain comes from the runner's own splits used with sex and age: a reduced M1 (paces 0–20 km, drift, CV, t20, sex, age) beats B1 by +0.139 [0.117; 0.162] for `wall_smyth30` and +0.039 [0.032; 0.048] for `wall_v2`; the other features (field rank, field drift, goal gap, temperature, race) add −0.020 [−0.046; 0.020] and +0.006 [0.002; 0.008]. Wording (tightened after the second review, which notes that D37 compares whole pipelines): "a model using only the runner's own splits up to 20 km, sex and age performs about as well as the full model (post-hoc ablation)"; never "the splits alone explain X %". Same for history: "adding history features improves ranking by …", not "history accounts for …".
+- **Hills (tightened after the second review).** Give the numbers, not a claim of absence: on Boston 30–35, the ratio of wall onsets vs flat courses is 0.98 (training) and 1.03 (test) for `wall_v2`, against 1.26 and 1.44 for `wall_smyth30`. Write "close to 1 for the peer-relative wall, clearly above 1 for the classic definition, on the hill segments checked".
 - **Heat.** The training-period neutralisation does not replicate on test (ρ = 0.58 for `wall_v2`).
 - **p-values.** Report "0 of 2,000 resamples gave a non-positive difference" rather than "p < 0.001".
 - **D33.** "Share of walls detected when 10 % of runners are flagged", always labelled post hoc; same for D34 and D36 wherever they appear.
 - **Prior use of test rows.** Feasibility built test labels and computed test prevalences (as planned, D27); model scores on test were computed only after the freeze. Disclose it plainly.
-- **Calibration claims** name the model, label and editions concerned.
+- **Calibration claims** name the model, label and editions concerned. For age, always give the two numbers together: 18 of 32 cells fail the plan's rule; 0 of 32 exceed the post-hoc relative thresholds.
 
 **Post-hoc checks after the review (D37, tag `p06-posthoc-frozen`, single evaluation run twice).**
 - H2 without 2020 results in the history: +0.028 [0.018; 0.043] and +0.025 [0.021; 0.030] (main 0.028 / 0.024). 82 test runners lose their history. H2 holds.
@@ -128,7 +128,7 @@ A fresh Claude Code session reproduced the four confirmatory comparisons, their 
 
 - "The wall doesn't exist — at least not the way you think" (continuum).
 - "Half of what we call the wall is the hill" (Heartbreak Hill: 19 % → 4 % after peer normalisation on training editions; the hill check V2 is replicated on test, D34).
-- "Can you see it coming at 20 km?" (H1, H2): the flagged 10 % contain about a third of the peer-relative walls (D33, post hoc); most of the signal is in the runner's own first 20 km, with sex and age (D37c, post hoc).
+- "Can you see it coming at 20 km?" (H1, H2): the flagged 10 % contain about a third of the peer-relative walls (D33, post hoc); a model using only the runner's own splits, sex and age does about as well as the full model (D37c, post hoc).
 - "Models learn the heat they have seen, not beyond" (H4a: calibration stable within the training range, about 2× too many predicted walls on hotter editions).
 - "Two definitions, two behaviours over time": the peer-relative wall stays calibrated on later years, the classic one does not.
 - Behind the scenes: frozen plan, leakage guard, permuted-label test.
