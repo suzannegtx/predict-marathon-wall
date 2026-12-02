@@ -42,3 +42,4 @@ models/posthoc/*
 !models/posthoc/manifest.json
 # run control, logs and per-task results of background jobs
 outputs/run/
+outputs/figures_review/

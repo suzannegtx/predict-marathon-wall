@@ -60,8 +60,11 @@ What it **cannot prove**:
 - that every displayed cell has at least 10 runners: suppression is applied when the aggregate tables are written,
   not re-checked by `check_notebook`.
 
-Hence a visual check of the exported figures and a read-through of the published text before any publication
-(README, "Before publishing").
+Hence a visual check of the exported figures (`python scripts/export_figures.py`) and a read-through of the
+published text before any publication (README, "Before publishing"). The published tables themselves follow an
+explicit schema, `research/public_outputs_schema.md`: every table, its columns, their meaning, the unit of
+aggregation and the smallest count. `tests/test_public_schema.py` fails on an unlisted table, an undeclared column
+or a count of 1 to 9 runners.
 
 To reproduce, download the release from the DOI above, set the paths in `config/paths.yaml`
 (template `config/paths.example.yaml`) and follow `README.md`.
