@@ -1,6 +1,7 @@
 # F1 — Data and cleaning
 
-Status: ✅ pass (core reproduced exactly). Extension: size reported, scope decision pending (checkpoint 1).
+Status: ✅ pass (core reproduced exactly). Extension: size reported; scope decided by D20 (main analyses on the
+9 core races; non-core editions of the test period for a secondary external validation).
 Date: 2026-11-29. Data: Pace Notes release `pace-notes-marathon-half-20261113-1113` (A. Kam), CC BY 4.0,
 DOI 10.6084/m9.figshare.34858428.v3.
 
@@ -86,7 +87,7 @@ Quality of the non-core pacing rows compared with the core pacing rows (pooled s
 Timing basis of non-core pacing editions: 51 published, 3 chip_verified, 7 inconclusive, 4 gun_suspected
 (core: 105 published, 13 chip_verified).
 
-## Points for the scope decision
+## Points for the scope decision (decided: D20)
 
 1. The extension adds races mainly for leave-one-race-out; most of the gain is in a few European
    races. Their viability as held-out races (≥ 100 positives) is checked in F8 on training editions only.

@@ -84,8 +84,8 @@ cleaning rules in [`DATA_CARD.md`](DATA_CARD.md).
 |---|---|---|
 | ≤ 2019 | Training | Editions of 9 large city marathons (Amsterdam, Berlin, Boston, Chicago, Eindhoven, Hamburg, Marine Corps, New York, Rotterdam) |
 | 2021–2022 | Validation: Platt recalibration, flag thresholds, leakage alarm | — |
-| 2023–2026 | **Test, used once** | 25 editions of 8 races, **784,267 finishers** (New York 2026 left out of the main test: no start temperature) |
-| 2023–2026 | External validation | 18 editions of 11 other races, 315,356 finishers (models without age and race) |
+| 2023–2026 | **Test, used once** | 25 editions of 8 races, **784,267 race results** (New York 2026 left out of the main test: no start temperature) |
+| 2023–2026 | External validation | 18 editions of 11 other races, 315,356 race results (models without age and race) |
 
 - **Population: finishers only.** The release has almost no non-finishers, so a collapse that ended in a
   withdrawal is never observed. Every risk here is the risk of a late collapse *among runners who finish*.

@@ -44,8 +44,8 @@ check D37b, which drop these two inputs, only show that the conclusions do not d
 
 **The data.** Results with 5 km split times from the Pace Notes public release (A. Kam, licence CC BY 4.0,
 DOI [10.6084/m9.figshare.34858428.v3](https://doi.org/10.6084/m9.figshare.34858428.v3)). The **test years** are
-2023–2026: 25 editions of eight large city marathons, **784,267 finishers** (New York 2026 is left out because its
-start temperature is missing). We also check the models on **18 editions of 11 other races** (315,356 finishers).
+2023–2026: 25 editions of eight large city marathons, **784,267 race results** (New York 2026 is left out because its
+start temperature is missing). We also check the models on **18 editions of 11 other races** (315,356 race results).
 
 **What you will see.**
 1. The test set, and the rules of this single evaluation.
@@ -132,9 +132,9 @@ counts["Runners"] = counts["Runners"].map({"all": "all test runners", "history":
 counts
 """)
 md(r"""
-> **What this shows.** 24.7 % of the 784,267 test finishers hit the Smyth wall and 4.0 % the stricter `wall_v2`.
+> **What this shows.** 24.7 % of the 784,267 test race results hit the Smyth wall and 4.0 % the stricter `wall_v2`.
 > The Smyth rate is **lower than in the training years (31.4 %) and in validation (31.8 %)**; the `wall_v2` rate is
-> the same as before (3.9–4.0 %). One test runner in three (261,100) has an earlier marathon in the data. These
+> the same as before (3.9–4.0 %). One test race result in three (261,100) has an earlier marathon of the same person in the data. These
 > are finishers only: runners who collapsed and dropped out are not in the data, so these rates are not the
 > rate of the wall among starters.
 """)
@@ -336,7 +336,7 @@ for ax, lab in zip(axes, ["wall_smyth30", "wall_v2"]):
     ax.set_xlim(0, hi); ax.set_ylim(0, hi)
     ax.set_xlabel("Predicted risk, mean of the group (%)"); ax.set_ylabel("Observed share hitting the wall (%)")
     ax.set_title(LABEL_NAME[lab], fontsize=10); ax.legend(fontsize=8)
-fig.suptitle("Calibration on the test years 2023–2026 (each point: one tenth of the 784,267 finishers)", fontsize=11)
+fig.suptitle("Calibration on the test years 2023–2026 (each point: one tenth of the 784,267 race results)", fontsize=11)
 fig.tight_layout()
 """)
 md("We list the calibration summaries of the main models on all test runners.")
@@ -962,7 +962,7 @@ summary(ph, conf)
 """)
 md(r"""
 > **What this shows.** (a) **Without the 2020 results, H2 is unchanged**: +0.028 (95 % CI 0.018 to 0.043) for
-> `wall_smyth30` and +0.025 (0.021 to 0.030) for `wall_v2`; 82 test runners lose their history (post hoc, D37a).
+> `wall_smyth30` and +0.025 (0.021 to 0.030) for `wall_v2`; 82 test race results lose their history (post hoc, D37a).
 > (b) **Without the whole-field inputs, adding history features still improves ranking**: +0.048 (0.036 to 0.053)
 > and +0.027 (0.023 to 0.031) (post hoc, D37b). Both pipelines without field context rank the Smyth wall better
 > than the main ones on these runners (PR-AUC 0.513 and 0.464, against 0.477 and 0.449), so the larger gap there
@@ -1035,6 +1035,7 @@ md(r"""
 | Term | Meaning |
 |---|---|
 | **Edition** | One race in one year (e.g. Berlin 2025). |
+| **Race result** | One finisher in one edition. A count over several editions counts race results, not people: one person who finished several editions counts once per edition (D38). |
 | **Training / validation / test** | Years used to fit and tune the models (≤ 2019, tuning by GroupKFold over editions), to recalibrate them, set thresholds and check for leakage (2021–2022), and to judge them in one frozen evaluation, replayed once for determinism (2023–2026). |
 | **Frozen model** | A model whose files and settings were fixed and fingerprinted before the test years were opened. |
 | **Prevalence** | Share of runners who hit the wall. |

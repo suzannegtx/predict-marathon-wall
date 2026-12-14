@@ -22,7 +22,7 @@ Course facts used for one validity check (V2 course list) come from public cours
 | Sample | Definition | Size |
 |--------|------------|------|
 | Core finishers | 9 races (Amsterdam, Berlin, Boston, Chicago, Eindhoven, Hamburg, Marine Corps, New York, Rotterdam), 131 editions | 3,425,343 rows |
-| Pacing sample | Core editions with ≥ 90 % of rows having all 8 splits (D16); rows with all splits | 118 editions, 3,131,735 runners |
+| Pacing sample | Core editions with ≥ 90 % of rows having all 8 splits (D16); rows with all splits | 118 editions, 3,131,735 race results |
 | External validation | Non-core editions 2023–2026, D16, verified timing basis | 18 editions, 11 races |
 
 Periods: training ≤ 2019, validation 2021–2022, test 2023–2026 (`config/splits.yaml`).
@@ -35,6 +35,10 @@ New York 2026 has no start temperature; person links cover only marathons presen
 - **Aggregated tables and figures only** (`outputs/`, `research/`): counts, prevalences, quantiles and
   test statistics by race, period, sex, decile or edition. Cells with fewer than 10 runners are suppressed.
 - Code, configuration and documentation.
+
+**Counting convention (D38).** A count pooled over several editions counts **race results** (one finisher in
+one edition), not people: a person who finished several editions counts once per edition. Some tables and the
+frozen analysis plan (§9) name such counts "runners"; they are left unchanged and read as race results.
 
 ## What it does not contain
 

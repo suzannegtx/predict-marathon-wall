@@ -61,7 +61,7 @@ computed on validation or test editions, and no label parameter was fitted outsi
 ## Decisions taken during the feasibility study
 
 D14–D20 (checkpoint 1), D21 (D13 lifted; guard clarified), D22 (non-finishers), D23 (`wall_felt30`
-descriptive), D24 (missing sex, **proposed, not applied**), D25 (δ = 0.25), D26 (strictly earlier history),
+descriptive), D24 (missing sex; adopted at the plan freeze, extended to sex X by D29), D25 (δ = 0.25), D26 (strictly earlier history),
 D27 (test prevalence shift). Label parameters frozen 2026-11-29 (commit "Freeze labels").
 
 ## Open points for the frozen analysis plan (`p06-analysis-plan-v1`)

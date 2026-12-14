@@ -55,10 +55,10 @@ Strict sample = `pace_ok_full` in every period (P01 D22). Full table: `outputs/t
 - As in training, no validation or test edition is flagged for the pacing sample (|gap| ≤ 0.93 min,
   KS ≤ 0.016): the selection pattern is stable across periods.
 - **Missing sex is a test-period issue.** Pacing-sample rows with missing sex: 28 in training (of 1,998,044),
-  about 100 in validation (of 279,278; exact total suppressed, D38), 9,221 in test (of 854,413; 1.1 %). In 14 of 18 test editions where the
-  comparison is computed, runners without sex differ by more than 5 min in median finish time (mostly
-  slower). Consequences: sex-specific statistics exclude them, and the cold-start models need an explicit
-  rule for missing sex (to decide before the analysis-plan freeze; sex is never inferred from names).
+  about 100 in validation (of 279,278; exact total suppressed, D38), 9,221 in test (of 854,413; 1.1 %). In 14
+  of 18 test editions where the comparison is computed, runners without sex differ by more than 5 min in median
+  finish time (mostly slower). Consequences: sex-specific statistics exclude them, and the cold-start models
+  need an explicit rule for missing sex: D24, below (sex is never inferred from names).
 
 ## Missing published sex by test edition (added at checkpoint 3)
 
@@ -84,13 +84,16 @@ editions hold 8,502 rows (92.2 %); the other 23 test editions hold the rest, non
 (Chicago 2024 is already a known P01 data question: blank sex.) Validation: Chicago 2022 has 83, New York
 2022 has 11; training: 28 rows in total.
 
-### Proposed decision D24 (to validate at the analysis-plan freeze, not applied)
+### Decision D24 (adopted at the analysis-plan freeze, corrected by D29)
 
-> **D24 — Missing published sex.** Main analyses: rows without published sex are excluded in every period
-> (training, validation, test, external), as in Project 01; sex is never inferred. Robustness: a model
-> without the sex feature, fitted on the same training rows, evaluated on every row including those without
-> sex, and compared with the main model on the rows with sex. The concentration of missing sex in Berlin 2024,
-> Chicago 2024 and Berlin 2025 (8,502 of 9,221 test rows) is reported with the test results.
+Proposed here at checkpoint 3 for missing sex only; adopted at the freeze of analysis plan v1 (§2) and extended
+to sex X by D29 (C4) before the tag. Rule applied (protocol decision log):
+
+> **D24 — Missing published sex.** Main analyses exclude rows without published M/F sex (missing or X) in every
+> period (training, validation, test, external): 10,006 test rows (9,221 missing, 785 X), 85.0 % of them (8,502)
+> in Berlin 2024, Chicago 2024 and Berlin 2025; sex is never inferred. Robustness: a cold-start model without
+> the sex feature, fitted on the same training rows, evaluated on all rows (R1). The concentration in the three
+> editions is reported with the test results.
 
 Reason: excluding 1.1 % of test rows is small overall, but these rows differ (median finish gap > 5 min in
 14 of 18 test editions where computable) and are concentrated in 3 editions (4–6 % of their rows), so

@@ -4,7 +4,7 @@
 *Using information recorded up to 20 km, evaluated retrospectively on finishers, can we rank who will collapse late in the race?*
 
 Status: v1.0 — feasibility study complete (F1–F15, GO); labels frozen (D25); analysis plan v1 adopted (D28), frozen by the git tag `p06-analysis-plan-v1`; D13 lifted (D21); non-finishers dropped (D22)
-Last update: 2026-11-30
+Last update: 2026-12-14
 Language of publication: English
 
 ---

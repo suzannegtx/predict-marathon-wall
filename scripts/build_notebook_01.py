@@ -39,7 +39,7 @@ are sound. This one shows the models we trained and how they behave on years the
 **The data.** Results with 5 km split times of nine large marathons from the Pace Notes public release
 (A. Kam, licence CC BY 4.0, DOI [10.6084/m9.figshare.34858428.v3](https://doi.org/10.6084/m9.figshare.34858428.v3)).
 The models were **trained on races up to 2019** and are **checked here on the 2021 and 2022 editions** (the
-*validation* years: 14 editions, 279,117 runners). The 2023–2026 editions, the *test* years, are still locked:
+*validation* years: 14 editions, 279,117 race results). The 2023–2026 editions, the *test* years, are still locked:
 they will be opened after the models are frozen, in one frozen evaluation replayed once for determinism, in a
 separate notebook.
 
@@ -143,8 +143,8 @@ counts["Runners"] = counts["Runners"].map({"all": "all validation runners",
 counts
 """)
 md(r"""
-> **What this shows.** The validation years hold 279,117 runners. 31.8 % hit the Smyth wall and 3.9 % the stricter
-> `wall_v2`, close to the training rates (31.4 % and 3.9 %). 91,401 runners (33 %) have an earlier marathon
+> **What this shows.** The validation years hold 279,117 race results. 31.8 % hit the Smyth wall and 3.9 % the stricter
+> `wall_v2`, close to the training rates (31.4 % and 3.9 %). 91,401 of them (33 %) have an earlier marathon
 > linked to them in the data, which is what the "history" models need. These are finishers only: runners who
 > collapsed and dropped out are not in the data.
 """)
@@ -292,7 +292,7 @@ for i, lab in enumerate(["wall_smyth30", "wall_v2"]):
                    ylabel="True-positive rate (= recall)", xlim=(0, 1), ylim=(0, 1))
     axes[i, 0].legend(loc="upper right", fontsize=8)
 axes[0, 1].legend(loc="lower right", fontsize=8)
-fig.suptitle("Ranking finishers using information up to 20 km — validation editions 2021–2022 (279,117 finishers)",
+fig.suptitle("Ranking finishers using information up to 20 km — validation editions 2021–2022 (279,117 race results)",
              fontsize=11)
 fig.tight_layout()
 """)
@@ -317,7 +317,7 @@ md(r"""
 md(r"""
 ### The same comparison for runners with a marathon history
 
-**What we do.** For the 91,401 validation runners with an earlier linked marathon, we compare the cold-start
+**What we do.** For the 91,401 validation race results with an earlier linked marathon, we compare the cold-start
 models (M1, M2: dashed) with the models that also know the runner's past (M1-H, M2-H: solid).
 
 **Why.** This previews H2: does history improve the prediction for the same runners?
@@ -336,7 +336,7 @@ for ax, lab in zip(axes, ["wall_smyth30", "wall_v2"]):
     ax.set(title=LABEL_NAME[lab], xlabel="Recall (share of walls found)", ylabel="Precision", xlim=(0, 1),
            ylim=(0, 1 if lab == "wall_smyth30" else 0.55))
     ax.legend(loc="upper right", fontsize=8)
-fig.suptitle("Precision–recall with and without history — validation finishers with an earlier marathon (91,401)",
+fig.suptitle("Precision–recall with and without history — validation finishers with an earlier marathon (91,401 race results)",
              fontsize=11)
 fig.tight_layout()
 """)
@@ -499,7 +499,7 @@ table("validation_m3").rename(columns={"tau": "Quantile level τ", "n": "Runners
 md(r"""
 > **What this shows.** The predicted levels hold on new years: 53 % of runners stay below the predicted median
 > (target 50 %), and 94.5 % stay below the 95 % level. Crossing quantiles (a 90 % level below the 75 % level) are almost absent: a share of
-> 0.000004 of the 279,117 runners, consistent with a single runner before sorting. M3 describes a range of plausible slowdowns for comparable runners, not one runner's fate.
+> 0.000004 of the 279,117 race results, consistent with a single runner before sorting. M3 describes a range of plausible slowdowns for comparable runners, not one runner's fate.
 """)
 
 # ------------------------------------------------------------------ 8. LORO
@@ -618,6 +618,7 @@ md(r"""
 | Term | Meaning |
 |---|---|
 | **Edition** | One race in one year (e.g. Chicago 2021). The unit used to split the data. |
+| **Race result** | One finisher in one edition. A count over several editions counts race results, not people: one person who finished several editions counts once per edition (D38). |
 | **Training / validation / test** | Years used to fit and tune the models (≤ 2019, tuning by GroupKFold over editions), to recalibrate them, set thresholds and check for leakage (2021–2022), and to judge them in one frozen evaluation, replayed once for determinism (2023–2026). |
 | **GroupKFold** | Cross-validation where whole editions are held out together as target rows, so a model is never scored on the runners of an edition it was fitted on (earlier outcomes from a held-out edition can still enter the history variables of the fitting fold). |
 | **Data leakage** | Using, by mistake, information not available at prediction time (here, anything after 20 km). |

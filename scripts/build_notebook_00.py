@@ -114,7 +114,7 @@ f1
 
 md(r"""
 > **What this shows.** The copied pipeline reproduces Project 01 exactly: 3,425,343 rows and 131 editions, with
-> all 83 columns identical row by row (feasibility note `F1_data_cleaning.md`). 118 editions keep 3,131,735 runners
+> all 83 columns identical row by row (feasibility note `F1_data_cleaning.md`). 118 editions keep 3,131,735 race results
 > with all eight splits. **What it does not show:** that the source data are free of errors — only that both
 > projects clean them in the same way.
 """)
@@ -148,8 +148,8 @@ s9
 """)
 
 md(r"""
-> **What this shows.** Close to 2.0 million training runners in 78 editions, 279,117 validation runners and
-> 784,267 test runners. The number of walls is shown only where the plan allows it (training and validation).
+> **What this shows.** Close to 2.0 million training race results in 78 editions, 279,117 validation race results
+> and 784,267 test race results (a person who finished several editions counts once per edition). The number of walls is shown only where the plan allows it (training and validation).
 > **Limit:** the model sample counts only runners who **finished** with all splits recorded; runners who stopped
 > after 20 km are not in the data (check F2), so every result is about finishers.
 """)
@@ -665,6 +665,7 @@ md(r"""
 | Term | Meaning |
 |---|---|
 | **Edition** | One race in one year (e.g. Chicago 2017). The unit used to split the data. |
+| **Race result** | One finisher in one edition. A count over several editions counts race results, not people: one person who finished several editions counts once per edition (D38). |
 | **Split time** | The time recorded at 5, 10, …, 40 km. |
 | **Base pace** | The runner's average pace between 5 and 20 km. |
 | **`wall_smyth30`** | At least 5 km after 30 km run ≥ 25 % slower than the base pace (Smyth, 2021). |

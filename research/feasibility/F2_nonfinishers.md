@@ -1,6 +1,7 @@
 # F2 — Non-finishers
 
-Status: ❌ for sub-study B (too few non-finisher rows); design decision pending (checkpoint 2).
+Status: ❌ for sub-study B (too few non-finisher rows); decided by D22: sub-studies B, B′ and the bound-based
+fallback dropped, all analyses conditional on finishing.
 Date: 2026-11-29. Data: Pace Notes release `pace-notes-marathon-half-20261113-1113` (A. Kam), CC BY 4.0.
 D13 exception (a): counts per edition allowed; no pacing metric of non-finishers. Cells < 10 suppressed.
 
