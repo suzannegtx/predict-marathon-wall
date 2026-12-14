@@ -76,7 +76,7 @@ Separate freeze (tag `p06-robustness-frozen`), one frozen evaluation replayed fo
 
 ## Post-hoc checks after the first review (D37, tag `p06-posthoc-frozen`)
 
-- H2 without 2020 results in the history: +0.028 [0.018; 0.043] and +0.025 [0.021; 0.030] (main 0.028 / 0.024); 82 test finishers lose their history. H2 holds under the strict exclusion.
+- H2 without 2020 results in the history: +0.028 [0.018; 0.043] and +0.025 [0.021; 0.030] (main 0.028 / 0.024); 82 test race results lose their history. H2 holds under the strict exclusion.
 - H2 without field-context features: +0.048 [0.036; 0.053] and +0.027 [0.023; 0.031]. Shows only that the H2 conclusion does not depend on those two inputs; not a live result. Without them, both models rank the Smyth wall better than the main ones on these finishers, so the larger gap is not a gain of history alone; the difference between the two H2 gains was not tested.
 - **Ablation (whole-pipeline comparison):** a model using only the runner's own splits up to 20 km (paces, drift, CV, t20), sex and age beats B1 by +0.139 [0.117; 0.162] (`wall_smyth30`) and +0.039 [0.032; 0.048] (`wall_v2`); the other inputs change PR-AUC by −0.020 [−0.046; 0.020] and +0.006 [0.002; 0.008]. Wording: "a model using only the runner's own splits up to 20 km, sex and age performs about as well as the full model (post-hoc ablation)"; never "the splits alone explain X %".
 
@@ -88,10 +88,10 @@ Separate freeze (tag `p06-robustness-frozen`), one frozen evaluation replayed fo
 
 ## Limitations (to list with every result)
 
-- Retrospective and conditional on finishing: 22 core non-finishers with a 20 km split, no starter counts (D22). Collapses ending in a withdrawal are not observed; a live use would need an evaluation among starters, on data available at the scoring time.
+- Retrospective and conditional on finishing: 22 core non-finisher rows with a 20 km split, no starter counts (D22). Collapses ending in a withdrawal are not observed; a live use would need an evaluation among starters, on data available at the scoring time.
 - Field-context features use the whole field's first 20 km.
 - 5 km resolution: onset and abruptness measured coarsely. Pace-based proxy: a slowdown may be an injury, a stop or deliberate easing.
-- History covers only marathons in the release (24–33 % of finishers have one; Dutch races 7–12 % in test). History built before the cross-validation folds (affects the choice of settings at most, not the test). Same-date ties change a history feature for 95 test finishers (0.012 %).
+- History covers only marathons in the release (24–33 % of finishers have one; Dutch races 7–12 % in test). History built before the cross-validation folds (affects the choice of settings at most, not the test). Same-date ties change a history feature for 95 test race results (0.012 %).
 - `wall_smyth30` prevalence lower in test (24.9 % vs 31.4 % in training, D27). Feasibility read test rows for data checks, labels and counts; model scores on test were computed only after the freeze.
 - Missing sex concentrated in three test editions (D24); New York 2026 excluded from the main test (no temperature); Marine Corps has no test edition.
 - Nine large city marathons; external validation covers 18 editions of 11 other races (2023–2026), without age.
