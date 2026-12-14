@@ -184,7 +184,11 @@ output tracked at the reference commit (`HEAD` by default: the published state o
 line endings, notebooks on the text and HTML outputs of their code cells. Run times differ on every replay: the
 timing file `outputs/tables/training_wallclock.json` is checked for its structure only, and timing columns
 (`seconds`, `fit_seconds`, `compute_seconds`, ...) and the wall-clock sentence of the validation report are left
-out of the comparison. `outputs/run_metadata/` (times and machine of the original runs) is not compared. The
+out of the comparison. `outputs/run_metadata/` (times and machine of the original runs) is not compared. Two kinds
+of check are kept apart: the replay reproduces the original analyses, and the public files are the masked versions
+of D38, so the comparison is made with the published (masked) tables; `outputs/tables/posthoc_determinism.json`
+lists the fingerprints of these published tables and keeps those of the original runs under `pre_d38`, the only
+key `wall.verify` leaves out (D40). The
 report is written to `data/verify/verify_report.json`; the command exits with an error if a public output
 differs or is missing.
 

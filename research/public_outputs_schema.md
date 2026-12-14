@@ -475,7 +475,7 @@ Statuses: tables `f*`, `ext_*`, `plan_*` = feasibility (Phase 0, training editio
 - **Content:** D37: hashes of the two evaluation runs.
 - **Unit of aggregation:** table.
 - **Smallest count:** no runner count.
-- **Columns:** `tables`, `identical_tables`, `files_only_in_rerun`, `predictions_identical`, `all_identical`, `files`
+- **Columns:** `tables`, `identical_tables`, `files_only_in_rerun`, `predictions_identical`, `all_identical`, `files`, `pre_d38`
 
 ### `outputs/tables/posthoc_test_comparisons.csv`
 
@@ -1100,6 +1100,7 @@ Statuses: tables `f*`, `ext_*`, `plan_*` = feasibility (Phase 0, training editio
 | `pr_model` | PR-AUC of the model |
 | `pr_over_prevalence` | PR-AUC / prevalence |
 | `pr_reference` | PR-AUC of the reference |
+| `pre_d38` | Original-run fingerprints before the D38 masking, kept for the record (D40) |
 | `precision` | Share of walls among the flagged |
 | `precision_flagged` | Share of flagged runners who hit the wall |
 | `predictions_identical` | Prediction files equal as frames |

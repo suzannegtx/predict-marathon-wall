@@ -290,7 +290,7 @@ COLUMNS: dict[str, str] = {
     "features": "Feature set", "lgb_": "",
     # determinism and run metadata (JSON keys)
     "tables": "Number of tables compared", "identical_tables": "Tables with identical SHA-256", "files_only_in_rerun": "Tables only in the second run",
-    "predictions_identical": "Prediction files equal as frames", "all_identical": "Everything identical", "files": "Table, SHA-256 and identity per file",
+    "predictions_identical": "Prediction files equal as frames", "all_identical": "Everything identical", "files": "Table, SHA-256 and identity per file", "pre_d38": "Original-run fingerprints before the D38 masking, kept for the record (D40)",
     "computation": "Computation described", "git": "Tag, commit, date, manifest hash and code commits", "inputs": "Release files read and their SHA-256",
     "environment": "Python, platform, CPU, threads, RAM and package versions per run", "timeline": "Start and end times (Chicago)",
     "outputs": "Tables with their SHA-256", "notes": "Notes on the run",

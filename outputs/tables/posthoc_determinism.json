@@ -14,13 +14,33 @@
   },
   {
    "file": "posthoc_test_metrics.csv",
-   "sha256": "b4eb6fcab6d5d88292ff4d54df7b861c4a6abb9c5da6d55e6ca13c3e9e6ae8b8",
+   "sha256": "c4c0649b59acfbfdaac9c5cfabbd543e69bc038eb753ae27a4ec117260ddf4f0",
    "identical": true
   },
   {
    "file": "posthoc_test_populations.csv",
-   "sha256": "81c91245847a146c9259b6b125165c220a5310804ca6478a79b4a03148e285f5",
+   "sha256": "309f423bd583412f03d850518d56989c27cf344f74d2d308af3df18b20adf047",
    "identical": true
   }
- ]
+ ],
+ "pre_d38": {
+  "note": "Fingerprints of the original evaluation runs (2026-12-01), before the D38 masking of small counts in posthoc_test_metrics.csv and posthoc_test_populations.csv. Kept for the record (D39, D40); a replay reproduces the published, masked tables listed under files.",
+  "files": [
+   {
+    "file": "posthoc_test_comparisons.csv",
+    "sha256": "ff6f2677f93728993ca20e4a62e861d7c164459c2a531bbc39c02198e03471a5",
+    "identical": true
+   },
+   {
+    "file": "posthoc_test_metrics.csv",
+    "sha256": "b4eb6fcab6d5d88292ff4d54df7b861c4a6abb9c5da6d55e6ca13c3e9e6ae8b8",
+    "identical": true
+   },
+   {
+    "file": "posthoc_test_populations.csv",
+    "sha256": "81c91245847a146c9259b6b125165c220a5310804ca6478a79b4a03148e285f5",
+    "identical": true
+   }
+  ]
+ }
 }

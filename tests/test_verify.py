@@ -146,3 +146,32 @@ def test_commit_does_not_push_by_default(monkeypatch, tmp_path):
     monkeypatch.setattr(RR.RB, "cache_dir", lambda: tmp_path)
     out = RR.commit(["x"], "msg", logging.getLogger("t"))
     assert "push" not in calls and calls[:2] == ["add", "commit"] and out["pushed"] is False
+
+
+def test_historical_keys_are_not_compared():
+    """D40: the post-hoc determinism record keeps the original-run fingerprints under `pre_d38`; a replay writes
+    only the fingerprints of the masked tables it produces, and must still match."""
+    rel = "outputs/tables/posthoc_determinism.json"
+    published = {"all_identical": True, "files": [{"file": "t.csv", "sha256": "masked"}],
+                 "pre_d38": {"note": "original run", "files": [{"file": "t.csv", "sha256": "original"}]}}
+    replay = {"all_identical": True, "files": [{"file": "t.csv", "sha256": "masked"}]}
+    dump = lambda d: json.dumps(d).encode()
+    assert V.compare(rel, dump(published), dump(replay)) == "identical apart from historical keys"
+    replay["files"][0]["sha256"] = "original"
+    assert V.compare(rel, dump(published), dump(replay)) == "differs"
+    # the exemption is limited to the listed file and key
+    assert V.compare("outputs/tables/other.json", dump(published), dump({**replay, "files": published["files"]})) == "differs"
+
+
+def test_published_posthoc_fingerprints_match_the_tracked_tables():
+    """D40: `files` lists the SHA-256 of the published (masked) post-hoc tables as tracked."""
+    import hashlib
+
+    from wall.config import project_path
+    rec = json.loads(project_path("outputs", "tables", "posthoc_determinism.json").read_text(encoding="utf-8"))
+    assert {f["file"] for f in rec["files"]} == {f["file"] for f in rec["pre_d38"]["files"]}
+    for f in rec["files"]:
+        raw = project_path("outputs", "tables", f["file"]).read_bytes()
+        assert f["sha256"] in {hashlib.sha256(raw).hexdigest(),
+                               hashlib.sha256(raw.replace(b"\r\n", b"\n")).hexdigest(),
+                               hashlib.sha256(raw.replace(b"\n", b"\r\n").replace(b"\r\r\n", b"\r\n")).hexdigest()}

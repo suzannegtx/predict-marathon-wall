@@ -59,8 +59,10 @@ the training total, `history_ties_test`, the archived tables, and direct cells o
   version before the cleanup (prose and figure titles changed only).
 - `python -m wall.verify --ref <pre-cleanup commit>`: manifests 44/44, 54/54, 6/6 identical; 125 of 130 public
   outputs identical; the 5 that differ are the expected block A changes: `f12_missing_sex_by_edition.csv`, `f2_nonfinishers_core_by_edition.csv`, `posthoc_test_metrics.csv`,
-  `posthoc_test_populations.csv`, `posthoc_report.md`. `posthoc_determinism.json` keeps the hashes of the tables
-  written by the original runs; a replay will write the masked tables, so that file will differ.
+  `posthoc_test_populations.csv`, `posthoc_report.md`. `posthoc_determinism.json` then kept the hashes of the tables
+  written by the original runs, so a replay, which writes the masked tables, would have been reported as
+  differing. Resolved by D40 (session 8): the file lists the fingerprints of the published, masked tables and
+  keeps the original ones under `pre_d38`, the only key `wall.verify` leaves out.
 - Search of the final tree for personal information: no user path, local account name, organisation name or
   personal e-mail address. The author's name (licence, citation, package metadata, README) and the GitHub
   account in the repository URL are there by the author's decision.
@@ -76,5 +78,5 @@ identifiers: D39 in the protocol. The original repository is kept private as an 
 
 ## 5. Remaining
 
-- `CITATION.cff`: version and release date at publication.
+- `CITATION.cff`: version 1.0.0 set; release date at the `v1.0.0` tag.
 - CI on the new repository (first run of the Ubuntu/Windows × 3.12/3.13 matrix).

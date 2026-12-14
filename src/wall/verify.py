@@ -14,6 +14,9 @@ chains' `--verify` flag (no tag created, nothing committed or pushed). Compares:
    checked for the same structure (same keys and types), timing columns (`TIMING_COLUMNS`) are dropped from CSV
    tables and from the Markdown tables of the reports, and the wall-clock sentence of the validation report is
    compared without its times.
+   **Historical keys** (`HISTORICAL_KEYS`) of a JSON record are kept for the record and not compared: the
+   post-hoc determinism record keeps the fingerprints of the original, unmasked run under `pre_d38` (D40),
+   while a replay writes only the fingerprints of the masked tables it produces.
 
 Writes data/verify/verify_report.json (gitignored) and prints a summary. Exit code 1 if a public output differs
 or is missing; a model-hash difference fails only with `--strict`.
@@ -41,6 +44,8 @@ PUBLIC_DIRS = ("outputs/tables", "research/modelling", "notebooks")
 STRUCTURE_ONLY = {"outputs/tables/training_wallclock.json"}
 TIMING_COLUMNS = {"seconds", "fit_seconds", "compute_seconds", "estimated_seconds", "wall_seconds",
                   "compute_minutes", "estimated_minutes", "cpu_count", "platform", "started", "finished"}
+# Keys kept for the record in a published JSON file and absent from a replay's version (D40).
+HISTORICAL_KEYS = {"outputs/tables/posthoc_determinism.json": {"pre_d38"}}
 _TIME = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:[+-]\d{2}:\d{2}|Z)?")
 _HOURS = re.compile(r"\d+(?:\.\d+)? h\b")
 MANIFESTS = {"main": ("models/manifest.json", G.FROZEN_TAG),
@@ -121,6 +126,11 @@ def compare(rel: str, ref_bytes: bytes, local_bytes: bytes) -> str:
     if rel in STRUCTURE_ONLY:
         same = structure(json.loads(ref_bytes)) == structure(json.loads(local_bytes))
         return "same structure (run times)" if same else "differs"
+    if rel in HISTORICAL_KEYS:
+        drop = HISTORICAL_KEYS[rel]
+        ref, loc = json.loads(ref_bytes), json.loads(local_bytes)
+        same = {k: v for k, v in ref.items() if k not in drop} == {k: v for k, v in loc.items() if k not in drop}
+        return "identical apart from historical keys" if same else "differs"
     if rel.endswith(".csv") and csv_without_timing(ref_bytes) == csv_without_timing(local_bytes):
         return "identical apart from run times"
     if rel.endswith(".md") and markdown_without_timing(ref_bytes) == markdown_without_timing(local_bytes):
