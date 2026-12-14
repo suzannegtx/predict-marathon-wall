@@ -65,10 +65,16 @@ the training total, `history_ties_test`, the archived tables, and direct cells o
   personal e-mail address. The author's name (licence, citation, package metadata, README) and the GitHub
   account in the repository URL are there by the author's decision.
 
-## 4. Remaining
+## 4. History rewrite (D39)
 
-- History rewrite into a new repository (D39): mirror clone, replacement of the removed categories, identity
-  rewritten to the GitHub no-reply address, freeze tags recreated with the same names, messages and dates;
-  mapping of every cited commit identifier; the original repository kept private as an archive.
+Done on a mirror clone with `git filter-repo`: working files removed from every commit, identity rewritten to the
+GitHub no-reply address, the D38 masking applied to the 11 earlier versions of the files concerned, all 79 commits
+kept, commit and tag messages unchanged, the four freeze tags with the same names, messages and dates. At each tag,
+the tree differs from the original only by the removed files and the masked files. No personal information and no
+derivable small count in any version (all 272 versions of the tables and notes checked). Mapping of the commit
+identifiers: D39 in the protocol. The original repository is kept private as an archive.
+
+## 5. Remaining
+
 - `CITATION.cff`: version and release date at publication.
 - CI on the new repository (first run of the Ubuntu/Windows × 3.12/3.13 matrix).

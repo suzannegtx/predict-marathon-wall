@@ -280,6 +280,10 @@ This project was conceived, designed and directed by Suzanne Guilteaux. AI tools
 - **Implementation — Claude Code (Anthropic), under her direction.** Code (`src/`, `scripts/`, `tests/`), computations, and drafts of the reports, notebooks, Data Card and Model Card. Work proceeded in sessions with checkpoints at which she reviewed the results and approved the next step. She reviewed the checkpoint outputs and most of the reports; she did not review all of the code line by line. Code correctness is checked by the test suite and by the reviews below. The session instructions are not published; they are available on request.
 - **Reviews and audit.** The two reviews in `research/review/` were written by separate Claude Code sessions that had not built the project, not by human reviewers. A pre-publication audit (privacy, personal information, consistency) was carried out with Codex (OpenAI). Every commit carries a `Co-Authored-By: Claude` line.
 
+## Repository history
+
+The history of this repository was cleaned before publication: personal information and working files were removed, and the small-count masking of D38 was applied to every earlier version of the files concerned (D39 in `research_protocol.md`, with the table of commit identifiers before and after). The original history, with its freeze tags pushed at their original dates, is kept and available on request.
+
 ## Citation and licence
 
 Two licences, by path:
