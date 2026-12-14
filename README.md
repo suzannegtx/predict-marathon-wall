@@ -4,9 +4,11 @@
 
 **Beyond the Numbers — Project 06**
 
-Using information recorded up to 20 km, evaluated retrospectively on finishers, can we rank marathon runners by their risk of a severe late pace collapse? And do those rankings hold on races and years the model has never seen?
+Using information recorded up to 20 km, evaluated retrospectively on finishers, can we rank marathon runners by their risk of a severe late pace collapse? And do those rankings hold on later years, and on marathons the models have never seen?
 
 **Short answer: yes for ranking, with clear limits.** The models put runners in a better order of risk than a lookup table of their profile, but most walls remain outside the group they flag, and their scores should not be read as personal probabilities.
+
+**What "never seen" means here.** The main test uses new editions (2023–2026) of marathons whose earlier editions were in the training data. Marathons entirely new to the models are a separate, exploratory check: 18 editions of 11 other races, with models that use neither age nor race. The ranking stays better than chance there too ([test report](research/modelling/test_report.md), §2.9).
 
 ## Results at a glance
 
@@ -16,7 +18,7 @@ When the 10 % of finishers with the highest scores are flagged, what share of al
 
 | Definition of the wall | How common | Profile lookup (sex, age band, speed at 20 km) | Main model (logistic regression) [95 % CI] |
 |---|---|---|---|
-| **Classic** (`wall_smyth30`): at least 25 % slower than the runner's own early pace | 24.7 % of finishers | 16.3 % | **23.0 %** [19.9; 26.7] |
+| **Classic** (`wall_smyth30`): at least 25 % slower than the runner's own average pace between 5 and 20 km, over at least 5 cumulative kilometres after 30 km | 24.7 % of finishers | 16.3 % | **23.0 %** [19.9; 26.7] |
 | **Relative to peers** (`wall_v2`): an abrupt, lasting slowdown compared with runners of similar speed in the same race | 4.0 % of finishers | 17.0 % | **31.7 %** [29.8; 33.2] |
 
 This measure was chosen after seeing the results (D33). The tests fixed in advance use another one, PR-AUC, and all four were supported: the main model ranks better than the profile lookup, and adding a runner's earlier marathons improves the ranking further, for both definitions ([`MODEL_CARD.md`](MODEL_CARD.md), §6).
@@ -37,7 +39,7 @@ The main models also use two summaries of the whole field's 20 km splits. The ro
 | The results, with figures | [`notebooks/02_results.ipynb`](notebooks/02_results.ipynb) |
 | What the models are for, and not for | [`MODEL_CARD.md`](MODEL_CARD.md) |
 | Where the data come from | [`DATA_CARD.md`](DATA_CARD.md) |
-| The plan fixed before any model was trained | [`research/analysis_plan_v1.md`](research/analysis_plan_v1.md) |
+| The plan fixed before any predictive performance was measured on the real labels | [`research/analysis_plan_v1.md`](research/analysis_plan_v1.md) |
 | The design and every dated decision (D1, D2, …) | [`research_protocol.md`](research_protocol.md) |
 | The full results | [Test](research/modelling/test_report.md), [robustness](research/modelling/robustness_report.md) and [post-hoc](research/modelling/posthoc_report.md) reports |
 | The reviews and the responses (AI-assisted, by separate sessions; no human reviewer) | [`research/review/`](research/review/) |
@@ -48,7 +50,7 @@ The analysis is complete. The models were frozen before they were scored on the 
 ## What this project does
 
 - **Ranks finishers by their risk of a late-race collapse, using information recorded up to 20 km, evaluated retrospectively on finishers** (split paces, level, sex, age band, start temperature, how the field is drifting), with an optional history-aware model for returning runners.
-- **Defines "the wall" in several complementary ways:** the established pace-based definition (Smyth, 2021), a continuous severity score, and a field-normalised definition that compares each runner with peers who reached 20 km at the same time, on the same day and course — separating abrupt collapse from progressive fade.
+- **Defines "the wall" in several complementary ways:** the established pace-based definition (Smyth, 2021), a continuous severity score, and a field-normalised definition that compares each runner with peers who had similar 20 km split times in the same race edition — separating abrupt collapse from progressive fade.
 - **States the finisher condition explicitly:** the release has almost no non-finishers (22 core rows with a 20 km split, no starter counts), so predicted risk is the risk of a late collapse among runners who finish (D22).
 - **Evaluates honestly:** splits by edition and by year, never by row; calibration reported overall and by race; leakage controls on every input.
 
@@ -82,9 +84,11 @@ predict-marathon-wall/
 │   ├── labels.py              # all wall definitions
 │   ├── features.py            # feature registry with available_at_km
 │   ├── splits.py              # edition-level splits
-│   ├── models.py              # baselines, logistic regression, LightGBM
+│   ├── baselines.py           # baselines B0, B1, B2
+│   ├── ladder.py              # logistic regression (M1) and LightGBM (M2, M3)
+│   ├── models.py              # feasibility smoke-test models only (F13, F14)
 │   ├── evaluate.py            # PR-AUC, calibration, bootstrap by edition
-│   ├── interpret.py           # SHAP, coefficients
+│   ├── test_eval.py           # test-evaluation helpers, incl. SHAP and coefficients
 │   └── ...                    # run chains, test guard, reports, privacy checks
 ├── scripts/                   # notebook builders, figure export
 ├── tests/                     # incl. test_no_leakage.py
@@ -95,7 +99,7 @@ predict-marathon-wall/
 │   ├── REPRODUCING.md         # full reproduction from a clean clone
 │   └── MAINTAINING.md         # checks before publishing, commit hook
 ├── research/
-│   ├── analysis_plan_v1.md    # analysis plan, frozen before modelling
+│   ├── analysis_plan_v1.md    # analysis plan, frozen before any performance was measured
 │   ├── feasibility/           # feasibility notes and report
 │   ├── modelling/             # validation, test, robustness and post-hoc reports
 │   └── review/                # AI-assisted reviews and responses
@@ -162,7 +166,7 @@ See the protocol for the full list.
 
 This project was conceived, designed and directed by Suzanne Guilteaux. AI tools were used extensively to implement and review it.
 
-- **Design and decisions — Suzanne Guilteaux.** Research questions and scope; the research protocol and the analysis plan, frozen (git tag) before any model was trained; the decisions recorded in the log (`research_protocol.md`, §0), most of which she originated and all of which she approved before they were applied; the decisions taken in response to both reviews (`research/review/response_to_review.md`).
+- **Design and decisions — Suzanne Guilteaux.** Research questions and scope; the research protocol and the analysis plan, frozen (git tag) before any predictive performance was measured on the real labels; the decisions recorded in the log (`research_protocol.md`, §0), most of which she originated and all of which she approved before they were applied; the decisions taken in response to both reviews (`research/review/response_to_review.md`).
 - **Implementation — Claude Code (Anthropic), under her direction.** Code (`src/`, `scripts/`, `tests/`), computations, and drafts of the reports, notebooks, Data Card and Model Card. Work proceeded in sessions with checkpoints at which she reviewed the results and approved the next step. She reviewed the checkpoint outputs and most of the reports; she did not review all of the code line by line. Code correctness is checked by the test suite and by the reviews below. The session instructions are not published; they are available on request.
 - **Reviews and audit.** The two reviews in `research/review/` were written by separate Claude Code sessions that had not built the project, not by human reviewers. A pre-publication audit (privacy, personal information, consistency) was carried out with Codex (OpenAI). Every commit carries a `Co-Authored-By: Claude` line.
 

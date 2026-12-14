@@ -230,8 +230,8 @@ md(r"""
 ## 4. Safety check: the leakage alarm
 
 **What we check.** At 20 km, predicting a collapse after 30 km is genuinely hard. If a model scored almost
-perfectly, the most likely explanation would be a leak, not genius. The plan fixed an alarm before any model was
-trained: **a validation PR-AUC above 0.90 or a ROC-AUC above 0.95, for any model, stops everything until an audit.**
+perfectly, the most likely explanation would be a leak, not genius. The plan fixed an alarm before any predictive
+performance was measured on the real labels: **a validation PR-AUC above 0.90 or a ROC-AUC above 0.95, for any model, stops everything until an audit.**
 
 **What we expect.** Values well below the thresholds.
 """)

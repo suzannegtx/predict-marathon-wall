@@ -56,7 +56,7 @@ conclude. Technical terms are defined at first use and collected in a glossary a
 **Ground rules visible throughout.**
 - Everything about the walls themselves (how often they happen, who hits them) uses **training years only
   (2019 and before)**. For the later years, kept aside to test the models, we only show counts of races and
-  runners, fixed before any model was trained.
+  runners, fixed before any predictive performance was measured.
 - Only **aggregates** are shown: no individual runner, no names, no bib numbers; any group of fewer than 10
   runners is hidden.
 - The notebook only *reads* tables already produced by the feasibility scripts (`outputs/tables/`), so it runs in
@@ -135,7 +135,7 @@ the judging sets. The model would then partly "recognise" the day (its weather, 
 a new race — like revising for an exam with the answer sheet of the same exam. Splitting by edition and by year
 mimics the real use: predicting next year's race from past races.
 
-The table below gives the sizes fixed in the frozen analysis plan (§9) before any model was trained. For the
+The table below gives the sizes fixed in the frozen analysis plan (§9) before any predictive performance was measured. For the
 later periods it gives only counts of editions and runners (no wall counts for test editions).
 """)
 
@@ -650,7 +650,8 @@ check (F5) showed that, at the population level, among finishers and with split 
 is a continuum, so `wall_v2` uses the conventional 25 % threshold, with a
 grid of thresholds reported alongside (D25).
 
-The analysis plan was then frozen in the repository (git tag `p06-analysis-plan-v1`) before any model was trained.
+The analysis plan was then frozen in the repository (git tag `p06-analysis-plan-v1`) before any predictive
+performance was measured on the real labels (the technical checks F13 and F14 used shuffled labels or only timed the fits).
 The models are being trained on training editions; validation editions are used only to recalibrate and to
 check for leakage; the test editions stay locked by code until the models are frozen.
 

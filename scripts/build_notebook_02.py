@@ -66,7 +66,7 @@ at first use and collected in a glossary at the end.
 **Ground rules.** Every model was frozen (git tag `p06-models-frozen`, file fingerprints in a manifest) before
 any model score or performance was computed on the test years, and the test set was scored in **one frozen
 evaluation, replayed once for determinism** with identical results. The feasibility phase did read test rows, as
-planned (D27): to check data quality, build the labels and count walls per race; no model existed then. The study is **predictive, not causal**: a high risk for some runners does not show that
+planned (D27): to check data quality, build the labels and count walls per race; no model was fitted or scored on them. The study is **predictive, not causal**: a high risk for some runners does not show that
 running differently would change the outcome, and nothing here is training or pacing advice. Only aggregates are
 shown: no individual runner, groups of fewer than 10 runners hidden. The notebook only reads tables already
 computed (`outputs/tables/test_*.csv` and `rob_*.csv`), so it runs in seconds.

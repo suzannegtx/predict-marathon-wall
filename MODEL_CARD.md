@@ -38,11 +38,13 @@ wall is**, not to advise anyone.
   a retrospective evaluation.
 - **Versions and freezes.** Commits are those of this repository. The history was rewritten before publication
   (D39), so reports and run metadata may cite the earlier identifiers: the protocol (D39) gives the mapping.
-  - Analysis plan frozen by the git tag `p06-analysis-plan-v1` (commit `b2f10e0`) before any model existed.
+  - Analysis plan frozen by the git tag `p06-analysis-plan-v1` (commit `b2f10e0`) before any predictive
+    performance was measured on the real labels. The feasibility phase had only run technical checks on training
+    years: models scored on shuffled labels (F13), and fitting times measured without any scoring (F14).
   - Main models frozen by the annotated tag **`p06-models-frozen`** (commit `650e576`, 2026-11-30 18:41 Chicago
     time): 44 files fingerprinted (SHA-256) in `models/manifest.json`, before any model was scored on test rows.
     The feasibility phase had read test rows, as planned (D27), to check data quality, build the labels and count
-    walls per race; no model existed then.
+    walls per race; no model was fitted or scored on them.
   - Robustness models (39) frozen by the annotated tag **`p06-robustness-frozen`** (commit `6a7ef3c`,
     2026-11-30 22:41 Chicago time, 2026-12-01 UTC), fingerprints in `models/robustness/manifest.json`.
   - Post-hoc check models (6, D37, decided after the first AI-assisted review, by a
