@@ -19,7 +19,7 @@ LABELS = ["wall_smyth30", "wall_v2"]
 
 
 def fmt(v, nd: int = 3) -> str:
-    if v is None or (isinstance(v, float) and np.isnan(v)):
+    if v is None or v is pd.NA or (isinstance(v, float) and np.isnan(v)):
         return "—"
     if isinstance(v, (bool, np.bool_)):
         return "yes" if v else "no"

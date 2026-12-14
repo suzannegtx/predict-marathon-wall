@@ -76,7 +76,8 @@ def build() -> str:
         a(f"- **{p}** — {s['desc']}.")
     a("")
     a("## 2. Populations\n")
-    a(md_table(pop[["check", "label", "population", "editions", "runners", "positives", "note"]], 0))
+    a(md_table(pop[["check", "label", "population", "editions", "runners", "positives", "note"]]
+               .astype({"positives": "Int64"}), 0))
     a("")
     a("## 3. Training and validation\n")
     keep = [c for c in ["p", "model", "label", "n_rows", "positives", "prevalence", "n_editions", "C", "C_from",

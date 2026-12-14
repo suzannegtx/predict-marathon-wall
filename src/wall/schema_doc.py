@@ -305,6 +305,13 @@ def published_files() -> list[str]:
     return [f for f in p.stdout.split() if f.endswith((".csv", ".json"))]
 
 
+def tracked_tables() -> list[str]:
+    """Every tabular file tracked by git, anywhere in the repository (D38 privacy checks)."""
+    p = subprocess.run(["git", "ls-files", "*.csv", "*.tsv"], cwd=project_path(), capture_output=True, text=True,
+                       encoding="utf-8")
+    return [f for f in p.stdout.splitlines() if f.strip()]
+
+
 def columns_of(rel: str) -> list[str]:
     p = project_path(*rel.split("/"))
     if rel.endswith(".csv"):

@@ -103,7 +103,8 @@ def f2_tables(cfg: dict | None = None) -> dict[str, pd.DataFrame]:
                             editions_with_nonfinishers=int((counts["total"] > 0).sum()), **kinds))
         if sample == "core":
             num = [c for c in counts.columns if c not in EDITION]
-            out["f2_nonfinishers_core_by_edition"] = suppress(counts, num)
+            from wall.privacy import protect_nonfinishers   # D38: secondary suppression against the total
+            out["f2_nonfinishers_core_by_edition"] = protect_nonfinishers(suppress(counts, num), len(rows))
     out["f2_nonfinishers_summary"] = pd.DataFrame(summary).fillna(0)
     return out
 

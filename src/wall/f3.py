@@ -136,7 +136,8 @@ def missing_sex_by_edition(kept: pd.DataFrame, cfg: dict) -> pd.DataFrame:
     out = a.join(b).reset_index()
     out["period"] = period(out["year"])
     out = out[out[["rows_sex_missing", "pacing_sex_missing"]].fillna(0).sum(axis=1) > 0]
-    return suppress(out, ["rows_sex_missing", "pacing_sex_missing"])
+    from wall.privacy import protect_missing_sex          # D38: secondary suppression
+    return protect_missing_sex(suppress(out, ["rows_sex_missing", "pacing_sex_missing"]))
 
 
 def peer_tables(eds: pd.DataFrame, lab: pd.DataFrame, seed: int = 0) -> dict[str, pd.DataFrame]:

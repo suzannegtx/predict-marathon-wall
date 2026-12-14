@@ -114,9 +114,12 @@ def run(cfg: dict, out: Path, pred_dir: Path, log) -> None:
         M += m
         C += cmp
         POP.append(pop)
-    pd.DataFrame(M).rename(columns={"r": "check"}).to_csv(out / "posthoc_test_metrics.csv", index=False)
+    from wall.privacy import protect_posthoc              # D38: P2a is a subset of P2b
+    protect_posthoc(pd.DataFrame(M).rename(columns={"r": "check"})).to_csv(out / "posthoc_test_metrics.csv",
+                                                                           index=False)
     pd.DataFrame(C).rename(columns={"r": "check"}).to_csv(out / "posthoc_test_comparisons.csv", index=False)
-    pd.DataFrame(POP).rename(columns={"r": "check"}).to_csv(out / "posthoc_test_populations.csv", index=False)
+    protect_posthoc(pd.DataFrame(POP).rename(columns={"r": "check"})).to_csv(
+        out / "posthoc_test_populations.csv", index=False)
     log.info("post-hoc tables written: %d metric rows, %d comparisons", len(M), len(C))
 
 
