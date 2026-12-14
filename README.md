@@ -178,11 +178,15 @@ variable) they create the freeze tags, which fails in a clone that already holds
 
 **What `python -m wall.verify` compares.** (1) For each freeze, the SHA-256 of every locally retrained model file
 against the manifest committed at its tag; byte identity across machines is not guaranteed, so a difference here
-is reported, not an error in itself. (2) Every public output tracked at the reference commit (`HEAD` by default:
-the published state of the clone) under `outputs/tables/`, `research/modelling/` and `notebooks/`, against the
-working tree: text files after normalising line endings, notebooks on the text and HTML outputs of their code
-cells. `outputs/run_metadata/` (times and machine of the original runs) is not compared. The report is written
-to `data/verify/verify_report.json`; the command exits with an error if anything differs.
+is a warning, not an error (exit code 0); `python -m wall.verify --strict` makes it an error. (2) Every public
+output tracked at the reference commit (`HEAD` by default: the published state of the clone) under
+`outputs/tables/`, `research/modelling/` and `notebooks/`, against the working tree: text files after normalising
+line endings, notebooks on the text and HTML outputs of their code cells. Run times differ on every replay: the
+timing file `outputs/tables/training_wallclock.json` is checked for its structure only, and timing columns
+(`seconds`, `fit_seconds`, `compute_seconds`, ...) and the wall-clock sentence of the validation report are left
+out of the comparison. `outputs/run_metadata/` (times and machine of the original runs) is not compared. The
+report is written to `data/verify/verify_report.json`; the command exits with an error if a public output
+differs or is missing.
 
 **Freeze and the test guard.** In normal mode, the test rows open only when the freeze tag exists, every model
 file matches its SHA-256 in the manifest, and the manifest equals its version at the tag (`wall.guard`). The
