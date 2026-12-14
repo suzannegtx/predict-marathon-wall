@@ -90,9 +90,9 @@ pd.set_option("display.float_format", lambda v: f"{v:,.3f}")
 """)
 
 md(r"""
-## 1. The data are the ones we think they are (F1: parity with Project 01)
+## 1. The data are the ones we think they are (F1: parity with the earlier pipeline)
 
-**What we check.** This project reuses the cleaning rules of an earlier project of the series (Project 01:
+**What we check.** This project reuses the cleaning rules of an earlier pipeline by the same author (they decide
 which rows are kept, which runners have usable splits). The code was copied unchanged. If the copy works, we must
 get *exactly* the same rows.
 
@@ -113,7 +113,7 @@ f1
 """)
 
 md(r"""
-> **What this shows.** The copied pipeline reproduces Project 01 exactly: 3,425,343 rows and 131 editions, with
+> **What this shows.** The copied code reproduces the earlier pipeline exactly: 3,425,343 rows and 131 editions, with
 > all 83 columns identical row by row (feasibility note `F1_data_cleaning.md`). 118 editions keep 3,131,735 race results
 > with all eight splits. **What it does not show:** that the source data are free of errors — only that both
 > projects clean them in the same way.

@@ -8,8 +8,8 @@ pace_notes:
   person_ids_dir: C:/path/to/Pace Notes dataset/person_ids  # person-ids-v5.1-*.parquet
 
 project01:
-  # Project 01 (The Performance Paradox) base layer, used only by the F1 parity test
-  results_core: C:/path/to/the-performance-paradox/data/base/results_core.parquet
+  # Optional: base layer of the earlier pipeline (not published), used only by the F1 parity test
+  results_core: C:/path/to/earlier-pipeline/data/base/results_core.parquet
 
 # Local working directory of this project (gitignored)
 work:

@@ -1,5 +1,5 @@
 """Exports every figure of notebooks 00, 01 and 02 (and the versioned PNGs of outputs/figures/) as PNG for the
-visual review before publication (README,
+visual review before publication (docs/MAINTAINING.md,
 "Before publishing"; DATA_CARD, "Limits of the automated privacy check").
 
 Reads the saved outputs of the executed notebooks (nothing is re-run) and writes

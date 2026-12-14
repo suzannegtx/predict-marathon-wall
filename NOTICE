@@ -13,8 +13,8 @@ Figshare DOI 10.6084/m9.figshare.34858428.v3 (https://doi.org/10.6084/m9.figshar
 Reuse of these tables and figures must credit both this project and the Pace Notes release.
 No raw or row-level record of the release is redistributed in this repository.
 
-Code from Project 01
-src/wall/p01/ and config/p01_rules.yaml are vendored from Project 01 of the same series
-("The Performance Paradox", repository marathon-performance-paradox, commit 48226a2), by the same author.
+Code from an earlier pipeline
+src/wall/p01/ and config/p01_rules.yaml are copied from an earlier, unpublished pipeline by the same author
+(the commit of origin is given at the top of each file).
 That code had no licence of its own; its author republishes it here under the MIT licence (LICENSE).
 Its logic is unchanged; only input/output was adapted (marked "P06 I/O" in the files).

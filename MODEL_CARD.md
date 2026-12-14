@@ -36,16 +36,18 @@ wall is**, not to advise anyone.
   (each feature declares `available_at_km`; a test fails on any value above 20). The two whole-field summaries
   use other runners' 20 km splits, some recorded later, and the B1 decile is computed on the final field: hence
   a retrospective evaluation.
-- **Versions and freezes.**
-  - Analysis plan frozen by the git tag `p06-analysis-plan-v1` (commit `fe4557d`) before any model existed.
-  - Main models frozen by the annotated tag **`p06-models-frozen`** (commit `e11fb50`, 2026-11-30 18:41 Chicago
+- **Versions and freezes.** Commits are those of this repository. The history was rewritten before publication
+  (D39), so reports and run metadata may cite the earlier identifiers: the protocol (D39) gives the mapping.
+  - Analysis plan frozen by the git tag `p06-analysis-plan-v1` (commit `b2f10e0`) before any model existed.
+  - Main models frozen by the annotated tag **`p06-models-frozen`** (commit `650e576`, 2026-11-30 18:41 Chicago
     time): 44 files fingerprinted (SHA-256) in `models/manifest.json`, before any model was scored on test rows.
     The feasibility phase had read test rows, as planned (D27), to check data quality, build the labels and count
     walls per race; no model existed then.
-  - Robustness models (39) frozen by the annotated tag **`p06-robustness-frozen`** (commit `dde6359`,
+  - Robustness models (39) frozen by the annotated tag **`p06-robustness-frozen`** (commit `6a7ef3c`,
     2026-11-30 22:41 Chicago time, 2026-12-01 UTC), fingerprints in `models/robustness/manifest.json`.
-  - Post-hoc check models (6, D37, decided after the independent review) frozen by the tag
-    **`p06-posthoc-frozen`** (commit `b84f9a4`, 2026-12-01), fingerprints in `models/posthoc/manifest.json`.
+  - Post-hoc check models (6, D37, decided after the first AI-assisted review, by a
+    separate session) frozen by the tag
+    **`p06-posthoc-frozen`** (commit `e9478f3`, 2026-12-01), fingerprints in `models/posthoc/manifest.json`.
   - The test guard requires each tag and each manifest identical to its version at the tag, with every file hash
     matching. Model files themselves are not published (see §2); only the manifests are versioned.
   - Each test evaluation is one frozen evaluation, replayed once for determinism (identical hashes).
@@ -95,7 +97,7 @@ cleaning rules in [`DATA_CARD.md`](DATA_CARD.md).
   quality, build the labels (peer medians are computed within each edition) and count walls per race. Model scores
   and performance on test rows were computed only after the freeze.
 - **History** uses earlier marathons of the same person (main links). It included the 2020 results for
-  validation and test rows, against the written D20 exclusion (found by the independent review); the 2020-free
+  validation and test rows, against the written D20 exclusion (found by the first AI-assisted review); the 2020-free
   check is D37 P2a (§8).
 
 ## 5. Metrics
@@ -187,7 +189,7 @@ feature importance describes the fitted models, not the causes of the wall.
   or on runners the model has already seen. R3 (no field-context input, still evaluated retrospectively on
   finishers): H1 gain 0.122 (`wall_smyth30`) and 0.043 (`wall_v2`); it shows that the conclusion does not depend
   on the field-context features.
-- **Checks after the independent review (D37, post hoc, decided after the results; 6 models frozen by
+- **Checks after the first AI-assisted review (D37, post hoc, decided after the results; 6 models frozen by
   `p06-posthoc-frozen`).** (a) H2 with a history rebuilt without the 2020 results: +0.028 [0.018; 0.043]
   (`wall_smyth30`) and +0.025 [0.021; 0.030] (`wall_v2`), as the main result. (b) H2 without the two whole-field
   inputs (M1-H and M1 both without them, still evaluated retrospectively on finishers): adding history features

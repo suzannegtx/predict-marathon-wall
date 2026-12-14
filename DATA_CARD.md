@@ -9,7 +9,7 @@
 | DOI | [10.6084/m9.figshare.34858428.v3](https://doi.org/10.6084/m9.figshare.34858428.v3) (Figshare); code and documentation on GitHub `koolkam00/pace-notes` |
 | Licence | **CC BY 4.0** — reuse allowed with attribution. The aggregated tables of this repository are CC BY 4.0 too, crediting both this project and the release (README, NOTICE) |
 | Content used | Marathon results (`distance = 'marathon'` only; halves never pooled), 5 km splits to 40 km and finish, published sex and age category, start-hour weather from `race_conditions` (Open-Meteo, modelled), person links v5.1 |
-| Cleaning | Project 01 (*The Performance Paradox*) row and pacing-usability rules (P01 D10–D29), vendored unchanged from P01 commit `48226a2` (`src/wall/p01/`) |
+| Cleaning | Row and pacing-usability rules of an earlier pipeline by the same author, copied unchanged (`src/wall/p01/`, `config/p01_rules.yaml`) |
 
 Suggested citation: Kam, A. *Pace Notes: marathon and half-marathon results* (release
 pace-notes-marathon-half-20261113-1113). Figshare, doi:10.6084/m9.figshare.34858428.v3. Licensed CC BY 4.0.
@@ -65,10 +65,10 @@ What it **cannot prove**:
   not re-checked by `check_notebook`.
 
 Hence a visual check of the exported figures (`python scripts/export_figures.py`) and a read-through of the
-published text before any publication (README, "Before publishing"). The published tables themselves follow an
+published text before any publication ([`docs/MAINTAINING.md`](docs/MAINTAINING.md), "Before publishing"). The published tables themselves follow an
 explicit schema, `research/public_outputs_schema.md`: every table, its columns, their meaning, the unit of
 aggregation and the smallest count. `tests/test_public_schema.py` fails on an unlisted table, an undeclared column
 or a count of 1 to 9 runners.
 
 To reproduce, download the release from the DOI above, set the paths in `config/paths.yaml`
-(template `config/paths.example.yaml`) and follow `README.md`.
+(template `config/paths.example.yaml`) and follow [`docs/REPRODUCING.md`](docs/REPRODUCING.md).
