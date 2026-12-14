@@ -8,7 +8,7 @@ Using information recorded up to 20 km, evaluated retrospectively on finishers, 
 
 Every model is evaluated on runners who finished, with a complete record of 5 km splits — a population known only after the race — so no result here is a live prediction at the 20 km crossing. The main models also use two summaries of the whole field's 20 km splits. The robustness variant R3 and the post-hoc check D37b, which drop those two inputs, only show that the conclusions do not depend on them. A model using only the runner's own splits up to 20 km, sex and age performs about as well as the full model (post-hoc ablation, D37c).
 
-> **Status:** analysis plan frozen ([`research/analysis_plan_v1.md`](research/analysis_plan_v1.md)); models frozen and evaluated on the test years in one frozen evaluation, replayed for determinism ([`research/modelling/test_report.md`](research/modelling/test_report.md)); robustness analyses (pre-specified) and subgroup analyses (D36, post hoc, descriptive) done ([`research/modelling/robustness_report.md`](research/modelling/robustness_report.md)); independent review and response ([`research/review/`](research/review/)), with post-hoc checks D37 ([`research/modelling/posthoc_report.md`](research/modelling/posthoc_report.md)); results notebook [`notebooks/02_results.ipynb`](notebooks/02_results.ipynb). What the models are for, and not for: **[`MODEL_CARD.md`](MODEL_CARD.md)**. Data: see [`DATA_CARD.md`](DATA_CARD.md).
+> **Status:** analysis plan frozen ([`research/analysis_plan_v1.md`](research/analysis_plan_v1.md)); models frozen and evaluated on the test years in one frozen evaluation, replayed for determinism ([`research/modelling/test_report.md`](research/modelling/test_report.md)); robustness analyses (pre-specified) and subgroup analyses (D36, post hoc, descriptive) done ([`research/modelling/robustness_report.md`](research/modelling/robustness_report.md)); independent review and response ([`research/review/`](research/review/)), with post-hoc checks D37 ([`research/modelling/posthoc_report.md`](research/modelling/posthoc_report.md)); results notebook [`notebooks/02_results.ipynb`](notebooks/02_results.ipynb). What the models are for, and not for: **[`MODEL_CARD.md`](MODEL_CARD.md)**. Data: see [`DATA_CARD.md`](DATA_CARD.md). A guided tour for non-specialists, from race splits to conclusions: **[`docs/guide/marathon-wall-guided-tour.pdf`](docs/guide/marathon-wall-guided-tour.pdf)** (Word source alongside, CC BY 4.0).
 
 ---
 
@@ -56,6 +56,7 @@ predict-marathon-wall/
 │   └── interpret.py           # SHAP, coefficients
 ├── tests/                     # incl. test_no_leakage.py
 ├── notebooks/                 # numbered, thin; logic lives in src/
+├── docs/guide/                # guided tour for non-specialists (PDF and Word, CC BY 4.0, D41)
 ├── research/feasibility/      # feasibility notes and report
 ├── outputs/                   # aggregated tables and figures only
 └── data/                      # gitignored
@@ -295,7 +296,7 @@ Two licences, by path:
 | What | Licence | File |
 |------|---------|------|
 | Code: `src/`, `scripts/`, `tests/` and the code cells of `notebooks/` | MIT, Copyright (c) 2026 Suzanne Guilteaux | [`LICENSE`](LICENSE) |
-| Everything else: reports and notes (`research/`, `research_protocol.md`), Data Card, Model Card, README, tables (`outputs/tables/`, `outputs/run_metadata/`), figures, text of the notebooks | CC BY 4.0, Suzanne Guilteaux | [`LICENSE-CC-BY-4.0`](LICENSE-CC-BY-4.0) |
+| Everything else: the guided tour (`docs/guide/`), reports and notes (`research/`, `research_protocol.md`), Data Card, Model Card, README, tables (`outputs/tables/`, `outputs/run_metadata/`), figures, text of the notebooks | CC BY 4.0, Suzanne Guilteaux | [`LICENSE-CC-BY-4.0`](LICENSE-CC-BY-4.0) |
 
 The tables and figures are derived from the Pace Notes release (A. Kam, CC BY 4.0, DOI
 10.6084/m9.figshare.34858428.v3): when reusing them, credit both this project and the Pace Notes release.

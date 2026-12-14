@@ -53,4 +53,6 @@ Predicting the Marathon Wall - A Guided Tour.docx
 Predicting the Marathon Wall - A Guided Tour_BASIS.docx
 Predicting_the_Marathon_Wall_-_A_Guided_Tour_v2.docx
 *.docx
+# except the published guide (D41)
+!docs/guide/marathon-wall-guided-tour.docx
 ~$*
