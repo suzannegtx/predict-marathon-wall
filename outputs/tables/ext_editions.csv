@@ -1,22 +1,22 @@
 race,year,n_rows,n_usable,usable_share,d16_pass,timing_class,temp_c,race_id,period,included,reason
-Barcelona,2025,21705,,,True,published,4.4,Barcelona,test,True,included
-Barcelona,2026,25158,,,True,published,7.8,Barcelona,test,True,included
+Barcelona,2025,21705,20712,0.9542501727712509,True,published,4.4,Barcelona,test,True,included
+Barcelona,2026,25158,23953,0.9521027108673186,True,published,7.8,Barcelona,test,True,included
 Copenhagen,2023,10164,10109,0.9945887445887446,True,published,14.3,Copenhagen,test,True,included
 Copenhagen,2024,14585,14404,0.9875899897154611,True,published,10.1,Copenhagen,test,True,included
 Copenhagen,2025,18554,18409,0.9921849735906004,True,published,9.0,Copenhagen,test,True,included
-Dubai,2023,4139,,,True,published,13.9,Dubai,test,True,included
+Dubai,2023,4139,3741,0.903841507610534,True,published,13.9,Dubai,test,True,included
 Gold Coast,2023,5957,5811,0.9754910189692798,True,published,14.2,Gold Coast,test,True,included
-London,2025,55045,,,True,published,12.6,London,test,True,included
-London,2026,59511,,,True,published,10.6,London,test,True,included
+London,2025,55045,53796,0.9773094740666727,True,published,12.6,London,test,True,included
+London,2026,59511,56759,0.953756448387693,True,published,10.6,London,test,True,included
 Madrid,2023,7405,6914,0.9336934503713707,True,published,11.5,Madrid,test,True,included
 Madrid,2024,9129,8494,0.9304414503231461,True,published,6.8,Madrid,test,True,included
 Madrid,2025,10641,9910,0.9313034489239733,True,published,9.2,Madrid,test,True,included
 Oslo,2024,4018,3958,0.9850671976107516,True,published,12.0,Oslo,test,True,included
 Oslo,2025,4185,4112,0.9825567502986858,True,published,14.6,Oslo,test,True,included
 Oslo,2026,3461,3421,0.9884426466339208,True,chip_verified,11.9,Oslo,test,True,included
-Paris,2024,53899,,,True,published,14.5,Paris,test,True,included
+Paris,2024,53899,53066,0.9845451678138741,True,published,14.5,Paris,test,True,included
 Singapore,2025,8933,8877,0.9937311093697526,True,published,23.5,Singapore,test,True,included
-Stockholm,2024,17041,,,True,published,25.6,Stockholm,test,True,included
+Stockholm,2024,17041,16949,0.9946012557948477,True,published,25.6,Stockholm,test,True,included
 Athens,2013,8500,0,0.0,False,published,12.6,Athens,train,False,not test period (2023-2026)
 Athens,2014,10480,0,0.0,False,published,14.7,Athens,train,False,not test period (2023-2026)
 Athens,2015,11885,0,0.0,False,published,10.0,Athens,train,False,not test period (2023-2026)
@@ -30,9 +30,9 @@ Auckland,2018,1654,915,0.5532043530834341,False,published,17.4,Auckland,train,Fa
 Austin,2017,2643,2568,0.9716231555051078,True,published,20.0,Austin Marathon,train,False,not test period (2023-2026)
 Austin,2018,2523,2439,0.9667063020214031,True,published,11.2,Austin Marathon,train,False,not test period (2023-2026)
 "Austin, TX: Ascension Seton Austin Marathon, Half Marathon & 5K",2020,2794,0,0.0,False,inconclusive,,Austin Marathon,unassigned,False,not test period (2023-2026)
-"Austin, TX: Ascension Seton Austin Marathon, Half Marathon & 5K",2022,2769,,,True,inconclusive,,Austin Marathon,validation,False,not test period (2023-2026)
+"Austin, TX: Ascension Seton Austin Marathon, Half Marathon & 5K",2022,2769,2539,0.9169375225713254,True,inconclusive,,Austin Marathon,validation,False,not test period (2023-2026)
 "Austin, TX: Ascension Seton Austin Marathon, Half Marathon & 5K",2023,3192,3154,0.9880952380952381,True,inconclusive,,Austin Marathon,test,False,timing basis not verified (D20b)
-"Austin, TX: Ascension Seton Austin Marathon, Half Marathon & 5K",2024,4047,,,True,inconclusive,,Austin Marathon,test,False,timing basis not verified (D20b)
+"Austin, TX: Ascension Seton Austin Marathon, Half Marathon & 5K",2024,4047,3898,0.9631826043983197,True,inconclusive,,Austin Marathon,test,False,timing basis not verified (D20b)
 Barcelona,2019,13437,4700,0.34978045694723525,False,gun_suspected,10.0,Barcelona,train,False,not test period (2023-2026)
 Cologne,2023,3787,0,0.0,False,published,13.5,Cologne,test,False,D16: < 90 % pace_ok_full
 Cologne,2024,5652,0,0.0,False,published,8.0,Cologne,test,False,D16: < 90 % pace_ok_full
@@ -44,9 +44,9 @@ Copenhagen,2017,8154,7959,0.9760853568800588,True,published,13.7,Copenhagen,trai
 Copenhagen,2018,7413,7338,0.9898826386078511,True,published,14.3,Copenhagen,train,False,not test period (2023-2026)
 Copenhagen,2019,10806,10707,0.9908384230982787,True,published,13.9,Copenhagen,train,False,not test period (2023-2026)
 Copenhagen,2022,8497,8461,0.9957632105448982,True,published,12.2,Copenhagen,validation,False,not test period (2023-2026)
-Dubai,2016,2030,,,True,published,14.7,Dubai,train,False,not test period (2023-2026)
-Dubai,2019,1824,,,True,published,14.0,Dubai,train,False,not test period (2023-2026)
-Dubai,2020,1856,,,True,published,18.2,Dubai,unassigned,False,not test period (2023-2026)
+Dubai,2016,2030,1852,0.9123152709359605,True,published,14.7,Dubai,train,False,not test period (2023-2026)
+Dubai,2019,1824,1688,0.9254385964912281,True,published,14.0,Dubai,train,False,not test period (2023-2026)
+Dubai,2020,1856,1824,0.9827586206896551,True,published,18.2,Dubai,unassigned,False,not test period (2023-2026)
 Dubai,2024,1483,1245,0.839514497639919,False,published,17.8,Dubai,test,False,D16: < 90 % pace_ok_full
 Dubai,2025,1809,1534,0.8479823106688779,False,published,14.7,Dubai,test,False,D16: < 90 % pace_ok_full
 "Edmonton, AB: Edmonton Marathon",2024,1156,0,0.0,False,inconclusive,,"Edmonton, AB: Edmonton Marathon",test,False,D16: < 90 % pace_ok_full
@@ -58,8 +58,8 @@ Frankfurt,2018,10617,10569,0.995478948855609,True,published,5.3,Frankfurt,train,
 Frankfurt,2019,10554,10484,0.9933674436232708,True,published,13.7,Frankfurt,train,False,not test period (2023-2026)
 Gold Coast,2024,8665,5692,0.6568955568378534,False,published,13.9,Gold Coast,test,False,D16: < 90 % pace_ok_full
 "Halifax, NS: Scotiabank Blue Nose Marathon",2018,235,0,0.0,False,inconclusive,,"Halifax, NS: Scotiabank Blue Nose Marathon",train,False,not test period (2023-2026)
-Helsinki,2015,3540,,,True,published,19.8,Helsinki,train,False,not test period (2023-2026)
-Helsinki,2016,2718,,,True,published,15.7,Helsinki,train,False,not test period (2023-2026)
+Helsinki,2015,3540,3356,0.9480225988700565,True,published,19.8,Helsinki,train,False,not test period (2023-2026)
+Helsinki,2016,2718,2716,0.9992641648270787,True,published,15.7,Helsinki,train,False,not test period (2023-2026)
 Helsinki,2017,2230,1781,0.7986547085201794,False,published,22.1,Helsinki,train,False,not test period (2023-2026)
 Honolulu,2016,20018,0,0.0,False,published,21.3,Honolulu,train,False,not test period (2023-2026)
 Honolulu,2021,6287,0,0.0,False,published,21.8,Honolulu,validation,False,not test period (2023-2026)
@@ -110,7 +110,7 @@ Paris,2015,40259,0,0.0,False,chip_verified,7.5,Paris,train,False,not test period
 Paris,2016,41795,0,0.0,False,chip_verified,10.7,Paris,train,False,not test period (2023-2026)
 Paris,2017,41734,0,0.0,False,chip_verified,9.7,Paris,train,False,not test period (2023-2026)
 Paris,2018,42522,0,0.0,False,inconclusive,11.1,Paris,train,False,not test period (2023-2026)
-Paris,2019,47495,,,True,published,1.8,Paris,train,False,not test period (2023-2026)
+Paris,2019,47495,46903,0.9875355300557953,True,published,1.8,Paris,train,False,not test period (2023-2026)
 Prague,2016,5774,5732,0.9927260131624523,True,published,14.0,Prague,train,False,not test period (2023-2026)
 Prague,2017,6509,6452,0.9912428944538332,True,published,12.5,Prague,train,False,not test period (2023-2026)
 Prague,2018,6950,6919,0.9955395683453238,True,published,14.6,Prague,train,False,not test period (2023-2026)
@@ -136,7 +136,7 @@ Prague,2026,9076,0,0.0,False,published,14.6,Prague,test,False,D16: < 90 % pace_o
 "San Diego, CA: Rock 'n' Roll San Diego",2024,5475,0,0.0,False,inconclusive,,"San Diego, CA: Rock 'n' Roll San Diego",test,False,D16: < 90 % pace_ok_full
 "San Diego, CA: Rock 'n' Roll San Diego",2025,5936,0,0.0,False,inconclusive,,"San Diego, CA: Rock 'n' Roll San Diego",test,False,D16: < 90 % pace_ok_full
 "San Diego, CA: Rock 'n' Roll San Diego",2026,6645,0,0.0,False,inconclusive,,"San Diego, CA: Rock 'n' Roll San Diego",test,False,D16: < 90 % pace_ok_full
-Stockholm,2021,6955,,,True,published,13.9,Stockholm,validation,False,not test period (2023-2026)
+Stockholm,2021,6955,6952,0.999568655643422,True,published,13.9,Stockholm,validation,False,not test period (2023-2026)
 Sydney,2018,3808,3506,0.9206932773109243,True,published,8.7,Sydney,train,False,not test period (2023-2026)
 "The Woodlands, TX: The Woodlands Marathon",2020,883,0,0.0,False,inconclusive,,"The Woodlands, TX: The Woodlands Marathon",unassigned,False,not test period (2023-2026)
 "The Woodlands, TX: The Woodlands Marathon",2021,915,0,0.0,False,inconclusive,,"The Woodlands, TX: The Woodlands Marathon",validation,False,not test period (2023-2026)
@@ -189,12 +189,12 @@ Valencia,2025,30770,22761,0.7397140071498213,False,chip_verified,14.2,Valencia,t
 "Vancouver, BC: BMO Vancouver Marathon",2024,6070,0,0.0,False,inconclusive,,"Vancouver, BC: BMO Vancouver Marathon",test,False,D16: < 90 % pace_ok_full
 "Vancouver, BC: BMO Vancouver Marathon",2025,6884,0,0.0,False,inconclusive,,"Vancouver, BC: BMO Vancouver Marathon",test,False,D16: < 90 % pace_ok_full
 "Vancouver, BC: BMO Vancouver Marathon",2026,7044,0,0.0,False,inconclusive,,"Vancouver, BC: BMO Vancouver Marathon",test,False,D16: < 90 % pace_ok_full
-Warsaw,2015,7361,,,True,published,14.7,Warsaw,train,False,not test period (2023-2026)
+Warsaw,2015,7361,6883,0.9350631707648417,True,published,14.7,Warsaw,train,False,not test period (2023-2026)
 Warsaw,2016,6591,6512,0.9880139584281596,True,published,5.3,Warsaw,train,False,not test period (2023-2026)
 Warsaw,2017,5522,5467,0.9900398406374502,True,published,5.9,Warsaw,train,False,not test period (2023-2026)
 Warsaw,2018,4445,4290,0.9651293588301463,True,published,12.5,Warsaw,train,False,not test period (2023-2026)
 Warsaw,2019,4539,4431,0.9762062128222075,True,gun_suspected,14.5,Warsaw,train,False,not test period (2023-2026)
-Warsaw,2020,853,,,True,chip_verified,11.5,Warsaw,unassigned,False,not test period (2023-2026)
+Warsaw,2020,853,850,0.9964830011723329,True,chip_verified,11.5,Warsaw,unassigned,False,not test period (2023-2026)
 Warsaw,2021,2736,2639,0.964546783625731,True,chip_verified,14.5,Warsaw,validation,False,not test period (2023-2026)
 Warsaw,2022,3711,3665,0.9876044192939908,True,gun_suspected,10.6,Warsaw,validation,False,not test period (2023-2026)
 Warsaw,2023,5556,5215,0.9386249100071994,True,gun_suspected,13.4,Warsaw,test,False,timing basis not verified (D20b)

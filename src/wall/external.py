@@ -116,8 +116,7 @@ def main() -> int:
     out = project_path("outputs", "tables")
     rm = race_map()
     pd.DataFrame([dict(key=k, race_id=v) for k, v in rm.items()]).to_csv(out / "ext_race_map.csv", index=False)
-    from wall.privacy import protect_ext_editions         # D38: published copy only; eds is used below
-    protect_ext_editions(eds).to_csv(out / "ext_editions.csv", index=False)
+    eds.to_csv(out / "ext_editions.csv", index=False)
     f12 = f12_external(ext, eds)
     f12.to_csv(out / "f12_selection_external_pooled.csv", index=False)
     s9 = section9_counts(eds, ext)

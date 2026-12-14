@@ -6,11 +6,15 @@ published cells either:
 - **nested gap**: two published counts where one group contains the other (all rows / pacing rows, a population
   and its subset), whose difference is 1 to 9;
 - **total minus cells**: a published total minus the published cells of a table that sums to it;
-- **margins**: a table of editions whose sums by race and by period are published elsewhere; a single masked cell
-  in a race or a period is recovered from the margin, so at least two are masked (complementary suppression).
+- **margins**: a table of editions whose sums by group are published elsewhere; a single masked cell in a group
+  is recovered from the margin, so at least two are masked (complementary suppression).
+
+Scope (D38): the rule covers counts of people or race results defined by an attribute or an outcome (sex,
+non-finish, wall label, history, ...). It does not cover data-quality control counts (rows, rows usable for
+pacing, parsing failures): those are listed in the closed set `QA_COLUMNS` and exempt.
 
 The functions are pure (a DataFrame in, a DataFrame out) and are called by the writers of the tables
-(`wall.f3`, `wall.feasibility`, `wall.external`, `wall.evaluate_posthoc`). `python -m wall.privacy` applies them
+(`wall.f3`, `wall.feasibility`, `wall.evaluate_posthoc`). `python -m wall.privacy` applies them
 to the published tables in place, without recomputing anything: only the masked cells change.
 """
 from __future__ import annotations
@@ -116,32 +120,6 @@ def protect_nonfinishers(t: pd.DataFrame, total: int) -> pd.DataFrame:
     return mask_to_total(t, "total", total, also=tuple(c for c in num if c != "total"))
 
 
-def protect_ext_editions(e: pd.DataFrame) -> pd.DataFrame:
-    """ext_editions: rows not usable for pacing (n_rows - n_usable) must not be 1 to 9, directly or through the
-    sums of n_usable by race and by period published in f1_noncore_by_race / f1_noncore_by_period (D16 editions
-    only)."""
-    cols, groups = ["n_usable", "usable_share"], ["race", "period"]
-    elig = e["d16_pass"].astype(bool)
-    gap = (e["n_rows"] - e["n_usable"]).astype(float)
-    out = mask_margins(mask_nested(e, "n_rows", "n_usable", cols), "n_usable", cols, groups, elig, gap)
-    size = {g: e[elig].groupby(g)[g].transform("size") for g in groups}
-    for _ in range(len(e)):                      # until no masked cell is determined by the margins
-        det = determined_cells(out, "n_usable", groups, elig)
-        if not det:
-            return out
-        i = det[0]
-        for g in groups:
-            idx = out.index[elig & (out[g] == out.at[i, g]) & out["n_usable"].notna()]
-            idx = [j for j in idx if all(size[h].at[j] >= 2 for h in groups)]
-            if idx:
-                out.loc[gap.loc[idx].idxmax(), cols] = pd.NA
-                break
-        else:
-            raise ValueError(f"cannot protect the masked cell of row {i}")
-        out = mask_margins(out, "n_usable", cols, groups, elig, gap)
-    raise ValueError("secondary suppression did not converge")
-
-
 def protect_posthoc(t: pd.DataFrame, subset: str = "P2a", whole: str = "P2b",
                     count_cols: tuple[str, ...] = ("runners", "positives")) -> pd.DataFrame:
     """posthoc_test_populations / posthoc_test_metrics: P2a (history without 2020) is a subset of P2b (all
@@ -162,6 +140,10 @@ def protect_posthoc(t: pd.DataFrame, subset: str = "P2a", whole: str = "P2b",
 
 
 # ------------------------------------------------------------------------------------ checks (tests, D38)
+
+# Data-quality control counts, outside the scope of D12 / D38 (closed list; see D38 in the protocol): a gap
+# between two of them describes rows of the source, not runners with an attribute or an outcome.
+QA_COLUMNS = frozenset({"rows", "n_rows", "pacing_rows", "n_usable", "usable_share", "kept_rows"})
 
 # Column pairs (outer, inner) where the inner group is contained in the outer one, wherever both columns appear.
 NESTED_COLUMNS = [("n", "positives"), ("runners", "positives"), ("runners", "walls"), ("n", "walls"),
@@ -188,8 +170,9 @@ TOTALS = {
         "total", lambda: int(read("f2_nonfinishers_summary").set_index("sample").loc["core", "nonfinishers"])),
 }
 
-# Tables of editions whose sums by group are published elsewhere (f1_noncore_by_race / by_period).
-MARGINS = {"outputs/tables/ext_editions.csv": ("n_usable", ["race", "period"], "d16_pass")}
+# Tables of editions with masked cells whose sums by group are published elsewhere: file -> (column, groups,
+# eligibility column). None at present (ext_editions holds data-quality counts only, D38 scope).
+MARGINS: dict[str, tuple[str, list[str], str]] = {}
 
 
 def table_leaks(df: pd.DataFrame, rel: str) -> list[str]:
@@ -197,6 +180,8 @@ def table_leaks(df: pd.DataFrame, rel: str) -> list[str]:
     populations, total minus published cells, and masked cells determined by published margins."""
     out = []
     for a, b in NESTED_COLUMNS:
+        if a in QA_COLUMNS and b in QA_COLUMNS:          # data-quality counts only (D38 scope)
+            continue
         if a in df.columns and b in df.columns:
             g = nested_gaps(df, a, b)
             out += [f"{rel}: row {i + 2}: {a} - {b} = {int(df.at[i, a] - df.at[i, b])}" for i in df.index[g]]
@@ -229,7 +214,6 @@ def table_leaks(df: pd.DataFrame, rel: str) -> list[str]:
 
 INT_COLS = {"f12_missing_sex_by_edition": ["rows", "rows_sex_missing", "pacing_rows", "pacing_sex_missing"],
             "f2_nonfinishers_core_by_edition": ["finish_equals_split", "total"],
-            "ext_editions": ["n_rows", "n_usable"],
             "posthoc_test_populations": ["editions", "runners", "positives"],
             "posthoc_test_metrics": ["n", "positives", "n_editions"]}
 
@@ -244,7 +228,6 @@ def apply_all() -> dict[str, int]:
     total = int(read("f2_nonfinishers_summary").set_index("sample").loc["core", "nonfinishers"])
     rules = {"f12_missing_sex_by_edition": protect_missing_sex,
              "f2_nonfinishers_core_by_edition": lambda t: protect_nonfinishers(t, total),
-             "ext_editions": protect_ext_editions,
              "posthoc_test_populations": protect_posthoc,
              "posthoc_test_metrics": protect_posthoc}
     changed = {}

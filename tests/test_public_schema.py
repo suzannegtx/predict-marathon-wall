@@ -113,3 +113,14 @@ def test_nested_populations_are_caught():
     assert P.table_leaks(t, rel) == [f"{rel}: x: positives of P2b - P2a = 2"]
     fixed = P.protect_posthoc(t)
     assert fixed[["positives", "prevalence"]].iloc[0].isna().all() and P.table_leaks(fixed, rel) == []
+
+
+def test_data_quality_counts_are_exempt_by_a_closed_list():
+    """D38 scope: data-quality control counts (rows, usable rows) are outside D12; attribute and outcome counts
+    are not. The list is closed: changing it means changing this test and D38."""
+    from wall import privacy as P
+    assert P.QA_COLUMNS == {"rows", "n_rows", "pacing_rows", "n_usable", "usable_share", "kept_rows"}
+    qa = pd.DataFrame({"race": ["A"], "year": [2016], "n_rows": [2718], "n_usable": [2716], "d16_pass": [True]})
+    assert P.table_leaks(qa, "outputs/tables/ext_editions.csv") == []
+    attr = pd.DataFrame({"runners": [1000], "walls": [995]})
+    assert P.table_leaks(attr, "outputs/tables/x.csv") == ["outputs/tables/x.csv: row 2: runners - walls = 5"]

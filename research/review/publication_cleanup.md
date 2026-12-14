@@ -46,7 +46,7 @@ identifiers are those before the history rewrite (mapping in D39).
 | N2 | F2 note: non-core count minus the named edition gave the sum (< 10) of two named editions | Reproduced | Those two editions no longer named | `research/feasibility/F2_nonfinishers.md` | Block A, `dcb55aa` |
 | N3 | F2 note: stop location, the 40 km count with the total gave the sum (< 10) of the 20 km and 30 km cells | Reproduced | No exact count by stop location | `research/feasibility/F2_nonfinishers.md` | Block A, `dcb55aa` |
 | N4 | Post-hoc check P2a is a subset of P2b: the gap in `wall_v2` positives was below 10 | Reproduced | Positives and prevalence of P2a `wall_v2` masked (metrics unchanged) | `outputs/tables/posthoc_test_*.csv`, `research/modelling/posthoc_report.md`, `src/wall/evaluate_posthoc.py` | Block A, `dcb55aa` |
-| N5 | `ext_editions`: rows not usable for pacing (rows minus usable rows) below 10 in 3 editions, also recoverable from the sums by race and period of `f1_noncore_*` | Reproduced | Usable rows and their share masked in 18 of 230 editions, chosen so that no masked cell is determined by the margins (checked by linear algebra) | `outputs/tables/ext_editions.csv`, `src/wall/external.py` | Block A, `dcb55aa` |
+| N5 | `ext_editions`: rows not usable for pacing (rows minus usable rows) below 10 in 3 editions, also recoverable from the sums by race and period of `f1_noncore_*` | Reproduced | Not a D12 cell: data-quality control counts are outside the scope of D12 (D38). A first correction masked 18 editions; it was withdrawn and the table is published unmasked. The privacy test exempts these columns through a closed list (`wall.privacy.QA_COLUMNS`) | `outputs/tables/ext_editions.csv`, `src/wall/privacy.py`, `tests/test_public_schema.py` | Scope commit after block F |
 | N6 | The model manifests must stay identical to their version at the tag (`wall.guard`), so commit identifiers recorded in them cannot be updated after a history rewrite | Checked in the code | Manifests, run metadata, reports and reviews keep their original identifiers; D39 gives the mapping | — | D39 |
 
 Checked without a finding: the test-period total of rows without sex (the suppressed editions sum to 10 or more),
@@ -57,11 +57,10 @@ the training total, `history_ties_test`, the archived tables, and direct cells o
 - `pytest`: 745 passed, none skipped (local data present).
 - Notebooks 00–02 rebuilt with `--execute`: `check_notebook` clean; text and HTML outputs identical to the
   version before the cleanup (prose and figure titles changed only).
-- `python -m wall.verify --ref <pre-cleanup commit>`: manifests 44/44, 54/54, 6/6 identical; 124 of 130 public
-  outputs identical; the 6 that differ are the expected block A changes: `ext_editions.csv`,
-  `f12_missing_sex_by_edition.csv`, `f2_nonfinishers_core_by_edition.csv`, `posthoc_test_metrics.csv`,
+- `python -m wall.verify --ref <pre-cleanup commit>`: manifests 44/44, 54/54, 6/6 identical; 125 of 130 public
+  outputs identical; the 5 that differ are the expected block A changes: `f12_missing_sex_by_edition.csv`, `f2_nonfinishers_core_by_edition.csv`, `posthoc_test_metrics.csv`,
   `posthoc_test_populations.csv`, `posthoc_report.md`. `posthoc_determinism.json` keeps the hashes of the tables
-  written by the original runs; a replay will write the masked tables, so that file and those six will differ.
+  written by the original runs; a replay will write the masked tables, so that file will differ.
 - Search of the final tree for personal information: no user path, local account name, organisation name or
   personal e-mail address. The author's name (licence, citation, package metadata, README) and the GitHub
   account in the repository URL are there by the author's decision.
@@ -71,6 +70,5 @@ the training total, `history_ties_test`, the archived tables, and direct cells o
 - History rewrite into a new repository (D39): mirror clone, replacement of the removed categories, identity
   rewritten to the GitHub no-reply address, freeze tags recreated with the same names, messages and dates;
   mapping of every cited commit identifier; the original repository kept private as an archive.
-- README: two sentences on the cleaned history and the archive (with D39).
 - `CITATION.cff`: version and release date at publication.
 - CI on the new repository (first run of the Ubuntu/Windows × 3.12/3.13 matrix).
