@@ -99,7 +99,7 @@ predict-marathon-wall/
 │   ├── REPRODUCING.md         # full reproduction from a clean clone
 │   └── MAINTAINING.md         # checks before publishing, commit hook
 ├── research/
-│   ├── analysis_plan_v1.md    # analysis plan, frozen before any performance was measured
+│   ├── analysis_plan_v1.md    # analysis plan, frozen before any performance was measured on the real labels
 │   ├── feasibility/           # feasibility notes and report
 │   ├── modelling/             # validation, test, robustness and post-hoc reports
 │   └── review/                # AI-assisted reviews and responses
