@@ -9,9 +9,8 @@ repository-code: "https://github.com/suzannegtx/predict-marathon-wall"
 license:
   - MIT
   - CC-BY-4.0
-# To be set at publication.
-version: "[version]"
-date-released: "[YYYY-MM-DD]"
+version: "1.0.0"
+date-released: "2026-12-14"
 keywords:
   - marathon
   - pacing
