@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below, and cite the Pace Notes release it is built on."
+title: "Beyond the Numbers - Project 06: Can we predict hitting the marathon wall?"
+type: software
+authors:
+  - given-names: Suzanne
+    family-names: Guilteaux
+repository-code: "https://github.com/suzannegtx/predict-marathon-wall"
+license:
+  - MIT
+  - CC-BY-4.0
+# To be set at publication.
+version: "[version]"
+date-released: "[YYYY-MM-DD]"
+keywords:
+  - marathon
+  - pacing
+  - prediction
+  - calibration
+references:
+  - type: dataset
+    title: "Pace Notes public release pace-notes-marathon-half-20261113-1113"
+    authors:
+      - given-names: Andrew
+        family-names: Kam
+    doi: 10.6084/m9.figshare.34858428.v3
+    license: CC-BY-4.0

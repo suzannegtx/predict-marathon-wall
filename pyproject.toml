@@ -1,12 +1,39 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "marathon-wall"
 version = "0.0.1"
 description = "Beyond the Numbers - Project 06: Can we predict hitting the marathon wall?"
+readme = "README.md"
 requires-python = ">=3.12"
+# Code licence; reports, tables, figures and notebook text are CC BY 4.0 (see NOTICE and README).
+license = "MIT"
+license-files = ["LICENSE", "LICENSE-CC-BY-4.0", "NOTICE"]
+authors = [{ name = "Suzanne Guilteaux" }]
+# Lower bounds of requirements.txt; the exact versions of the published runs are in requirements.lock.txt.
+dependencies = [
+    "duckdb>=1.1",
+    "pyarrow>=17",
+    "pandas>=2.2",
+    "numpy>=1.26",
+    "scipy>=1.13",
+    "statsmodels>=0.14",
+    "scikit-learn>=1.5",
+    "lightgbm>=4.3",
+    "shap>=0.46",
+    "matplotlib>=3.8",
+    "pyyaml>=6.0",
+    "psutil>=5.9",
+]
+
+[project.optional-dependencies]
+notebooks = ["nbformat>=5.9", "nbclient>=0.10", "ipykernel>=6.29"]
+test = ["pytest>=8.0", "nbformat>=5.9"]
+
+[project.urls]
+Repository = "https://github.com/suzannegtx/predict-marathon-wall"
 
 [tool.setuptools.packages.find]
 where = ["src"]

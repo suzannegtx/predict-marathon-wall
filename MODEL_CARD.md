@@ -50,7 +50,8 @@ wall is**, not to advise anyone.
     matching. Model files themselves are not published (see §2); only the manifests are versioned.
   - Each test evaluation is one frozen evaluation, replayed once for determinism (identical hashes).
 - **Developed by:** *Beyond the Numbers* — Project 06 (research and outreach), 2026. Fixed seed 20261129.
-- **Code licence:** to be decided. Data licence: CC BY 4.0 (Pace Notes release, A. Kam).
+- **Licences:** code MIT (`LICENSE`); reports, tables, figures and this card CC BY 4.0 (`LICENSE-CC-BY-4.0`), with
+  attribution to the Pace Notes release (A. Kam, CC BY 4.0) for everything derived from the data (README, NOTICE).
 
 ## 2. Intended use
 

@@ -7,7 +7,7 @@
 | Dataset | Pace Notes public release `pace-notes-marathon-half-20261113-1113` |
 | Author | Andrew Kam |
 | DOI | [10.6084/m9.figshare.34858428.v3](https://doi.org/10.6084/m9.figshare.34858428.v3) (Figshare); code and documentation on GitHub `koolkam00/pace-notes` |
-| Licence | **CC BY 4.0** — reuse allowed with attribution |
+| Licence | **CC BY 4.0** — reuse allowed with attribution. The aggregated tables of this repository are CC BY 4.0 too, crediting both this project and the release (README, NOTICE) |
 | Content used | Marathon results (`distance = 'marathon'` only; halves never pooled), 5 km splits to 40 km and finish, published sex and age category, start-hour weather from `race_conditions` (Open-Meteo, modelled), person links v5.1 |
 | Cleaning | Project 01 (*The Performance Paradox*) row and pacing-usability rules (P01 D10–D29), vendored unchanged from P01 commit `48226a2` (`src/wall/p01/`) |
 

@@ -95,7 +95,7 @@ pip install -r requirements.lock.txt && pip install -e .
 
 The aggregated tables, reports and notebooks are in the repository; reproducing them from the raw release takes
 the steps below. Reference machine: Windows 11 laptop, Intel i7-1360P, 32 GB RAM, Python 3.13.7, on mains power
-(Windows forces sleep on battery). The code also runs on Linux (the test suite runs on GitHub Actions, Ubuntu);
+(Windows forces sleep on battery). The code also runs on Linux (the test suite runs on GitHub Actions, Ubuntu and Windows);
 the long chains were only run on Windows. `data/` reached 2.4 GB on the reference run, plus about 1.7 GB for the
 release files read.
 
@@ -248,7 +248,7 @@ figure, notebook or text leaves the repository:
 ## Continuous integration
 
 GitHub Actions (`.github/workflows/tests.yml`) installs `requirements.lock.txt` and runs `pytest` on every push
-and pull request. The data is never in the repository, so tests that read the local release or local
+and pull request, on Ubuntu and Windows with Python 3.12 and 3.13. The data is never in the repository, so tests that read the local release or local
 intermediate files are marked `@pytest.mark.needs_data` and skipped automatically when `config/paths.yaml` or
 `data/` is missing (`tests/conftest.py`); every other test runs.
 
@@ -289,4 +289,14 @@ See the protocol for the full list.
 
 ## Citation and licence
 
-Please cite the Pace Notes release when reusing results. Code licence: TBD.
+Two licences, by path:
+
+| What | Licence | File |
+|------|---------|------|
+| Code: `src/`, `scripts/`, `tests/` and the code cells of `notebooks/` | MIT, Copyright (c) 2026 Suzanne Guilteaux | [`LICENSE`](LICENSE) |
+| Everything else: reports and notes (`research/`, `research_protocol.md`), Data Card, Model Card, README, tables (`outputs/tables/`, `outputs/run_metadata/`), figures, text of the notebooks | CC BY 4.0, Suzanne Guilteaux | [`LICENSE-CC-BY-4.0`](LICENSE-CC-BY-4.0) |
+
+The tables and figures are derived from the Pace Notes release (A. Kam, CC BY 4.0, DOI
+10.6084/m9.figshare.34858428.v3): when reusing them, credit both this project and the Pace Notes release.
+`src/wall/p01/` comes from Project 01 of the same series, by the same author, republished here under MIT
+([`NOTICE`](NOTICE)). How to cite this project: [`CITATION.cff`](CITATION.cff).

@@ -1,0 +1,20 @@
+Beyond the Numbers - Project 06: Can we predict hitting the marathon wall?
+Copyright (c) 2026 Suzanne Guilteaux
+
+Licences
+- Code (src/, scripts/, tests/ and the code cells of notebooks/): MIT, see LICENSE.
+- Everything else (reports, protocol, analysis plan, Data Card, Model Card, figures, tables, text of the
+  notebooks): Creative Commons Attribution 4.0 International (CC BY 4.0), see LICENSE-CC-BY-4.0.
+
+Data
+The tables and figures are derived from the Pace Notes public release
+pace-notes-marathon-half-20261113-1113 by Andrew Kam, licensed CC BY 4.0,
+Figshare DOI 10.6084/m9.figshare.34858428.v3 (https://doi.org/10.6084/m9.figshare.34858428.v3).
+Reuse of these tables and figures must credit both this project and the Pace Notes release.
+No raw or row-level record of the release is redistributed in this repository.
+
+Code from Project 01
+src/wall/p01/ and config/p01_rules.yaml are vendored from Project 01 of the same series
+("The Performance Paradox", repository marathon-performance-paradox, commit 48226a2), by the same author.
+That code had no licence of its own; its author republishes it here under the MIT licence (LICENSE).
+Its logic is unchanged; only input/output was adapted (marked "P06 I/O" in the files).
