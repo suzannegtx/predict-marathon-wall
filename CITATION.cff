@@ -19,7 +19,8 @@ keywords:
   - calibration
 references:
   - type: dataset
-    title: "Pace Notes public release pace-notes-marathon-half-20261113-1113"
+    title: "Pace Notes marathon + half-marathon release pace-notes-marathon-half-20261113-1113"
+    url: "https://github.com/koolkam00/pace-notes"
     authors:
       - given-names: Andrew
         family-names: Kam
