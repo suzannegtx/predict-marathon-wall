@@ -26,7 +26,7 @@ def period(year: pd.Series, splits: dict | None = None) -> pd.Series:
 
 
 def suppress(df: pd.DataFrame, cols: list[str], min_n: int = MIN_CELL) -> pd.DataFrame:
-    """Counts in (0, min_n) replaced by NA (CLAUDE.md small-cell rule)."""
+    """Counts in (0, min_n) replaced by NA (D12 small-cell rule)."""
     out = df.copy()
     for c in cols:
         out[c] = out[c].astype("Int64").mask((out[c] > 0) & (out[c] < min_n))

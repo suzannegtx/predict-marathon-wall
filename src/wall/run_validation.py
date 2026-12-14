@@ -1,6 +1,6 @@
 """Step 2 of session 2: scores the frozen-to-be models on VALIDATION editions (2021-2022).
 
-Uses of validation (analysis plan v1 §5, CLAUDE.md modelling rule 3):
+Uses of validation (analysis plan v1 §5):
 - Platt recalibration of M2 and M2-H (parameters saved to models/platt_<model>_<label>.json);
 - top-10 % risk thresholds (models/thresholds_top10.json);
 - leakage alarm: validation PR-AUC > 0.90 or ROC-AUC > 0.95 for any model -> exit code 2, stop.

@@ -23,7 +23,8 @@ __pycache__/
 catboost_info/
 
 # env / secrets
-.env
+.env*
+!.env.example
 
 # OS / editor
 .DS_Store
@@ -43,3 +44,13 @@ models/posthoc/*
 # run control, logs and per-task results of background jobs
 outputs/run/
 outputs/figures_review/
+
+# local working files, never published (publication cleanup, D-b)
+local/
+CLAUDE.md
+# Word drafts of the guided tour (working documents, kept outside the repository)
+Predicting the Marathon Wall - A Guided Tour.docx
+Predicting the Marathon Wall - A Guided Tour_BASIS.docx
+Predicting_the_Marathon_Wall_-_A_Guided_Tour_v2.docx
+*.docx
+~$*

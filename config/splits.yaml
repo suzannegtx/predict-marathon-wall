@@ -15,7 +15,7 @@ blinding:                             # D13 - lifted 2026-11-29 by D21
   project01_plan_frozen: true
   lifted_on: 2026-11-29
 
-feasibility_guard:                    # still in force during feasibility (not from D13; CLAUDE.md rule 2)
+feasibility_guard:                    # still in force during feasibility (not from D13; protocol rule: no look at test editions)
   model_performance_outside_training: false   # no model metric on validation or test editions
   label_parameters_from: training             # delta, gamma, peer groups, validity checks: <= train_max_year
 

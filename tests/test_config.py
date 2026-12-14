@@ -41,7 +41,8 @@ def test_paths_template_has_required_keys():
 
 def test_gitignore_protects_data_and_local_paths():
     lines = {l.strip() for l in (PROJECT_ROOT / ".gitignore").read_text(encoding="utf-8").splitlines()}
-    for entry in ["data/", "config/paths.yaml", "outputs/**/*.parquet", ".env"]:
+    for entry in ["data/", "config/paths.yaml", "outputs/**/*.parquet", ".env*", "!.env.example", "local/",
+                  "CLAUDE.md", "*.docx"]:
         assert entry in lines, entry
 
 

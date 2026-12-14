@@ -25,7 +25,7 @@ SPLITS = [f"split_{k}km_s" for k in SEG_KM]
 
 
 def suppress_small(counts: pd.Series, min_n: int = 10) -> pd.Series:
-    """Replace counts below `min_n` (but > 0) by NA (CLAUDE.md small-cell rule)."""
+    """Replace counts below `min_n` (but > 0) by NA (D12 small-cell rule)."""
     return counts.astype("Int64").mask((counts > 0) & (counts < min_n))
 
 
