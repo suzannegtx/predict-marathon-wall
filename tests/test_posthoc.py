@@ -64,6 +64,7 @@ def test_push_skipped_with_wall_no_push(monkeypatch):
     import wall.run_robustness as RR
     calls = []
     monkeypatch.setattr(RR, "git", lambda *a: calls.append(a) or (0, "ok"))
+    monkeypatch.setenv("WALL_PUSH", "1")                 # as set by --push (block D: no push by default)
     monkeypatch.setenv("WALL_NO_PUSH", "1")
     assert RR.push("origin", "tag")[0] == 1 and calls == []
     monkeypatch.delenv("WALL_NO_PUSH")

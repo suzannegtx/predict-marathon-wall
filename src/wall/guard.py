@@ -88,7 +88,8 @@ def verify_mode() -> bool:
     disposable clone that already holds the published tags. The test results are then already public, so a
     locally retrained manifest that differs from the one at the tag is reported instead of refused; the tag
     itself and the local hashes are still required."""
-    return bool(os.environ.get("WALL_VERIFY"))
+    from wall.envflags import env_flag
+    return env_flag("WALL_VERIFY")
 
 
 def _check_manifest(manifest: Path, tag: str, bind: bool, show, what: str) -> None:

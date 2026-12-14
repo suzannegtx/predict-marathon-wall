@@ -191,8 +191,8 @@ differs or is missing.
 **Freeze and the test guard.** In normal mode, the test rows open only when the freeze tag exists, every model
 file matches its SHA-256 in the manifest, and the manifest equals its version at the tag (`wall.guard`). The
 model files are not versioned. To run a new analysis with your own freezes instead of a verification, use a
-clone without the three model-freeze tags (keep `p06-analysis-plan-v1`), set `WALL_NO_PUSH=1`, and create the
-tags locally as the chains do.
+clone without the three model-freeze tags (keep `p06-analysis-plan-v1`); the chains create the tags locally and
+push nothing unless `--push` is given.
 
 **Run metadata of the frozen computations.** `outputs/run_metadata/main.json`, `robustness.json` and
 `posthoc_d37.json` (written by `python -m wall.run_metadata` from the run logs of the published runs) record,
@@ -203,8 +203,11 @@ of training, freeze and each evaluation run (Chicago time); SHA-256 of every tab
 (prediction files are compared as frames, not hashed). Values the runs did not record are written
 "not recorded". Do not regenerate them in a verification clone: they describe the published runs.
 
-**Git side effects.** Without `--verify`, the robustness and post-hoc chains commit the manifest and tables,
-create the freeze tag and push both (`WALL_NO_PUSH=1` keeps commits and tags local).
+**Git side effects.** Without `--verify`, the robustness and post-hoc chains commit the manifest and tables and
+create the freeze tag, in the local repository only. They push the commits and the tag only with `--push`
+(`python -m wall.run_robustness --detach --push`); `WALL_NO_PUSH=1` forbids pushing even then. The boolean
+environment variables (`WALL_VERIFY`, `WALL_PUSH`, `WALL_NO_PUSH`) accept `1/true/yes/on` and
+`0/false/no/off/empty`; any other value stops the command with an error (`wall.envflags`).
 `python -m wall.run_robustness --smoke DIR` checks the code path on 3 % of the training rows without git.
 
 ## Regenerating the notebooks

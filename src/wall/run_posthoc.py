@@ -7,13 +7,15 @@ outputs/run/posthoc/:
   2. training of the 6 D37 models (models/posthoc/, C of the main models, no search); validation: leakage
      alarm only; manifest models/posthoc/manifest.json;
   3. checks: no failed task, main and robustness manifests intact, no leakage alarm, post-hoc manifest
-     intact. Only if all hold: commit and push of the manifest and training tables, then the annotated tag
-     `p06-posthoc-frozen`, pushed. Otherwise the chain stops: no tag, no evaluation;
+     intact. Only if all hold: commit of the manifest and training tables, then the annotated tag
+     `p06-posthoc-frozen`, both local (pushed only with `--push`, as in wall.run_robustness). Otherwise the
+     chain stops: no tag, no evaluation;
   4. single evaluation (python -m wall.evaluate_posthoc), run twice, hash comparison.
 The report (python -m wall.posthoc_report) and its commit are made by hand after reading the results.
 
 Usage:
-    python -m wall.run_posthoc --detach
+    python -m wall.run_posthoc --detach           # local commits and tag, no push
+    python -m wall.run_posthoc --detach --push    # same, and push them to origin
     python -m wall.run_status posthoc
 """
 from __future__ import annotations
@@ -38,8 +40,8 @@ from wall import runctl as RC
 from wall.config import load_run, project_path
 from wall.data import KEYS
 from wall.matrices import finalise, load_frame
-from wall.run_robustness import (M1_BLAS_THREADS, commit, counts, git, git_head, push, tables_from_tasks,
-                                 verify_flags)
+from wall.run_robustness import (M1_BLAS_THREADS, commit, counts, git, git_head, push, push_flags,
+                                 tables_from_tasks, verify_flags)
 from wall.run_validation import metric_row
 
 EST = {"M1": 120, "M1-H": 40}
@@ -252,6 +254,7 @@ def chain_tasks(ctx: Context, runner: RC.Runner, train_tasks: list[RC.Task], log
 def main(argv: list[str] | None = None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     verify_flags(argv)
+    push_flags(argv)
     cfg = load_run()
     rd = RC.run_dir(cfg) / "posthoc"
     rd.mkdir(parents=True, exist_ok=True)

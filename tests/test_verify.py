@@ -80,3 +80,69 @@ def test_timing_columns_ignored_in_tables_and_reports():
     m3 = m2.replace(b"| P2a | 100 |", b"| P2a | 101 |")
     assert V.compare("research/modelling/x.md", m1, m2) == "identical apart from run times"
     assert V.compare("research/modelling/x.md", m1, m3) == "differs"
+
+
+# ---------------------------------------------------------------- block D: boolean flags and opt-in push
+
+import pytest  # noqa: E402
+
+from wall.envflags import env_flag  # noqa: E402
+
+
+@pytest.mark.parametrize("value,expected", [("1", True), ("true", True), ("YES", True), (" on ", True),
+                                            ("0", False), ("false", False), ("No", False), ("off", False),
+                                            ("", False)])
+def test_env_flag_values(monkeypatch, value, expected):
+    monkeypatch.setenv("WALL_TEST_FLAG", value)
+    assert env_flag("WALL_TEST_FLAG") is expected
+
+
+def test_env_flag_unset_and_invalid(monkeypatch):
+    monkeypatch.delenv("WALL_TEST_FLAG", raising=False)
+    assert env_flag("WALL_TEST_FLAG") is False and env_flag("WALL_TEST_FLAG", default=True) is True
+    monkeypatch.setenv("WALL_TEST_FLAG", "maybe")
+    with pytest.raises(ValueError, match="WALL_TEST_FLAG"):
+        env_flag("WALL_TEST_FLAG")
+
+
+def test_wall_verify_zero_is_not_verify_mode(monkeypatch):
+    monkeypatch.setenv("WALL_VERIFY", "0")
+    assert not G.verify_mode()
+    monkeypatch.setenv("WALL_VERIFY", "false")
+    assert not G.verify_mode()
+
+
+def test_no_push_by_default(monkeypatch):
+    import wall.run_robustness as RR
+    for v in ("WALL_PUSH", "WALL_NO_PUSH"):
+        monkeypatch.delenv(v, raising=False)
+    monkeypatch.setattr(RR, "git", lambda *a: (_ for _ in ()).throw(AssertionError("git push called")))
+    code, out = RR.push("origin", "some-tag")
+    assert code == 1 and "no --push" in out
+
+
+def test_push_only_with_flag_and_not_with_no_push(monkeypatch):
+    import wall.run_robustness as RR
+    for v in ("WALL_PUSH", "WALL_NO_PUSH"):
+        monkeypatch.setenv(v, "0")
+    calls = []
+    monkeypatch.setattr(RR, "git", lambda *a: (calls.append(a), (0, "ok"))[1])
+    assert not RR.push_flags([]) and RR.push()[0] == 1 and not calls
+    assert RR.push_flags(["--detach", "--push"]) and RR.push("origin", "t") == (0, "ok") and calls
+    monkeypatch.setenv("WALL_NO_PUSH", "1")
+    assert not RR.push_enabled()
+    monkeypatch.setenv("WALL_NO_PUSH", "0")
+    assert RR.push_enabled()
+
+
+def test_commit_does_not_push_by_default(monkeypatch, tmp_path):
+    import logging
+
+    import wall.run_robustness as RR
+    for v in ("WALL_VERIFY", "WALL_PUSH", "WALL_NO_PUSH"):
+        monkeypatch.delenv(v, raising=False)
+    calls = []
+    monkeypatch.setattr(RR, "git", lambda *a: (calls.append(a[0]), (0, "done"))[1])
+    monkeypatch.setattr(RR.RB, "cache_dir", lambda: tmp_path)
+    out = RR.commit(["x"], "msg", logging.getLogger("t"))
+    assert "push" not in calls and calls[:2] == ["add", "commit"] and out["pushed"] is False

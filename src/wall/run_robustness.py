@@ -7,16 +7,21 @@ outputs/run/robustness/, in this order:
      validation: Platt recalibration of every M2 / M2-H variant and the leakage alarm; manifest
      models/robustness/manifest.json;
   2. checks: no failed task, main manifest intact (wall.guard.manifest_ok), no leakage alarm. Only if all
-     three hold: commit and push of the manifest and training tables, then the annotated tag
-     `p06-robustness-frozen` (check results in its message), pushed. Otherwise the chain stops: no tag, no
-     evaluation;
+     three hold: commit of the manifest and training tables, then the annotated tag
+     `p06-robustness-frozen` (check results in its message), both local; pushed only with `--push`. Otherwise
+     the chain stops: no tag, no evaluation;
   3. single robustness evaluation (python -m wall.evaluate_robustness), run twice with hash comparison;
   4. subgroups D36 from the saved predictions of the main models (python -m wall.subgroups);
-  5. research/modelling/robustness_report.md, then commit and push of the report and tables; summary in
-     outputs/run/session4_summary.md.
+  5. research/modelling/robustness_report.md, then commit of the report and tables (pushed only with
+     `--push`); summary in outputs/run/session4_summary.md.
+
+Git side effects: the chain creates local commits and the local freeze tag; it never pushes unless `--push`
+is given (sets WALL_PUSH=1 for the detached process); WALL_NO_PUSH=1 forbids pushing even with `--push`;
+`--verify` creates no commit and no tag.
 
 Usage:
-    python -m wall.run_robustness --detach     # background, low priority
+    python -m wall.run_robustness --detach     # background, low priority; local commits and tag, no push
+    python -m wall.run_robustness --detach --push   # same, and push the commits and the tag to origin
     python -m wall.run_status robustness       # progress (in French)
     python -m wall.run_robustness --smoke DIR  # code-path check on 3 % of the training rows: steps 1-2
                                                # without git, models and run files under DIR
@@ -38,6 +43,7 @@ import pandas as pd
 from wall import baselines as BL
 from wall import evaluate as EV
 from wall import guard as G
+from wall.envflags import env_flag
 from wall import ladder as LD
 from wall import robustness as RB
 from wall import runctl as RC
@@ -293,11 +299,22 @@ def git_head() -> str:
     return git("rev-parse", "--short", "HEAD")[1]
 
 
+def push_enabled() -> bool:
+    """Push only when asked: WALL_PUSH true (set by `--push`) and WALL_NO_PUSH not true."""
+    return env_flag("WALL_PUSH") and not env_flag("WALL_NO_PUSH")
+
+
+def push_flags(argv: list[str]) -> bool:
+    """`--push`: allow the chain to push its commits and tag (inherited by the detached process)."""
+    if "--push" in argv:
+        os.environ["WALL_PUSH"] = "1"
+    return push_enabled()
+
+
 def push(*args: str) -> tuple[int, str]:
-    """git push, skipped when the environment variable WALL_NO_PUSH is set (local route: commits and tags
-    stay in the local repository, review I10)."""
-    if os.environ.get("WALL_NO_PUSH"):
-        return 1, "push skipped (WALL_NO_PUSH set)"
+    """git push, only with `--push` (WALL_PUSH); by default commits and tags stay in the local repository."""
+    if not push_enabled():
+        return 1, "push skipped (no --push: commits and tags stay local)"
     return git("push", *args)
 
 
@@ -312,7 +329,8 @@ def verify_flags(argv: list[str]) -> bool:
 
 
 def commit(paths: list[str], message: str, log) -> dict:
-    """Commit `paths` (message written UTF-8 without BOM) and push; push failures are reported, not fatal.
+    """Commit `paths` (message written UTF-8 without BOM), then push if `--push` was given; push failures are
+    reported, not fatal.
     Skipped entirely in a verification replay."""
     if G.verify_mode():
         log.info("verification replay: commit skipped (%s)", ", ".join(paths))
@@ -473,6 +491,7 @@ def main(argv: list[str] | None = None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     cfg = load_run()
     verify_flags(argv)
+    push_flags(argv)
     smoke = Path(argv[argv.index("--smoke") + 1]) if "--smoke" in argv else None
     rd = smoke / "run" if smoke else RC.run_dir(cfg) / "robustness"
     rd.mkdir(parents=True, exist_ok=True)
