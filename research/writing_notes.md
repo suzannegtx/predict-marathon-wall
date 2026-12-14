@@ -1,6 +1,6 @@
 # Project 06 — Notes for the write-up (limitations and nuances)
 
-Living note, started 2026-11-29, last updated 2026-12-01 (after the second independent review; aligned with the public documents). Points to carry into the LinkedIn posts and any preprint. Not part of the frozen analysis plan.
+Living note, started 2026-11-29, last updated 2026-12-01 (after the second independent review; aligned with the public documents). Points to carry into any public write-up. Not part of the frozen analysis plan.
 
 **Scope sentence to use everywhere:** "using information recorded up to 20 km, evaluated retrospectively on finishers". No result in this study is a live prediction.
 
@@ -106,16 +106,15 @@ Separate freeze (tag `p06-robustness-frozen`), one frozen evaluation replayed fo
 - Record input data hashes at run time; long runs on mains power only.
 - Actual training time: 4.4 h for 573 tasks (≈ 60 % of the estimate) on an i7-1360P laptop.
 
-## Possible angles (to choose when writing, all within the scope sentence)
+## Main findings in short (each within the scope sentence)
 
-- "Can you see the wall coming by 20 km?" — among finishers, the flagged 10 % contain about a third of the peer-relative walls (D33, post hoc); a model using only the runner's own splits, sex and age does about as well as the full model (D37, post hoc).
-- "No clear line between fading and collapsing" — population-level, finishers, 5 km splits.
-- "Part of the classic wall is the hill" — Boston 30–35 ratios 1.26 → 1.44 for the classic definition vs 0.98 → 1.03 for the peer-relative one.
-- "Ranking is not the same as knowing the level" — Eindhoven example; race-by-race calibration differences.
-- "Hotter than anything seen in training" — classic wall clearly over-predicted on those editions; mixed for the peer-relative one.
-- Behind the scenes: frozen plan, leakage guard, test opened once, two independent reviews with recomputed results.
+- Signal by 20 km: among finishers, the flagged 10 % contain about a third of the peer-relative walls (D33, post hoc); a model using only the runner's own splits, sex and age does about as well as the full model (D37, post hoc).
+- No clear boundary between fading and collapsing: population-level, finishers, 5 km splits.
+- Hills and the classic definition: Boston 30–35 ratios 1.26 → 1.44 for the classic definition vs 0.98 → 1.03 for the peer-relative one.
+- Ranking is not the same as the level of risk: Eindhoven example; race-by-race calibration differences.
+- Editions hotter than any training edition: classic wall clearly over-predicted on those editions; mixed for the peer-relative one.
+- Method: frozen plan, leakage guard, test opened once, two independent reviews with recomputed results.
 
 ## Courtesy and citation
 
-- Cite Smyth (2021) and the Pace Notes release (A. Kam, CC BY 4.0) in every post.
-- Inform Andrew Kam before publishing.
+- Cite Smyth (2021) and the Pace Notes release (A. Kam, CC BY 4.0) in every public write-up.
