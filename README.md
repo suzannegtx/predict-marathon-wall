@@ -274,18 +274,11 @@ See the protocol for the full list.
 
 ## Authorship and use of AI tools
 
-*Draft, to be corrected by the author.*
+This project was conceived, designed and directed by Suzanne Guilteaux. AI tools were used extensively to implement and review it.
 
-- **Author (Suzanne Guilteaux).** Research question and scope; choice of the protocol and of the analysis plan,
-  frozen before any model was trained; every decision of the log (`research_protocol.md`, §0), each applied only
-  after her approval [the log records approvals; who first proposed each decision is not recorded]; the
-  trade-offs after each review (`research/review/response_to_review.md`); critical reading of the results.
-- **Claude Code (Anthropic), under her direction.** Code (`src/`, `scripts/`, `tests/`), computations, and drafts
-  of the reports, notebooks, Data Card and Model Card [extent of the author's edits to these drafts: to be stated].
-  The session instructions given to Claude Code are not published.
-- **Reviews and audit.** The two reviews in `research/review/` were written by separate Claude Code sessions, not
-  by human reviewers [how much context each session was given: to be stated]. The audit before publication was
-  made with Codex (OpenAI). Every commit message carries a `Co-Authored-By` line for Claude.
+- **Design and decisions — Suzanne Guilteaux.** Research questions and scope; the research protocol and the analysis plan, frozen (git tag) before any model was trained; the decisions recorded in the log (`research_protocol.md`, §0), most of which she originated and all of which she approved before they were applied; the decisions taken in response to both reviews (`research/review/response_to_review.md`).
+- **Implementation — Claude Code (Anthropic), under her direction.** Code (`src/`, `scripts/`, `tests/`), computations, and drafts of the reports, notebooks, Data Card and Model Card. Work proceeded in sessions with checkpoints at which she reviewed the results and approved the next step. She reviewed the checkpoint outputs and most of the reports; she did not review all of the code line by line. Code correctness is checked by the test suite and by the reviews below. The session instructions are not published; they are available on request.
+- **Reviews and audit.** The two reviews in `research/review/` were written by separate Claude Code sessions that had not built the project, not by human reviewers. A pre-publication audit (privacy, personal information, consistency) was carried out with Codex (OpenAI). Every commit carries a `Co-Authored-By: Claude` line.
 
 ## Citation and licence
 
