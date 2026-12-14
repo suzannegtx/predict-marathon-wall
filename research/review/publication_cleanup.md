@@ -78,5 +78,5 @@ identifiers: D39 in the protocol. The original repository is kept private as an 
 
 ## 5. Remaining
 
-- `CITATION.cff`: version 1.0.0 set; release date at the `v1.0.0` tag.
+- `CITATION.cff`: version 1.0.0, released 2026-12-14 (tag `v1.0.0`).
 - CI on the new repository (first run of the Ubuntu/Windows × 3.12/3.13 matrix).
