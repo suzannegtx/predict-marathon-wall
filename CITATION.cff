@@ -10,7 +10,8 @@ license:
   - MIT
   - CC-BY-4.0
 version: "1.0.0"
-date-released: "2026-12-14"
+# Set at the v1.0.0 tag.
+date-released: "[YYYY-MM-DD]"
 keywords:
   - marathon
   - pacing
