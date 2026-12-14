@@ -92,7 +92,7 @@ Separate freeze (tag `p06-robustness-frozen`), one frozen evaluation replayed fo
 - Field-context features use the whole field's first 20 km.
 - 5 km resolution: onset and abruptness measured coarsely. Pace-based proxy: a slowdown may be an injury, a stop or deliberate easing.
 - History covers only marathons in the release (24–33 % of finishers have one; Dutch races 7–12 % in test). History built before the cross-validation folds (affects the choice of settings at most, not the test). Same-date ties change a history feature for 95 test race results (0.012 %).
-- `wall_smyth30` prevalence lower in test (24.9 % vs 31.4 % in training, D27). Feasibility read test rows for data checks, labels and counts; model scores on test were computed only after the freeze.
+- `wall_smyth30` prevalence lower in test: 24.7 % in the main test population vs 31.4 % in training (24.9 % on all 26 test editions in the F8 feasibility count, D27). Feasibility read test rows for data checks, labels and counts; model scores on test were computed only after the freeze.
 - Missing sex concentrated in three test editions (D24); New York 2026 excluded from the main test (no temperature); Marine Corps has no test edition.
 - Nine large city marathons; external validation covers 18 editions of 11 other races (2023–2026), without age.
 - M1 is not recalibrated (plan); M2 is Platt-recalibrated on validation.
