@@ -275,13 +275,15 @@ md(r"""
 md(r"""
 ## 4. A consistency check with the literature (H0)
 
-**What we check.** Smyth (2021), on more than four million race records, reports that 28 % of men and 17 % of
-women hit the wall (his definition counts slowdowns from 20 km onwards, our `wall_smyth20`). We recompute the same
-definition in our sample.
+**What we check.** Smyth (2021) reports that 28 % of men and 17 % of women hit the wall. These figures come from
+his runners with several marathons (2.18 million race results of 718,000 runners), not from his full release
+(4.18 million race results, 270 races, 2005–2019). His definition counts slowdowns from 20 km onwards, our
+`wall_smyth20`. We recompute the
+same definition in our sample.
 
 **Why.** If our numbers went in the opposite direction, we would suspect a coding error. We expect the same
 direction; the level may differ because the samples differ (different races and years, only runners with full
-splits).
+splits, and his figures are for returning runners only).
 """)
 
 code(r"""
