@@ -2,8 +2,6 @@
 
 [![tests](https://github.com/suzannegtx/predict-marathon-wall/actions/workflows/tests.yml/badge.svg)](https://github.com/suzannegtx/predict-marathon-wall/actions/workflows/tests.yml)
 
-**Beyond the Numbers — Project 06**
-
 Using information recorded up to 20 km, evaluated retrospectively on finishers, can we rank marathon runners by their risk of a severe late pace collapse? And do those rankings hold on later years, and on marathons the models have never seen?
 
 **Short answer: yes for ranking, with clear limits.** The models put runners in a better order of risk than a lookup table of their profile, but most walls remain outside the group they flag, and their scores should not be read as personal probabilities.
